@@ -9,6 +9,7 @@ function groupsOf(accId,docs){
 const matchQ=d=>{if(!UI.q)return true;const q=UI.q.toLowerCase();return(d.code+" "+d.name+" "+d.platform+" "+d.owner+" "+(d.notes||"")).toLowerCase().includes(q)};
 function matchF(d){const e=expiryOf(d);switch(UI.filter){case"active":return live(d)&&(e.s==="ok"||e.s==="soon"||e.s==="handled"||(!d.endDate&&d.status!=="Completed"));case"soon":return e.s==="soon";case"debt":return live(d)&&moneyOf(d).remain>0;case"draft":return d.draft;default:return true}}
 const docOK=d=>matchQ(d)&&matchF(d)&&docInYear(d,UI.year);
+const matchT=d=>!UI.tf||(UI.tf==="draft"?d.draft:UI.tf==="FOC"?d.type==="CR (FOC)":d.type===UI.tf&&!d.draft);
 function expTag(e){if(e.s==="soon")return`<span class="tag soon">Hết hạn sau ${e.days} ngày</span>`;if(e.s==="handled")return'<span class="tag ok">Đã xử lý gia hạn</span>';if(e.s==="ended")return'<span class="tag mute">Đã kết thúc</span>';if(e.s==="cancel")return'<span class="tag mute">Đã hủy</span>';return""}
 function line2(d){const b=[];if(d.draft)b.push("<span>Nháp, chưa ký</span>");else if(d.signDate)b.push("<span>Ký "+dmy(d.signDate)+"</span>");if(d.effectiveDate)b.push('<span class="hide-m">Hiệu lực '+dmy(d.effectiveDate)+"</span>");const e=effectiveEnd(d)||(d.draft?d.endDate:"");if(e)b.push("<span>Hết hạn "+dmy(e)+(renewMonths(d.renewal)?" ↻":"")+"</span>");b.push('<span class="hide-m">'+esc(STATUS_VI[d.status]||d.status)+"</span>");return b.join("")}
 function moneyCell(v,p,extra){const pc=v?Math.min(100,pct(p,v)):(p>0?100:0);return`<div class="money num"><b>${short(v)}</b><small>${extra}<span class="bar"><i style="width:${v?pc:0}%"></i></span></small></div>`}
@@ -19,7 +20,7 @@ function docRow(d,kidsN,r,open){
  if(r&&r.soon&&e.s!=="soon")tags.push(`<span class="tag soon">Có văn bản hết hạn sau ${r.soon.days} ngày</span>`);else{const t=expTag(e);if(t)tags.push(t)}
  if(deadlineLate(d))tags.push('<span class="tag bad">Trễ hạn hoàn thành</span>');
  const extra=d.draft?"giá trị dự kiến":kidsN?`Gồm ${kidsN} PL/CR · thu ${pct(p,v)}%`:`${m.doneN}/${m.n} kỳ đã thu`;
- return`<div class="row ${UI.sel===d.id?"sel":""} ${d.draft?"isdraft":""}" data-doc="${d.id}" ${kidsN?`data-k="c:${d.id}"`:""} tabindex="0">
+ return`<div class="row ${UI.sel===d.id?"sel":""} ${d.draft?"isdraft":""} ${UI.tf?(matchT(d)?"hl":"dim"):""}" data-doc="${d.id}" ${kidsN?`data-k="c:${d.id}"`:""} tabindex="0">
  <button class="chev ${kidsN?"":"none"}" tabindex="-1" aria-label="Mở / thu gọn">${IC.chev}</button><i class="mk ${markCls(d)}" title="${esc(TYPE_LABEL[d.type])}"></i>
  <div class="ttl"><div class="l1"><span class="code">${esc(d.code||"(chưa có mã)")}</span><span class="nm">${esc(d.name)}</span></div><div class="l2">${line2(d)}</div></div>
  <div class="tags">${tags.join("")}</div>${moneyCell(v,p,extra)}
@@ -45,12 +46,12 @@ function chartsHTML(docs){
  L.forEach(d=>{const y=docYear(d);if(y){(byY[y]=byY[y]||{s:0,p:0}).s+=docValue(d)}installments(d).forEach(i=>{if(!i.paid)return;const yy=(i.paidDate||d.signDate||d.effectiveDate||"").slice(0,4);if(yy)(byY[yy]=byY[yy]||{s:0,p:0}).p+=i.paid})});
  const years=Object.keys(byY).sort().slice(-7);
  const c1=getComputedStyle(document.documentElement).getPropertyValue("--c1").trim()||"#5650b8",c2=getComputedStyle(document.documentElement).getPropertyValue("--c2").trim()||"#d9680a",red=getComputedStyle(document.documentElement).getPropertyValue("--red").trim();
- const ch1=years.length?barChart(years.map(y=>({label:y,vals:[byY[y].s,byY[y].p],tip:`<b>${y}</b><br>Doanh số ký: ${short(byY[y].s)}<br>Đã thu: ${short(byY[y].p)}`})),[{name:"Doanh số",color:c1},{name:"Doanh thu",color:c2}],{h:170,W:chartW(.58)}):'<div class="empty">Chưa có văn bản đã ký để vẽ biểu đồ.</div>';
+ const ch1=years.length?barChart(years.map(y=>({label:y,vals:[byY[y].s,byY[y].p],tip:`<b>${y}</b><br>Doanh số ký: ${short(byY[y].s)}<br>Đã thu: ${short(byY[y].p)}`})),[{name:"Doanh số",color:c1},{name:"Doanh thu",color:c2}],{h:262,W:chartW(.58)}):'<div class="empty">Chưa có văn bản đã ký để vẽ biểu đồ.</div>';
  // cash plan
  const months=[...Array(6)].map((_,i)=>addMonths(TODAY.slice(0,8)+"01",i).slice(0,7));let od=0;const cash={};months.forEach(m=>cash[m]=0);
  L.forEach(d=>installments(d).forEach(i=>{const left=i.amount-i.paid;if(left<=0||!i.due)return;if(i.due<TODAY)od+=left;else{const m=i.due.slice(0,7);if(m in cash)cash[m]+=left}}));
  const g2=[{label:"Quá hạn",vals:[od],tip:`<b>Quá hạn</b><br>${short(od)} chưa thu`,red:true},...months.map(m=>({label:MONTHS[+m.slice(5)-1]+"/"+m.slice(2,4),vals:[cash[m]],tip:`<b>Tháng ${+m.slice(5)}/${m.slice(0,4)}</b><br>Dự kiến thu: ${short(cash[m])}`}))];
- let ch2=barChart(g2,[{name:"Dự kiến thu",color:c1}],{h:130,W:chartW(.4)});
+ let ch2=g2.some(g=>g.vals[0]>0)?barChart(g2,[{name:"Dự kiến thu",color:c1}],{h:150,W:chartW(.4)}):'<div class="empty" style="padding:34px 10px">Không có khoản phải thu nào trong 6 tháng tới.</div>';
  if(od>0)ch2=ch2.replace(`fill="${c1}"`,`fill="${red}"`);
  const r=roll(docs),inT=Math.max(0,r.remain-r.overdue);
  return`<div class="charts"><section class="panel"><div class="ph"><h2>Doanh số & doanh thu theo năm</h2></div><div class="cleg" style="padding-top:10px"><span><i style="background:var(--c1)"></i>Doanh số (giá trị ký)</span><span><i style="background:var(--c2)"></i>Doanh thu (đã thu)</span></div><div class="chart">${ch1}</div></section>
@@ -81,7 +82,8 @@ function flowsBody(docs){
  const accs=UI.acc==="ALL"?accSorted():[accById(UI.acc)];
  const parts=accs.map(a=>{const g=groupsOf(a.id,docs);const groups=g.groups.map(x=>({c:x.c,kids:x.kids.filter(docOK),show:docOK(x.c)||x.kids.some(docOK)})).filter(x=>x.show),orph=g.orphans.filter(docOK);return{a,groups,orph,all:g.docs}});
  if(UI.view==="map")return`<div class="mm">${parts.map(mmAcc).join("")||'<div class="empty">Không có dữ liệu.</div>'}</div>`;
- const {groups,orph}=parts[0],force=!!UI.q||UI.year!=="all";
+ let {groups,orph}=parts[0];const force=!!UI.q||UI.year!=="all"||(!!UI.tf&&UI.tf!=="Contract");
+ if(UI.tf){groups=groups.filter(g=>matchT(g.c)||g.kids.some(matchT));orph=orph.filter(matchT)}
  if(!groups.length&&!orph.length)return`<div class="empty"><b>${parts[0].all.length?"Không có văn bản phù hợp":"Account này chưa có văn bản"}</b>${parts[0].all.length?"Thử bỏ bộ lọc năm hoặc trạng thái.":canEdit()?"Bấm Tạo mới → Luồng văn bản mới.":""}</div>`;
  return`<div class="tree">${groups.map(({c,kids})=>{const k="c:"+c.id,o=force||UI.open.has(k),r=roll([c,...kids]);r.value+=c.draft?0:0;return`<div class="br ctr ${o?"open":""}">${docRow(c,kids.length,c.draft?null:r,o)}<div class="kids"><div class="kin"><div class="inner">${kids.length?yearBands(kids):'<div class="rnone">Chưa có phụ lục / CR.</div>'}</div></div></div></div>`}).join("")}
  ${orph.length?`<div class="orph">Phụ lục / CR chưa gắn hợp đồng gốc. Mở từng mục để chọn hợp đồng gốc.</div>${orph.map(o=>`<div class="br">${docRow(o,0,null,false)}</div>`).join("")}`:""}</div>`;
@@ -125,7 +127,7 @@ PAGES.flows={
   $("#page").innerHTML=topHTML("Quản lý Accounts")+heroHTML(docs,a?a.name:"Toàn bộ Accounts",a?esc(a.industry||""):"Chọn một account trong danh sách để xem luồng chi tiết")+(a?overviewHTML(a):"")+chartsHTML(docs)+
   `<div class="grid2"><section class="panel"><div class="ph"><h2>Luồng hợp đồng</h2><div class="sp"></div><div class="seg" id="vseg"><button data-v="tree">Cây</button><button data-v="map">Sơ đồ</button><button data-v="time">Dòng thời gian</button></div></div>
   <div class="ph2"><div class="chips" id="ychips"><button class="chip yr" data-y="all">Tất cả năm</button>${years.map(y=>`<button class="chip yr" data-y="${y}">${y}</button>`).join("")}</div>${UI.view==="time"?`<div class="chips" id="mchips"><button class="chip" data-m="all">Cả năm</button>${MONTHS.map((m,i)=>`<button class="chip" data-m="${p2(i+1)}">${m}</button>`).join("")}</div>`:""}</div>
-  <div class="ph2" style="background:none"><div class="chips" id="fchips">${[["all","Tất cả"],["active","Đang hiệu lực"],["soon","Sắp hết hạn"],["debt","Còn phải thu"],["draft","Bản nháp"]].map(([k,l])=>`<button class="chip" data-f="${k}">${l}</button>`).join("")}</div><div class="sp"></div><div class="legend hide-m"><span><i class="mk Contract"></i>Hợp đồng</span><span><i class="mk Appendix"></i>Phụ lục</span><span><i class="mk FOC"></i>CR miễn phí</span><span><i class="mk Contract draft"></i>Nháp</span></div>${UI.view==="tree"&&a?`<button class="btn ghost sm" id="expAll">Mở hết</button><button class="btn ghost sm" id="colAll">Thu gọn</button>`:""}</div>
+  <div class="ph2" style="background:none"><div class="chips" id="fchips">${[["all","Tất cả"],["active","Đang hiệu lực"],["soon","Sắp hết hạn"],["debt","Còn phải thu"],["draft","Bản nháp"]].map(([k,l])=>`<button class="chip" data-f="${k}">${l}</button>`).join("")}</div><div class="sp"></div><div class="lchips" id="tchips" role="group" aria-label="Lọc theo loại văn bản">${[["Contract","Hợp đồng","mk Contract"],["Appendix","Phụ lục","mk Appendix"],["FOC","CR miễn phí","mk FOC"],["draft","Nháp","mk Contract draft"]].map(([k,l,m])=>{const n=docs.filter(d=>k==="draft"?d.draft:k==="FOC"?d.type==="CR (FOC)":d.type===k&&!d.draft).length;return`<button class="lchip ${UI.tf===k?"on":""}" data-tf="${k}" title="Chỉ làm nổi ${l}"><i class="${m}"></i>${l}<b>${n}</b></button>`}).join("")}</div>${UI.view==="tree"&&a?`<span class="tsep"></span><button class="btn tool sm" id="expAll">${IC.down}Mở hết</button><button class="btn tool sm" id="colAll">${S('<path d="m6 15 6-6 6 6"/>',14)}Thu gọn</button>`:""}</div>
   <div id="fbody">${flowsBody(docs)}</div></section>
   <aside class="panel"><div class="ph"><h2>Nhắc việc</h2><div class="sp"></div><span class="muted" style="font-size:12px">${rm.n} việc</span></div><div class="rm" id="rmd">${rm.h}</div></aside></div>`;
   bindTop();this.bind();
@@ -137,6 +139,7 @@ PAGES.flows={
   $$("#mchips .chip").forEach(b=>{b.classList.toggle("on",b.dataset.m===UI.month);b.onclick=()=>{UI.month=b.dataset.m;this.render()}});
   $$("#fchips .chip").forEach(b=>{b.classList.toggle("on",b.dataset.f===UI.filter);b.onclick=()=>{UI.filter=b.dataset.f;this.render()}});
   const ex=$("#expAll");if(ex)ex.onclick=()=>{scopeDocs().forEach(d=>d.type==="Contract"&&UI.open.add("c:"+d.id));saveOpen();this.refresh()};
+  $$("#tchips [data-tf]").forEach(b=>b.onclick=()=>{UI.tf=UI.tf===b.dataset.tf?null:b.dataset.tf;if(UI.tf&&UI.tf!=="Contract")scopeDocs().forEach(d=>d.type==="Contract"&&UI.open.add("c:"+d.id));this.render();setTimeout(()=>{const h=$(".row.hl");if(h)h.scrollIntoView({behavior:"smooth",block:"center"})},60)});
   const co=$("#colAll");if(co)co.onclick=()=>{scopeDocs().forEach(d=>UI.open.delete("c:"+d.id));saveOpen();this.refresh()};
   $("#page").onclick=e=>{
    const t=e.target;

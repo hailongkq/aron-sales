@@ -17,7 +17,8 @@ const css=`
 .lg-f div{display:flex;gap:12px;align-items:center;font-size:13.5px;color:#e9e8fb}
 .lg-f i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);flex:none;color:#fff}
 .lg-f i.o{background:rgba(244,129,31,.2);border-color:rgba(244,129,31,.4);color:#ffb070}
-.lg-foot{font-size:11.5px;color:#a9a6e0;margin-top:26px}
+.lg-foot{margin-top:26px}.lg-made{display:inline-block;font-size:11.5px;font-weight:600;color:#ffb070;border:1px solid rgba(244,129,31,.45);background:rgba(244,129,31,.12);border-radius:7px;padding:3px 9px;letter-spacing:.01em}
+@media (max-width:820px){.lg-foot{display:block!important;margin-top:10px}}
 .lg-r{padding:40px 38px;display:flex;flex-direction:column;justify-content:center}
 .lg-r h2{margin:0;font-size:22px;font-weight:700}
 .lg-r .sub{color:#5d5f7e;margin:6px 0 22px;font-size:13.5px}
@@ -78,9 +79,9 @@ window.renderLogin=function(msg){
  const signup=mode==="up";
  if(mode==="req"&&!window.renderLogin.__drawing){window.renderLogin.__drawing=1;try{return renderRequest(msg)}finally{window.renderLogin.__drawing=0}}
  document.getElementById("app").innerHTML=`<div class="lg">${BG}<div class="lg-card">
- <section class="lg-l">${PANEL}<img src="logo-white.png" alt="ARON"><h1>Sales Management</h1><p>Quản lý Accounts • Công nợ • Luồng văn bản • Sales • Kế hoạch làm việc</p>
+ <section class="lg-l">${PANEL}<img src="logo-white.png" alt="ARON"><h1>[Sales x Account] Management</h1><p>Quản lý Accounts • Sales • Doanh thu • Luồng Văn bản &amp; hơn nữa.</p>
   <div class="lg-f"><div><i>${I('<circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M6 7.2V19h9.8M6 12h9.8"/>')}</i>Hợp đồng, phụ lục theo từng luồng</div><div><i class="o">${I('<path d="M18 16.5H6l1.4-2V10a4.6 4.6 0 0 1 9.2 0v4.5zM10 19.5a2 2 0 0 0 4 0"/>')}</i>Nhắc hạn trước 45 ngày qua email</div><div><i>${I('<path d="M3.5 5h17l-6.5 8v6l-4 2v-8z"/>')}</i>Phễu cơ hội và log tiếp cận khách hàng</div><div><i>${I('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>')}</i>Lịch họp và checklist công việc</div></div>
-  <div class="lg-foot">Made by Khổng Long 🦖 with Claude</div></section>
+  <div class="lg-foot"><span class="lg-made">Made by Khổng Long 🦖</span></div></section>
  <section class="lg-r"><div class="lg-mode" role="tablist"><button data-m="in" class="${signup?"":"on"}">Đăng nhập</button><button data-m="up" class="${signup?"on":""}">Lần đầu sử dụng</button><button data-m="req" class="${mode==="req"?"on":""}">Yêu cầu truy cập</button></div>
   <h2>${signup?"Tạo mật khẩu":"Chào mừng trở lại"}</h2><div class="sub">${signup?"Dùng email đã được cấp quyền. Hệ thống gửi email xác nhận một lần.":"Đăng nhập bằng email đã được cấp quyền."}</div>
   ${msg?`<div class="lg-err">${esc(msg)}</div>`:""}
