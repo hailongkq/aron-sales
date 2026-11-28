@@ -1,0 +1,407 @@
+"use strict";
+/* ===== utils ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const isoOf=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+let TODAY=isoOf(new Date());
+const toUTC=s=>{const[y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)};
+const daysBetween=(a,b)=>Math.round((toUTC(a)-toUTC(b))/864e5);
+const addMonths=(s,n)=>{const[y,m,d]=s.split("-").map(Number);const t=new Date(Date.UTC(y,m-1+n,1));const last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();return t.getUTCFullYear()+"-"+p2(t.getUTCMonth()+1)+"-"+p2(Math.min(d,last))};
+const addDays=(s,n)=>{const t=new Date(toUTC(s)+n*864e5);return t.getUTCFullYear()+"-"+p2(t.getUTCMonth()+1)+"-"+p2(t.getUTCDate())};
+const dmy=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"—";
+const dm=s=>s?s.slice(8,10)+"/"+s.slice(5,7):"";
+const fmt=n=>new Intl.NumberFormat("vi-VN").format(Math.round(n||0));
+const short=n=>{n=Math.round(n||0);const a=Math.abs(n);if(a>=1e9)return(n/1e9).toFixed(2).replace(/\.?0+$/,"").replace(".",",")+" tỷ";if(a>=1e6)return(n/1e6).toFixed(1).replace(/\.0$/,"").replace(".",",")+" tr";if(a===0)return"0";return fmt(n)};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const toast=(m,ms=2600)=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),ms)};
+const initials=s=>String(s||"?").trim().split(/\s+/).slice(-2).map(w=>w[0]).join("").toUpperCase();
+const num=v=>+String(v??"").replace(/[^\d]/g,"")||0;
+const MONTHS=["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10","T11","T12"];
+const WD=["T2","T3","T4","T5","T6","T7","CN"];
+const S=(p,w=16)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC={
+ flow:S('<circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M6 7.2V19h9.8M6 12h9.8"/>',18),
+ info:S('<rect x="3.5" y="4" width="17" height="16" rx="3"/><circle cx="9.5" cy="10.5" r="2.3"/><path d="M5.8 16.5c.8-1.8 2.2-2.7 3.7-2.7s2.9.9 3.7 2.7M14.5 9.5h3.5M14.5 13h3.5"/>',18),
+ cal:S('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h2M14 13.5h2M8 16.8h2"/>',18),
+ db:S('<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',16),
+ sun:S('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',16),
+ search:S('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',15),
+ plus:S('<path d="M12 5v14M5 12h14"/>',15),
+ x:S('<path d="m6 6 12 12M18 6 6 18"/>',16),
+ chev:S('<path d="m9 6 6 6-6 6"/>',14),
+ down:S('<path d="m6 9 6 6 6-6"/>',14),
+ left:S('<path d="m15 6-6 6 6 6"/>',16),right:S('<path d="m9 6 6 6-6 6"/>',16),
+ bld:S('<path d="M4 20.5V6.5l8-3.5 8 3.5v14M4 20.5h16M9 20.5v-4h6v4M8 9.5h1M11.5 9.5h1M15 9.5h1M8 13h1M11.5 13h1M15 13h1"/>',17),
+ sign:S('<path d="M14 3.5H7a2.5 2.5 0 0 0-2.5 2.5v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5V9z"/><path d="M14 3.5V9h5.5M8.5 16.5c1.3-1.5 2.2-2.3 3-2s.1 1.9 1 2 1.5-1 2.5-1"/>',17),
+ coin:S('<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.3c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.4 5.8 4.2 0 1.3-1.3 2.1-3 2.1-1.3 0-2.5-.6-3-1.6M12 6v1.9M12 16.3V18"/>',17),
+ wallet:S('<path d="M19.5 7.5V6a2 2 0 0 0-2-2H6a2.5 2.5 0 0 0 0 5h13.5v9.5a2 2 0 0 1-2 2H6A2.5 2.5 0 0 1 3.5 18V6.5"/><circle cx="16" cy="14" r="1.2"/>',17),
+ alert:S('<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17v.3"/>',17),
+ bell:S('<path d="M18 16.5H6l1.4-2V10a4.6 4.6 0 0 1 9.2 0v4.5zM10 19.5a2 2 0 0 0 4 0"/>',17),
+ pin:S('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',15),
+ ind:S('<path d="M3.5 20.5h17M5 20.5V11l5 3V11l5 3V7.5h4.5v13"/>',15),
+ phone:S('<path d="M5 3.5h3.2l1.6 4.2-2 1.3a10 10 0 0 0 5.2 5.2l1.3-2 4.2 1.6V17a2.5 2.5 0 0 1-2.7 2.5A15.5 15.5 0 0 1 2.5 6.2 2.5 2.5 0 0 1 5 3.5z"/>',14),
+ mail:S('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>',14),
+ web:S('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.5 5.3 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.3-3.5-8.5s1.1-6 3.5-8.5z"/>',15),
+ tax:S('<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',15),
+ star:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+ staro:S('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',15),
+ edit:S('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3zM14.5 7.5l3 3"/>',14),
+ clock:S('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',14),
+ people:S('<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.9-3 3-4.5 5.5-4.5s4.6 1.5 5.5 4.5M16 6a3 3 0 0 1 0 5.6M17.5 14.7c1.5.6 2.5 2 3 4.3"/>',14),
+ check:S('<path d="m5 12.5 4.5 4.5L19 7.5"/>',14)
+};
+const CIRC=`<svg class="circ" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke-width="1.2"><path d="M-10 80h140l30 30h120l20-20h160" stroke="rgba(255,255,255,.09)"/><path d="M-10 160h70l40 40h210l30-30h270" stroke="rgba(255,255,255,.07)"/><path d="M40 620V430l40-40V260l30-30" stroke="rgba(255,255,255,.08)"/><path d="M610 300H470l-30 30H300l-25 25v260" stroke="rgba(244,129,31,.28)"/><path d="M520 -10v90l-40 40v110" stroke="rgba(255,255,255,.08)"/><path d="M180 610V520l30-30h130l40-40h230" stroke="rgba(255,255,255,.06)"/></g><g fill="rgba(255,255,255,.22)"><circle cx="130" cy="80" r="3"/><circle cx="310" cy="110" r="3"/><circle cx="100" cy="200" r="3"/><circle cx="110" cy="230" r="3"/><circle cx="480" cy="120" r="3"/><circle cx="340" cy="490" r="3"/></g><g fill="rgba(244,129,31,.6)"><circle cx="440" cy="330" r="3.5"/><circle cx="275" cy="355" r="3.5"/></g></svg>`;
+
+/* ===== domain ===== */
+const TYPES=[["Contract","Hợp đồng"],["Appendix","Phụ lục"],["CR (FOC)","CR miễn phí (FOC)"]];
+const TYPE_LABEL=Object.fromEntries(TYPES);
+const PLATFORMS=["Oracle EBS","Oracle Fusion Cloud","OCI","Oracle Database","Oracle EBS, OCI","Khác"];
+const KINDS=["Implementation","Maintenance","Subscription","Outsourcing","Oracle License"];
+const KIND_VI={Implementation:"Triển khai",Maintenance:"Bảo trì",Subscription:"Thuê bao",Outsourcing:"Outsourcing","Oracle License":"License"};
+const STATUSES=["Discussing","Signed","Processing","Testing","Confirming","Completed","Pending","Cancelled"];
+const STATUS_VI={Discussing:"Đang trao đổi",Drafted:"Đã soạn",Signed:"Đã ký",Processing:"Đang triển khai",Testing:"UAT",Confirming:"Chờ nghiệm thu",Completed:"Hoàn tất",Pending:"Tạm dừng",Cancelled:"Hủy"};
+const RENEWALS=["No","3 months","6 months","12 months","24 months","36 months"];
+const INDUSTRIES=["Năng lượng","Sản xuất","Hóa chất & phân bón","Giấy & bao bì","Y tế & dược","Thương mại & phân phối","Logistics","Xây dựng & BĐS","Tài chính","Công nghệ","Dịch vụ","Khác"];
+const markCls=d=>(d.type==="CR (FOC)"?"FOC":d.type)+(d.draft?" draft":"");
+const isDraft=d=>!!d.draft;
+const live=d=>!d.draft&&d.status!=="Cancelled";
+
+function parseTerms(t){t=String(t||"").replace(/[\s%]/g,"");if(!t)return[100];if(!/^\d+(\.\d+)?(-\d+(\.\d+)?)*$/.test(t))return null;return t.split("-").map(Number)}
+function docValue(d){return d.type==="CR (FOC)"?0:(+d.value||0)}
+function installments(d){
+ const pcts=parseTerms(d.terms)||[100],v=docValue(d),src=d.installments||[];let acc=0;
+ const exact=Math.abs(pcts.reduce((a,b)=>a+b,0)-100)<1e-9;
+ return pcts.map((p,i)=>{const x=src[i]||{};let amount=Math.round(v*p/100);if(i===pcts.length-1&&exact)amount=v-acc;acc+=amount;return{k:i+1,pct:p,amount,due:x.due||"",paid:+x.paid||0,paidDate:x.paidDate||""}});
+}
+function moneyOf(d){
+ const ins=installments(d),value=docValue(d);let paid=0,overdue=0,doneN=0;
+ ins.forEach(i=>{paid+=i.paid;const left=i.amount-i.paid;if(left<=0)doneN++;else if(i.due&&i.due<TODAY)overdue+=left});
+ return{value,paid,remain:Math.max(0,value-paid),overdue,doneN,n:ins.length};
+}
+const renewMonths=r=>{const m=String(r||"").match(/^(\d+)/);return m?+m[1]:0};
+function effectiveEnd(d){if(!d.endDate||d.draft)return"";let e=d.endDate;const m=renewMonths(d.renewal);if(m&&d.status!=="Cancelled"){let g=0;while(e<TODAY&&g++<400)e=addMonths(e,m)}return e}
+function expiryOf(d){
+ if(d.draft)return{s:"draft"};
+ const R=+d.remindDays||+DB.settings.remindDays||45,end=effectiveEnd(d);
+ if(!end)return{s:"none"};const days=daysBetween(end,TODAY);
+ if(d.status==="Cancelled")return{s:"cancel",end,days};
+ if(days<0)return{s:"ended",end,days};
+ if(days<=R)return{s:d.expiryHandled===end?"handled":"soon",end,days};
+ return{s:"ok",end,days};
+}
+const deadlineLate=d=>!d.draft&&d.deadline&&d.deadline<TODAY&&!["Completed","Cancelled"].includes(d.status);
+const docYear=d=>(d.signDate||d.effectiveDate||"").slice(0,4);
+function docInYear(d,y){if(y==="all")return true;const s=d.signDate||d.effectiveDate;if(!s)return false;const e=effectiveEnd(d)||d.endDate||s;if(s.slice(0,4)<=y&&e.slice(0,4)>=y)return true;return installments(d).some(i=>(i.due||"").startsWith(y)||(i.paidDate||"").startsWith(y))}
+
+/* ===== data ===== */
+let DB=null;
+function blankDoc(o){return Object.assign({id:uid(),accountId:"",parentId:null,type:"Contract",draft:false,code:"",name:"",platform:"Oracle EBS",kind:"Implementation",status:"Signed",signDate:"",effectiveDate:"",deadline:"",endDate:"",renewal:"No",value:0,terms:"",installments:[],expiryHandled:"",owner:"",notify:true,remindDays:"",notes:""},o||{})}
+function blankAcc(o){return Object.assign({id:"",name:"",key:false,industry:"",address:"",taxCode:"",website:"",contacts:[],notes:""},o||{})}
+function demoDB(){
+ const t=TODAY,y=+t.slice(0,4),A="DEMO-A",B="DEMO-B";
+ const D=o=>blankDoc(Object.assign({accountId:A,status:"Completed"},o));
+ const c1=D({code:"HD-2021/01",name:"Hợp đồng triển khai Oracle EBS",signDate:(y-5)+"-03-10",effectiveDate:(y-5)+"-03-15",endDate:(y-4)+"-06-30",value:6.2e9,terms:"30-30-20-20",owner:"Long",installments:[{paid:1.86e9,paidDate:(y-5)+"-04-01",due:(y-5)+"-03-30"},{paid:1.86e9,paidDate:(y-5)+"-10-02",due:(y-5)+"-09-30"},{paid:1.24e9,paidDate:(y-4)+"-03-05",due:(y-4)+"-03-01"},{paid:1.24e9,paidDate:(y-4)+"-07-12",due:(y-4)+"-07-10"}]});
+ const k1=[["PL01","Bổ sung phân hệ Inventory",y-5,4.2e8],["PL02","Gia hạn tiến độ go-live",y-4,0],["PL03","Bổ sung báo cáo quản trị",y-4,1.85e8],["PL04","Mở rộng cho chi nhánh Đà Nẵng",y-3,9.6e8],["PL05","Điều chỉnh đơn giá man-day",y-2,0]].map(([c,n,yy,v],i)=>D({parentId:c1.id,type:"Appendix",code:"HD-2021/01-"+c,name:n,signDate:yy+"-0"+(i+2)+"-12",effectiveDate:yy+"-0"+(i+2)+"-15",value:v,terms:v?"50-50":"",installments:v?[{paid:v/2,paidDate:yy+"-0"+(i+3)+"-01"},{paid:v/2,paidDate:yy+"-0"+(i+5)+"-01"}]:[]}));
+ const c2=D({code:"AMS-"+(y-1),name:"Hợp đồng bảo trì AMS",kind:"Maintenance",status:"Signed",signDate:addDays(addMonths(t,-12),20),effectiveDate:addDays(addMonths(t,-12),30),endDate:addDays(t,29),value:7.8e8,terms:"25-25-25-25",owner:"Long",installments:[{paid:1.95e8,due:addMonths(t,-11),paidDate:addMonths(t,-11)},{paid:1.95e8,due:addMonths(t,-8),paidDate:addDays(addMonths(t,-8),6)},{paid:0,due:addDays(t,-12)},{paid:0,due:addDays(t,25)}]});
+ const p6=D({parentId:c2.id,type:"Appendix",code:"AMS-PL01",name:"Bổ sung tích hợp hóa đơn điện tử",kind:"Maintenance",status:"Testing",signDate:addDays(t,-60),effectiveDate:addDays(t,-58),deadline:addDays(t,-5),value:9.6e7,terms:"50-50",installments:[{paid:4.8e7,paidDate:addDays(t,-50)},{due:addDays(t,20)}]});
+ const foc=D({parentId:c2.id,type:"CR (FOC)",code:"CR-08",name:"Sửa mẫu in phiếu xuất kho",kind:"Maintenance",signDate:addDays(t,-30)});
+ const dr=D({parentId:c2.id,type:"Appendix",draft:true,status:"Discussing",code:"AMS-PL02 (nháp)",name:"Gia hạn AMS năm tiếp theo",kind:"Maintenance",value:8.2e8,terms:"25-25-25-25"});
+ const c3=D({accountId:B,code:"LIC-"+y,name:"Gia hạn Oracle Database Subscription",platform:"Oracle Database",kind:"Subscription",status:"Signed",signDate:addMonths(t,-10),effectiveDate:addDays(addMonths(t,-10),5),endDate:addDays(t,40),renewal:"12 months",value:3.5e8,terms:"100",installments:[{paid:3.5e8,paidDate:addMonths(t,-9)}]});
+ return{version:3,settings:{remindDays:45,notifyTo:"longkqh@aron.com.vn"},
+  accounts:[blankAcc({id:A,name:"CÔNG TY MẪU A (dữ liệu giả để thử)",key:true,industry:"Năng lượng",address:"Tầng 5, 123 Nguyễn Văn Linh, Q.7, TP.HCM",taxCode:"0300000000",website:"congtymaua.vn",contacts:[{name:"Nguyễn Văn An",title:"Giám đốc Tài chính",phone:"0901 234 567",email:"an.nguyen@congtymaua.vn",key:true},{name:"Trần Thị Bình",title:"Trưởng phòng IT",phone:"0912 345 678",email:"binh.tran@congtymaua.vn",key:false}]}),
+   blankAcc({id:B,name:"CÔNG TY MẪU B (dữ liệu giả để thử)",industry:"Sản xuất",address:"KCN Sóng Thần, Bình Dương",contacts:[{name:"Lê Minh Châu",title:"IT Manager",phone:"0987 654 321",email:"chau.le@congtymaub.vn",key:true}]})],
+  docs:[c1,...k1,c2,p6,foc,dr,c3],
+  tasks:[{id:uid(),type:"meet",title:"Họp gia hạn AMS",accountId:A,docId:c2.id,date:addDays(t,3),time:"09:30",dur:60,location:"Văn phòng khách hàng",done:false,prio:"high",notes:""},
+   {id:uid(),type:"task",title:"Gửi báo giá gia hạn AMS",accountId:A,docId:c2.id,date:addDays(t,1),time:"",dur:30,done:false,prio:"high",notes:""},
+   {id:uid(),type:"task",title:"Nhắc thanh toán kỳ 3 AMS",accountId:A,docId:c2.id,date:t,time:"",dur:30,done:false,prio:"normal",notes:""},
+   {id:uid(),type:"meet",title:"Demo Fusion Cloud",accountId:B,date:addDays(t,8),time:"14:00",dur:90,location:"Online (Teams)",done:false,prio:"normal",notes:""},
+   {id:uid(),type:"task",title:"Cập nhật danh sách liên hệ",accountId:B,date:addDays(t,-2),time:"",dur:30,done:true,prio:"low",notes:""}]};
+}
+function normalize(db){
+ db=db&&typeof db==="object"?db:{};db.version=3;db.settings=Object.assign({remindDays:45,notifyTo:"longkqh@aron.com.vn"},db.settings||{});
+ db.accounts=(Array.isArray(db.accounts)?db.accounts:[]).map(a=>{const docs=a.docs;const n=blankAcc(a);delete n.docs;if(Array.isArray(docs))n._v1=docs;return n});
+ db.docs=(Array.isArray(db.docs)?db.docs:[]).map(d=>blankDoc(d));
+ db.accounts.forEach(a=>{if(a._v1){a._v1.forEach(d=>db.docs.push(blankDoc({id:d.id||uid(),accountId:a.id,type:d.type==="Appendix"?"Appendix":"Contract",code:d.code||"",name:d.name||"",platform:d.platform||"",kind:d.kind||"Implementation",status:d.status||"Signed",endDate:d.due||"",value:+d.value||0,installments:[{paid:+d.paid||0,paidDate:d.payDate||""}],notes:d.notes||""})));delete a._v1}});
+ db.docs.forEach(d=>{if(d.type==="CR")d.type="Appendix";if(d.status==="Drafted"){d.status="Discussing";d.draft=true}if(!TYPE_LABEL[d.type])d.type="Contract"});
+ db.tasks=Array.isArray(db.tasks)?db.tasks:[];
+ return db;
+}
+
+/* ===== storage: local / file (OneDrive folder) / supabase ===== */
+const LKEY="aron_sales_v2",CFG=window.ARON_CONFIG||{},SUPA=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const Store={mode:SUPA?"supabase":"local",status:"",msg:"Chỉ lưu trong trình duyệt",fileHandle:null,remoteAt:null,sb:null,user:null,role:"edit",timer:null};
+function setSync(s,msg){Store.status=s;if(msg!=null)Store.msg=msg;$$(".syncdot").forEach(el=>{el.className="dot syncdot "+(s||"")});$$(".synctx").forEach(el=>el.textContent=Store.msg)}
+const saveLocal=()=>lsSet(LKEY,JSON.stringify(DB));
+function commit(){saveLocal();render();schedulePush()}
+function schedulePush(){clearTimeout(Store.timer);if(Store.mode==="supabase"||Store.fileHandle){setSync("busy","Đang lưu…");Store.timer=setTimeout(pushNow,700)}}
+async function pushNow(){try{if(Store.mode==="supabase")await supaPush();else if(Store.fileHandle)await filePush();setSync("ok","Đã lưu "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}))}catch(e){console.error(e);setSync("err","Lỗi lưu: "+(e.message||e));toast("Chưa lưu được: "+(e.message||e),4000)}}
+const fsOK="showOpenFilePicker" in window;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("aron",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbSet(k,v){try{const d=await idb();await new Promise((res,rej)=>{const tx=d.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}}
+async function idbGet(k){try{const d=await idb();return await new Promise((res,rej)=>{const r=d.transaction("kv").objectStore("kv").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){return null}}
+async function filePush(){const w=await Store.fileHandle.createWritable();await w.write(JSON.stringify(DB,null,1));await w.close()}
+async function fileLink(create){try{const T=[{description:"ARON data",accept:{"application/json":[".json"]}}];const h=create?await showSaveFilePicker({suggestedName:"aron-data.json",types:T}):(await showOpenFilePicker({types:T}))[0];Store.fileHandle=h;await idbSet("fh",h);if(create)await filePush();else{const txt=await(await h.getFile()).text();if(txt.trim()){DB=normalize(JSON.parse(txt));saveLocal()}}setSync("ok","Đang lưu vào file "+h.name);closeModal();render();toast("Đã liên kết file "+h.name)}catch(e){if(e.name!=="AbortError")toast("Không mở được file: "+e.message,4000)}}
+async function fileReconnect(){const h=await idbGet("fh");if(!h)return false;try{if(await h.requestPermission({mode:"readwrite"})!=="granted")return false;Store.fileHandle=h;const txt=await(await h.getFile()).text();if(txt.trim()){DB=normalize(JSON.parse(txt));saveLocal()}setSync("ok","Đang lưu vào file "+h.name);render();toast("Đã mở lại file "+h.name);return true}catch(e){toast("Không mở lại được file, hãy liên kết lại",4000);return false}}
+function exportJSON(){const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="aron-data-"+TODAY+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function importJSON(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=async()=>{try{const nd=normalize(JSON.parse(await i.files[0].text()));confirmBox("Nhập dữ liệu từ file?",`Dữ liệu hiện tại (${DB.accounts.length} account, ${DB.docs.length} văn bản) sẽ được thay bằng dữ liệu trong file (${nd.accounts.length} account, ${nd.docs.length} văn bản).`,"Thay dữ liệu",()=>{DB=nd;UI.acc="ALL";closeModal();commit();toast("Đã nhập dữ liệu")})}catch(e){toast("File không đúng định dạng JSON của app",4000)}};i.click()}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("không tải được "+src));document.head.appendChild(s)})}
+async function supaInit(){
+ await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
+ Store.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,detectSessionInUrl:true}});
+ const{data:{session}}=await Store.sb.auth.getSession();if(!session){renderLogin();return false}
+ Store.user=session.user;
+ const{data:m}=await Store.sb.from("aron_members").select("role").eq("email",(session.user.email||"").toLowerCase()).maybeSingle();
+ if(!m){renderLogin("Email "+session.user.email+" chưa được cấp quyền. Nhờ chủ tài khoản thêm email này vào danh sách thành viên.");return false}
+ Store.role=m.role==="view"?"view":"edit";await supaPull();return true;
+}
+async function supaPull(){setSync("busy","Đang tải…");const{data,error}=await Store.sb.from("aron_store").select("data,updated_at").eq("id","main").maybeSingle();if(error)throw error;if(data){DB=normalize(data.data);Store.remoteAt=data.updated_at}else{DB=normalize({});Store.remoteAt=null;if(Store.role==="edit")await supaPush()}saveLocal();setSync("ok","Đã đồng bộ")}
+async function supaPush(){if(Store.role!=="edit")throw new Error("tài khoản chỉ có quyền xem");const now=new Date().toISOString();if(!Store.remoteAt){const{error}=await Store.sb.from("aron_store").insert({id:"main",data:DB,updated_at:now});if(error)throw error;Store.remoteAt=now;return}const{data,error}=await Store.sb.from("aron_store").update({data:DB,updated_at:now}).eq("id","main").eq("updated_at",Store.remoteAt).select("updated_at");if(error)throw error;if(!data||!data.length){toast("Có người vừa cập nhật dữ liệu. Đã tải bản mới nhất, anh kiểm tra lại thay đổi vừa rồi.",5000);await supaPull();render();return}Store.remoteAt=data[0].updated_at}
+function renderLogin(msg){
+ $("#app").innerHTML=`<div class="login"><img src="logo.png" alt="ARON" style="width:120px;display:block;margin-bottom:12px"><h2 style="margin:0 0 4px">Sales Management</h2><p class="muted" style="margin:0 0 14px">Đăng nhập bằng email được cấp quyền.</p>${msg?`<p class="err">${esc(msg)}</p>`:""}
+ <div class="f"><label for="lem">Email</label><input id="lem" type="email" autocomplete="email" placeholder="ten@aron.com.vn"></div>
+ <div class="f" style="margin-top:10px"><label for="lpw">Mật khẩu</label><input id="lpw" type="password" autocomplete="current-password" placeholder="Tối thiểu 8 ký tự"></div>
+ <div class="mrow" style="justify-content:space-between"><button class="btn ghost sm" id="lnew">Lần đầu? Tạo mật khẩu</button><button class="btn org" id="lgo">Đăng nhập</button></div>
+ <p class="muted" style="font-size:12px;margin-top:14px">Chỉ email nằm trong danh sách thành viên mới xem được dữ liệu.${Store.user?' <a href="#" id="lout">Đăng xuất</a>':""}</p></div>`;
+ const em=()=>$("#lem").value.trim().toLowerCase(),pw=()=>$("#lpw").value;
+ $("#lpw").onkeydown=e=>{if(e.key==="Enter")$("#lgo").click()};
+ $("#lgo").onclick=async()=>{if(!em()||!pw())return toast("Nhập email và mật khẩu");const{error}=await Store.sb.auth.signInWithPassword({email:em(),password:pw()});if(error)return toast(/invalid/i.test(error.message)?"Sai email hoặc mật khẩu. Lần đầu dùng thì bấm Tạo mật khẩu.":"Lỗi: "+error.message,4500);location.reload()};
+ $("#lnew").onclick=async()=>{if(!em())return toast("Nhập email trước");if(pw().length<8)return toast("Mật khẩu tối thiểu 8 ký tự");const{data,error}=await Store.sb.auth.signUp({email:em(),password:pw(),options:{emailRedirectTo:location.origin+location.pathname}});if(error)return toast("Lỗi: "+error.message,4500);if(data.session)location.reload();else toast("Đã tạo tài khoản. Kiểm tra email để xác nhận rồi đăng nhập.",5000)};
+ const lo=$("#lout");if(lo)lo.onclick=async e=>{e.preventDefault();await Store.sb.auth.signOut();location.reload()};
+}
+
+/* ===== UI state & helpers ===== */
+const UI={page:lsGet("aron_page")||"flows",acc:lsGet("aron_acc")||"ALL",view:lsGet("aron_view")||"tree",year:"all",month:"all",filter:"all",q:"",open:new Set(JSON.parse(lsGet("aron_open")||"[]")),sel:null};
+const saveOpen=()=>lsSet("aron_open",JSON.stringify([...UI.open]));
+const canEdit=()=>Store.role!=="view";
+const accById=id=>DB.accounts.find(a=>a.id===id);
+const accSorted=()=>DB.accounts.slice().sort((a,b)=>(b.key-a.key)||a.id.localeCompare(b.id));
+const scopeDocs=()=>DB.docs.filter(d=>accById(d.accountId)&&(UI.acc==="ALL"||d.accountId===UI.acc));
+function setAcc(id){UI.acc=id&&(id==="ALL"||accById(id))?id:"ALL";lsSet("aron_acc",UI.acc);UI.year="all";render()}
+function go(p){UI.page=p;lsSet("aron_page",p);render();window.scrollTo({top:0})}
+function roll(docs){
+ const r={value:0,paid:0,remain:0,overdue:0,soon:null,late:0,n:0,draftV:0,draftN:0};
+ docs.forEach(d=>{if(d.draft){r.draftN++;r.draftV+=docValue(d);return}if(d.status==="Cancelled")return;r.n++;const m=moneyOf(d);r.value+=m.value;r.paid+=m.paid;r.remain+=m.remain;r.overdue+=m.overdue;const e=expiryOf(d);if(e.s==="soon"&&(!r.soon||e.days<r.soon.days))r.soon=e;if(deadlineLate(d))r.late++});
+ return r;
+}
+function reminders(docs){
+ const out={exp:[],od:[],due:[],late:[]};
+ docs.forEach(d=>{
+  if(!live(d))return;const R=+d.remindDays||+DB.settings.remindDays||45;
+  const e=expiryOf(d);if(e.s==="soon")out.exp.push({d,days:e.days,date:e.end});
+  if(deadlineLate(d))out.late.push({d,days:daysBetween(d.deadline,TODAY),date:d.deadline});
+  installments(d).forEach(i=>{const left=i.amount-i.paid;if(left<=0||!i.due)return;const days=daysBetween(i.due,TODAY);if(days<0)out.od.push({d,days,date:i.due,k:i.k,left});else if(days<=R)out.due.push({d,days,date:i.due,k:i.k,left})});
+ });
+ for(const k in out)out[k].sort((a,b)=>a.days-b.days);
+ return out;
+}
+const opts=(arr,val,lab)=>arr.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:(lab&&lab[x]||x);return`<option value="${esc(v)}" ${String(val)===String(v)?"selected":""}>${esc(l)}</option>`}).join("");
+const accOptions=(sel,all)=>(all?`<option value="ALL">Tất cả accounts (${DB.accounts.length})</option>`:"")+accSorted().map(a=>`<option value="${esc(a.id)}" ${sel===a.id?"selected":""}>${a.key?"★ ":""}${esc(a.id)} · ${esc(a.name)}</option>`).join("");
+function keyContact(a){return(a.contacts||[]).find(c=>c.key)||(a.contacts||[])[0]||null}
+
+/* ===== shell ===== */
+const PAGES={};
+const NAV=[["flows","Quản lý account",IC.flow],["info","Thông tin account",IC.info],["cal","Lịch & công việc",IC.cal]];
+function shellHTML(){
+ return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
+  <div class="logo"><img src="logo-white.png" alt="ARON"><span>Sales Management</span></div>
+  <div class="nav">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${l}</span>${k==="cal"?'<span class="cnt" id="navcnt" hidden></span>':""}</button>`).join("")}</div>
+  <div class="foot"><div class="nav"><button id="nData">${IC.db}<span>Dữ liệu & thông báo</span></button><button id="nTheme">${IC.sun}<span>Giao diện sáng / tối</span></button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
+ </nav>
+ <div class="main"><img class="wm" src="logo.png" alt="" aria-hidden="true"><div class="page" id="page"></div></div></div>
+ <nav class="tabbar" aria-label="Menu">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${{flows:"Luồng HĐ",info:"Account",cal:"Lịch"}[k]}</span></button>`).join("")}<button id="tData">${IC.db}<span>Dữ liệu</span></button></nav>`;
+}
+function topHTML(title,{acc=true,search=true}={}){
+ return`<div class="top"><h1>${title}</h1>${acc?`<label class="accsel" title="Chọn account"><select id="accSel" aria-label="Chọn account">${accOptions(UI.acc,true)}</select>${IC.down}</label>`:""}${search?`<label class="search">${IC.search}<input id="q" type="search" placeholder="Tìm mã, tên văn bản, liên hệ…  (Ctrl K)" value="${esc(UI.q)}" autocomplete="off"></label>`:""}<div class="sp"></div>${canEdit()?`<button class="btn org" id="btnNew">${IC.plus}<span class="lbl">Tạo mới</span></button>`:""}</div>`;
+}
+function bindTop(){
+ const s=$("#accSel");if(s)s.onchange=()=>setAcc(s.value);
+ const q=$("#q");if(q){q.oninput=()=>{UI.q=q.value.trim();PAGES[UI.page].refresh?PAGES[UI.page].refresh():render()}}
+ const n=$("#btnNew");if(n)n.onclick=e=>newMenu(n);
+}
+function newMenu(anchor){
+ const a=UI.acc!=="ALL"?UI.acc:"";
+ showPop(anchor,`<button class="mi" data-n="flow">${IC.flow}<span><b>Luồng văn bản mới</b><small>Hợp đồng gốc, lịch thu, phụ lục đi kèm</small></span></button>
+ <button class="mi" data-n="doc">${IC.sign}<span><b>Văn bản lẻ</b><small>Hợp đồng, phụ lục, CR miễn phí hoặc bản nháp</small></span></button>
+ <button class="mi" data-n="acc">${IC.bld}<span><b>Account mới</b><small>Thông tin công ty và người liên hệ</small></span></button>
+ <button class="mi" data-n="task">${IC.check}<span><b>Công việc</b><small>Thêm vào checklist và lịch</small></span></button>
+ <button class="mi" data-n="meet">${IC.people}<span><b>Lịch họp</b><small>Đặt lịch họp với khách hàng</small></span></button>`);
+ $("#pop").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;hidePop();const k=b.dataset.n;
+  if(k==="flow")flowWizard({accountId:a});else if(k==="doc"){if(!DB.accounts.length)return toast("Tạo account trước");docDrawer(null,{accountId:a||accSorted()[0].id})}else if(k==="acc")accDrawer(null);else taskDrawer(null,{type:k,accountId:a,date:TODAY})};
+}
+function showPop(anchor,html){const p=$("#pop");p.innerHTML=html;p.hidden=false;const r=anchor.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;let x=Math.min(r.left,innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);p.style.left=Math.max(8,x)+"px";p.style.top=y+"px";setTimeout(()=>document.addEventListener("pointerdown",popAway),0)}
+function popAway(e){if(!e.target.closest("#pop")){hidePop()}}
+function hidePop(){$("#pop").hidden=true;document.removeEventListener("pointerdown",popAway)}
+function render(){
+ TODAY=isoOf(new Date());
+ if(!$(".shell")){$("#app").innerHTML=shellHTML();
+  $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const th=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark";lsSet("aron_theme",r.dataset.theme)};
+  $("#nTheme").onclick=th;$("#nData").onclick=dataModal;$("#tData").onclick=dataModal;
+ }
+ if(!PAGES[UI.page])UI.page="flows";
+ $$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===UI.page));
+ const open=DB.tasks.filter(t=>!t.done&&t.date&&t.date<=TODAY).length,nc=$("#navcnt");if(nc){nc.hidden=!open;nc.textContent=open}
+ PAGES[UI.page].render();setSync(Store.status,Store.msg);
+}
+document.addEventListener("keydown",e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){const q=$("#q");if(q){e.preventDefault();q.focus();q.select()}}
+ if(e.key==="Escape"){if(!$("#pop").hidden)hidePop();else if($("#modal").classList.contains("on"))closeModal();else closeDrawer()}
+});
+
+/* ===== hero KPIs & charts helpers ===== */
+function heroHTML(docs,title,sub){
+ const r=roll(docs),rem=reminders(docs),all=UI.acc==="ALL",a=accById(UI.acc);
+ const nC=docs.filter(d=>d.type==="Contract"&&!d.draft).length,nK=docs.filter(d=>d.type!=="Contract"&&!d.draft).length;
+ const k=[
+  all?["n",IC.bld,"Tổng số account",DB.accounts.length,DB.accounts.filter(x=>x.key).length+" key account"]:["n",IC.bld,"Văn bản",nC+nK,nC+" hợp đồng · "+nK+" PL/CR"],
+  ["b",IC.sign,"Doanh số",short(r.value),r.draftN?`Giá trị ký · + ${r.draftN} nháp ${short(r.draftV)}`:"Giá trị ký, không gồm nháp"],
+  ["g",IC.coin,"Doanh thu",short(r.paid),"Đã thu · "+pct(r.paid,r.value)+"% doanh số"],
+  ["o",IC.wallet,"Còn phải thu",short(r.remain),r.remain?pct(r.remain,r.value)+"% doanh số":"Đã thu đủ"],
+  ["r",IC.alert,"Quá hạn thu",short(r.overdue),rem.od.length+" kỳ thu trễ",r.overdue>0?"r":""],
+  ["a",IC.bell,"Sắp hết hạn",rem.exp.length+" văn bản",rem.exp.length?"Gần nhất còn "+rem.exp[0].days+" ngày":"Trong "+DB.settings.remindDays+" ngày tới",rem.exp.length?"a":""]
+ ];
+ return`<section class="hero">${CIRC}<img class="hwm" src="logo-white.png" alt="" aria-hidden="true"><div class="ht"><b>${title}</b>${a&&a.key?`<span class="star">${IC.star} Key account</span>`:""}<span>${sub||""}</span></div>
+ <div class="kpis num">${k.map(([c,i,l,v,s,st])=>`<div class="kpi ${st||""}"><div class="ic ${c}">${i}</div><div class="kt"><span>${l}</span><b>${v}</b><small>${s}</small></div></div>`).join("")}</div></section>`;
+}
+let TIP=null;
+function tipOn(e,html){if(!TIP){TIP=document.createElement("div");TIP.className="tip";document.body.appendChild(TIP)}TIP.innerHTML=html;TIP.classList.add("on");const x=Math.min(e.clientX+14,innerWidth-TIP.offsetWidth-8),y=e.clientY-TIP.offsetHeight-12;TIP.style.left=x+"px";TIP.style.top=(y<8?e.clientY+16:y)+"px"}
+function tipOff(){if(TIP)TIP.classList.remove("on")}
+document.addEventListener("pointermove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(t)tipOn(e,t.dataset.tip);else tipOff()});
+function barChart(groups,series,{h=200}={}){
+ // groups:[{label, vals:[...], tip}] series:[{name,color}]
+ const W=640,P={l:44,r:8,t:14,b:26},iw=W-P.l-P.r,ih=h-P.t-P.b;
+ const max=Math.max(1,...groups.flatMap(g=>g.vals));const step=niceStep(max);const top=Math.ceil(max/step)*step;
+ const gw=iw/Math.max(1,groups.length),bw=Math.max(6,Math.min(26,(gw-12)/series.length-2));
+ let s=`<svg viewBox="0 0 ${W} ${h}" role="img">`;
+ for(let v=0;v<=top+1e-6;v+=step){const y=P.t+ih-ih*v/top;s+=`<line class="gl" x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}"/><text class="ax" x="${P.l-6}" y="${y+4}" text-anchor="end">${short(v)}</text>`}
+ groups.forEach((g,i)=>{const cx=P.l+gw*i+gw/2,tw=series.length*(bw+2)-2;
+  g.vals.forEach((v,j)=>{const bh=ih*v/top,x=cx-tw/2+j*(bw+2),y=P.t+ih-bh;if(v>0)s+=`<path d="${roundTop(x,y,bw,bh)}" fill="${series[j].color}"/>`});
+  s+=`<rect x="${P.l+gw*i}" y="${P.t}" width="${gw}" height="${ih}" fill="transparent" data-tip="${esc(g.tip)}"/><text class="ax" x="${cx}" y="${h-8}" text-anchor="middle">${esc(g.label)}</text>`});
+ return s+`</svg>`;
+}
+function niceStep(max){const raw=max/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/mag;return(n<=1?1:n<=2?2:n<=5?5:10)*mag}
+function roundTop(x,y,w,h){const r=Math.min(4,w/2,h);return`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`}
+
+/* ===== drawer & modal basics ===== */
+function showDrawer(html,wide){const dr=$("#drawer");dr.className="drawer on"+(wide?" wide":"");dr.innerHTML=html;dr.setAttribute("aria-hidden","false");$("#scrim").classList.add("on");dr.querySelector(".db")?.scrollTo(0,0)}
+function closeDrawer(){const dr=$("#drawer");if(!dr.classList.contains("on"))return;dr.classList.remove("on");dr.setAttribute("aria-hidden","true");$("#scrim").classList.remove("on");if(UI.sel){UI.sel=null;PAGES[UI.page].refresh?PAGES[UI.page].refresh():render()}}
+function openModal(h,wide){$("#mbox").className="mbox"+(wide?" wide":"");$("#mbox").innerHTML=h;$("#modal").classList.add("on")}
+function closeModal(){$("#modal").classList.remove("on")}
+function confirmBox(title,msg,ok,fn,danger){openModal(`<h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="mrow"><button class="btn" id="mno">Hủy</button><button class="btn ${danger?"dan":"pri"}" id="mok">${esc(ok)}</button></div>`);$("#mno").onclick=closeModal;$("#mok").onclick=fn}
+
+/* ===== document drawer ===== */
+function openDoc(id){const d=DB.docs.find(x=>x.id===id);if(d)docDrawer(d)}
+function docDrawer(d0,preset){
+ const isNew=!d0,d=d0?JSON.parse(JSON.stringify(d0)):blankDoc(preset);
+ UI.sel=isNew?null:d.id;if(!isNew&&PAGES[UI.page].refresh)PAGES[UI.page].refresh();
+ const ro=!canEdit(),dis=ro?"disabled":"",acc=accById(d.accountId);
+ const parents=()=>DB.docs.filter(x=>x.accountId===d.accountId&&x.type==="Contract"&&x.id!==d.id);
+ showDrawer(`<div class="dh"><i class="mk ${markCls(d)}" id="dmk"></i><h3>${isNew?"Thêm văn bản":esc(d.code||d.name)}</h3>${!isNew&&canEdit()?`<button class="btn ghost sm" id="dtask" title="Tạo việc cho văn bản này">${IC.check}<span class="lbl">Tạo việc</span></button>`:""}<button class="btn ghost icon" id="dx" aria-label="Đóng">${IC.x}</button></div>
+ <div class="db" id="dform">
+  <label class="togg ${d.draft?"on":""}" id="tgDraft"><input type="checkbox" name="draft" ${d.draft?"checked":""} ${dis}><span><b>Bản nháp</b> <span class="muted" style="font-size:12.5px">Chưa ký, chưa triển khai chính thức. Không tính doanh số, không nhắc hạn.</span></span></label>
+  <div class="sec"><h4>Văn bản</h4><div class="fg">
+   <div class="f"><label>Account</label><select name="accountId" ${dis}>${accOptions(d.accountId,false)}</select></div>
+   <div class="f"><label>Loại văn bản</label><select name="type" ${dis}>${opts(TYPES,d.type)}</select></div>
+   <div class="f w" id="fparent" ${d.type==="Contract"?"hidden":""}><label>Thuộc hợp đồng gốc (luồng)</label><select name="parentId" ${dis}><option value="">(chưa gắn)</option>${parents().map(p=>`<option value="${p.id}" ${d.parentId===p.id?"selected":""}>${esc(p.code||p.name)}${p.draft?" (nháp)":""}</option>`).join("")}</select></div>
+   <div class="f"><label>Mã văn bản</label><input name="code" value="${esc(d.code)}" ${dis} placeholder="vd: aron-brp/261211"></div>
+   <div class="f"><label>Trạng thái</label><select name="status" ${dis}>${opts(STATUSES,d.status,STATUS_VI)}</select></div>
+   <div class="f w"><label>Tên văn bản</label><input name="name" value="${esc(d.name)}" ${dis}></div>
+   <div class="f"><label>Nền tảng</label><input name="platform" list="plist" value="${esc(d.platform)}" ${dis}><datalist id="plist">${PLATFORMS.map(p=>`<option value="${esc(p)}">`).join("")}</datalist></div>
+   <div class="f"><label>Hạng mục</label><select name="kind" ${dis}>${opts(KINDS,d.kind,KIND_VI)}</select></div>
+   <div class="f"><label>Người phụ trách</label><input name="owner" value="${esc(d.owner)}" ${dis}></div>
+  </div></div>
+  <div class="sec"><h4>Thời hạn</h4><div class="fg">
+   <div class="f"><label>Ngày ký</label><input type="date" name="signDate" value="${d.signDate}" ${dis||(d.draft?"disabled":"")}></div>
+   <div class="f"><label>Ngày hiệu lực</label><input type="date" name="effectiveDate" value="${d.effectiveDate}" ${dis}></div>
+   <div class="f"><label>Ngày hết hạn</label><input type="date" name="endDate" value="${d.endDate}" ${dis}></div>
+   <div class="f"><label>Tự gia hạn</label><select name="renewal" ${dis}>${opts(RENEWALS,d.renewal,{No:"Không"})}</select></div>
+   <div class="f"><label>Hạn hoàn thành / nghiệm thu</label><input type="date" name="deadline" value="${d.deadline}" ${dis}></div>
+   <div class="f"><label>Nhắc trước (ngày)</label><input name="remindDays" type="number" min="1" max="365" value="${esc(d.remindDays)}" placeholder="${DB.settings.remindDays} (mặc định)" ${dis}></div>
+   <div class="f w"><label class="ck"><input type="checkbox" name="notify" ${d.notify!==false?"checked":""} ${dis}>Gửi email nhắc hạn cho văn bản này</label><div id="fhandled" style="margin-top:6px"></div></div>
+  </div></div>
+  <div class="sec"><h4>Giá trị và thanh toán</h4>
+   <div class="fg" style="margin-bottom:10px"><div class="f"><label>Giá trị (VND)</label><input name="value" inputmode="numeric" value="${d.value?fmt(d.value):""}" ${dis} ${d.type==="CR (FOC)"?"disabled":""}></div>
+   <div class="f"><label>Điều khoản thanh toán (%)</label><input name="terms" value="${esc(d.terms)}" ${dis} placeholder="vd: 25-50-25"><div class="hint" id="thint"></div></div></div>
+   <div class="sum num" id="dsum"></div><div class="tblw"><table class="ins num" id="dins"></table></div>
+  </div>
+  <div class="sec"><h4>Ghi chú</h4><div class="f"><textarea name="notes" rows="3" ${dis}>${esc(d.notes)}</textarea></div></div>
+ </div>
+ <div class="df">${ro?'<span class="muted">Tài khoản chỉ có quyền xem.</span>':`<button class="btn pri" id="dsave">${isNew?"Thêm văn bản":"Lưu thay đổi"}</button>${!isNew&&d.type==="Contract"?`<button class="btn" id="dchild">${IC.plus}Phụ lục / CR</button>`:""}<div class="sp"></div>${isNew?"":'<button class="btn dan" id="ddel">Xóa</button>'}`}</div>`);
+ const F=$("#dform");
+ const read=()=>{const o={};F.querySelectorAll("[name]").forEach(el=>o[el.name]=el.type==="checkbox"?el.checked:el.value);o.value=num(o.value);o.parentId=o.type==="Contract"?null:(o.parentId||null);if(o.draft)o.signDate="";
+  o.installments=[...F.querySelectorAll("#dins tbody tr")].map(tr=>({due:tr.querySelector("[data-f=due]").value,paid:num(tr.querySelector("[data-f=paid]").value),paidDate:tr.querySelector("[data-f=paidDate]").value}));
+  const hc=F.querySelector("#hcheck");o.expiryHandled=hc?(hc.checked?effectiveEnd(Object.assign({},d,o)):""):d.expiryHandled;return o};
+ const draw=keep=>{
+  const tmp=Object.assign({},d,keep?read():{}),p=parseTerms(tmp.terms),sum=p?p.reduce((a,b)=>a+b,0):0;
+  $("#thint").innerHTML=p===null?'<span class="err">Sai định dạng. Ví dụ đúng: 25-50-25</span>':Math.abs(sum-100)>1e-9?`<span class="err">Tổng các kỳ đang là ${sum}%, chưa bằng 100%.</span>`:"Mỗi số là % một kỳ, cách nhau bằng dấu gạch.";
+  const ins=installments(tmp),m=moneyOf(tmp);
+  $("#dsum").innerHTML=`<div><span>Giá trị</span><b>${short(m.value)}</b></div><div><span>Đã thu (${m.doneN}/${m.n} kỳ)</span><b>${short(m.paid)}</b></div><div><span>Còn lại</span><b style="color:${m.overdue>0?"var(--red)":"inherit"}">${short(m.remain)}</b></div>`;
+  $("#dins").innerHTML=`<thead><tr><th>Kỳ</th><th class="r">%</th><th class="r">Số tiền</th><th>Hạn thu</th><th>Đã thu</th><th>Ngày thu</th><th></th></tr></thead><tbody>${ins.map((i,k)=>{const left=i.amount-i.paid,st=left<=0?'<span class="tag ok">Đủ</span>':i.due&&i.due<TODAY?'<span class="tag bad">Trễ</span>':i.paid>0?'<span class="tag soon">Một phần</span>':"";return`<tr><td>${k+1}</td><td class="r">${i.pct}</td><td class="r">${fmt(i.amount)}</td><td><input type="date" data-f="due" value="${i.due}" ${dis}></td><td><input data-f="paid" inputmode="numeric" value="${i.paid?fmt(i.paid):""}" ${dis} style="min-width:100px"></td><td><input type="date" data-f="paidDate" value="${i.paidDate}" ${dis}></td><td>${st||(ro||tmp.draft?"":`<button class="btn ghost sm" data-full="${k}">Thu đủ</button>`)}</td></tr>`}).join("")}</tbody>`;
+  $("#dins").querySelectorAll("[data-full]").forEach(b=>b.onclick=()=>{const tr=b.closest("tr");tr.querySelector("[data-f=paid]").value=fmt(ins[+b.dataset.full].amount);if(!tr.querySelector("[data-f=paidDate]").value)tr.querySelector("[data-f=paidDate]").value=TODAY;draw(true)});
+  const e=expiryOf(tmp);$("#fhandled").innerHTML=(e.s==="soon"||e.s==="handled")?`<label class="ck"><input type="checkbox" id="hcheck" ${e.s==="handled"?"checked":""} ${dis}>Đã xử lý gia hạn, tắt nhắc cho kỳ hết hạn ${dmy(e.end)}</label>`:"";
+ };
+ draw(false);
+ F.addEventListener("change",e=>{const n=e.target.name;
+  if(n==="draft"){$("#tgDraft").classList.toggle("on",e.target.checked);const sd=F.querySelector("[name=signDate]");sd.disabled=ro||e.target.checked;if(e.target.checked)sd.value="";$("#dmk").className="mk "+markCls(Object.assign({},d,read()))}
+  if(n==="type"){$("#fparent").hidden=e.target.value==="Contract";$("#dmk").className="mk "+markCls(Object.assign({},d,read()));F.querySelector("[name=value]").disabled=ro||e.target.value==="CR (FOC)"}
+  if(n==="accountId"){d.accountId=e.target.value;const ps=F.querySelector("[name=parentId]");ps.innerHTML='<option value="">(chưa gắn)</option>'+parents().map(p=>`<option value="${p.id}">${esc(p.code||p.name)}</option>`).join("")}
+  if(["draft","type","value","terms","endDate","renewal","status","remindDays"].includes(n)||e.target.dataset.f)draw(true)});
+ F.addEventListener("input",e=>{if(e.target.name==="value"||e.target.dataset.f==="paid"){const r=num(e.target.value);e.target.value=r?fmt(r):""}if(e.target.name==="terms")draw(true)});
+ F.addEventListener("focusout",e=>{if(e.target.name==="value"||e.target.dataset.f==="paid")draw(true)});
+ $("#dx").onclick=closeDrawer;
+ const tk=$("#dtask");if(tk)tk.onclick=()=>taskDrawer(null,{type:"task",accountId:d.accountId,docId:d.id,title:"Theo dõi "+(d.code||d.name),date:TODAY});
+ const sv=$("#dsave");if(sv)sv.onclick=()=>{
+  const o=read();if(!o.code&&!o.name)return toast("Nhập mã hoặc tên văn bản");
+  const p=parseTerms(o.terms);if(p===null)return toast("Điều khoản thanh toán sai định dạng");
+  if((d.installments||[]).slice(p.length).some(x=>+x.paid>0))return toast("Số kỳ mới ít hơn các kỳ đã ghi nhận thu tiền. Gộp số đã thu vào kỳ còn lại trước khi giảm số kỳ.",5000);
+  if(o.endDate&&o.effectiveDate&&o.endDate<o.effectiveDate)return toast("Ngày hết hạn đang trước ngày hiệu lực");
+  if(!o.draft&&!o.signDate&&o.status!=="Discussing"&&o.type!=="CR (FOC)"&&isNew)toast("Lưu ý: văn bản chính thức chưa có ngày ký",3500);
+  Object.assign(d,o);
+  if(isNew){DB.docs.push(d);if(d.parentId)UI.open.add("c:"+d.parentId);saveOpen()}
+  else{const i=DB.docs.findIndex(x=>x.id===d.id);if(d.type!=="Contract")DB.docs.forEach(x=>{if(x.parentId===d.id)x.parentId=null});if(d.accountId!==d0.accountId)DB.docs.forEach(x=>{if(x.parentId===d.id)x.accountId=d.accountId});DB.docs[i]=d}
+  UI.sel=null;closeDrawer();commit();toast(isNew?"Đã thêm văn bản":"Đã lưu thay đổi")};
+ const ch=$("#dchild");if(ch)ch.onclick=()=>docDrawer(null,{accountId:d.accountId,parentId:d.id,type:"Appendix",platform:d.platform,kind:d.kind,owner:d.owner,status:"Signed"});
+ const dl=$("#ddel");if(dl)dl.onclick=()=>{const kids=DB.docs.filter(x=>x.parentId===d.id);confirmBox("Xóa văn bản "+(d.code||d.name)+"?",kids.length?`Hợp đồng này có ${kids.length} phụ lục/CR. Các phụ lục được giữ lại và chuyển sang mục "chưa gắn hợp đồng gốc".`:"Văn bản và lịch thanh toán của nó sẽ bị xóa.","Xóa",()=>{kids.forEach(k=>k.parentId=null);DB.docs=DB.docs.filter(x=>x.id!==d.id);DB.tasks.forEach(t=>{if(t.docId===d.id)t.docId=""});closeModal();UI.sel=null;closeDrawer();commit();toast("Đã xóa văn bản")},true)};
+}
+
+/* ===== data & notifications modal ===== */
+function dataModal(){
+ const where=Store.mode==="supabase"?`Database dùng chung (Supabase). Đăng nhập: ${esc(Store.user?.email||"")}, quyền ${Store.role==="view"?"chỉ xem":"sửa"}.`:Store.fileHandle?`File <b>${esc(Store.fileHandle.name)}</b> trên máy tính.`:"Chỉ trong trình duyệt này. Nên liên kết file hoặc xuất sao lưu định kỳ.";
+ openModal(`<h3>Dữ liệu & thông báo</h3><p>Đang lưu ở: ${where}</p>
+ ${Store.mode!=="supabase"?`<div class="opt"><b>Lưu vào thư mục OneDrive trên máy tính</b><span>${fsOK?"Chọn file aron-data.json trong thư mục OneDrive. App tự ghi vào file, OneDrive tự đồng bộ. Dùng Chrome hoặc Edge trên máy tính.":"Trình duyệt này không ghi file trực tiếp được (Safari, iPhone). Dùng Xuất / Nhập file."}</span>${fsOK?'<div class="chips"><button class="btn sm" id="fnew">Tạo file mới</button><button class="btn sm" id="fopen">Mở file có sẵn</button><button class="btn sm ghost" id="frec">Mở lại file lần trước</button></div>':""}</div>`:""}
+ <div class="opt"><b>Sao lưu thủ công</b><span>Tải toàn bộ dữ liệu về file JSON, hoặc nhập lại từ file.</span><div class="chips"><button class="btn sm" id="fexp">Xuất file JSON</button>${canEdit()?'<button class="btn sm" id="fimp">Nhập file JSON</button>':""}</div></div>
+ <div class="opt"><b>Nhắc việc & email</b><span>Số ngày nhắc trước khi hết hạn, và email nhận thông báo tự động (cần database dùng chung + Google Apps Script).</span>
+  <div class="fg"><div class="f"><label>Nhắc trước (ngày)</label><input id="rdays" type="number" min="1" max="365" value="${DB.settings.remindDays}" ${canEdit()?"":"disabled"}></div><div class="f"><label>Email nhận thông báo</label><input id="ntos" value="${esc(DB.settings.notifyTo||"")}" ${canEdit()?"":"disabled"}></div></div>
+  <div class="chips" style="margin-top:10px"><button class="btn sm" id="eprev">${IC.mail}Xem trước email</button></div></div>
+ ${Store.mode==="supabase"?'<div class="opt"><b>Tài khoản</b><span>Đăng xuất khỏi thiết bị này.</span><button class="btn sm" id="lout2">Đăng xuất</button></div>':""}
+ <div class="mrow"><button class="btn pri" id="mclose">Lưu & đóng</button></div>`);
+ const on=(id,f)=>{const el=$("#"+id);if(el)el.onclick=f};
+ on("fnew",()=>fileLink(true));on("fopen",()=>fileLink(false));on("frec",async()=>{if(await fileReconnect())closeModal();else toast("Chưa có file nào được liên kết trước đó")});
+ on("fexp",exportJSON);on("fimp",importJSON);on("lout2",async()=>{await Store.sb.auth.signOut();location.reload()});
+ on("eprev",emailPreview);
+ on("mclose",()=>{if(canEdit()){const v=Math.max(1,Math.min(365,+$("#rdays").value||45)),t=$("#ntos").value.trim();if(v!==+DB.settings.remindDays||t!==DB.settings.notifyTo){DB.settings.remindDays=v;DB.settings.notifyTo=t;commit()}}closeModal()});
+}
+function emailPreview(){
+ if(typeof aronEmail!=="function")return toast("Chưa tải được mẫu email");
+ const m=aronEmail(DB,{today:TODAY,all:true,appUrl:location.href.split("#")[0],logoUrl:new URL("logo-email.png",location.href).href});
+ openModal(`<h3>Xem trước email nhắc hạn</h3><p style="margin:2px 0 8px">Tới: <b>${esc(DB.settings.notifyTo)}</b><br>Tiêu đề: ${esc(m.subject)}</p><iframe title="Xem trước email" style="width:100%;height:62vh;border:1px solid var(--line2);border-radius:12px;background:#f2f3f8" id="efr"></iframe><div class="mrow"><button class="btn" id="eback">Quay lại</button></div>`,true);
+ $("#efr").srcdoc=m.html;$("#eback").onclick=dataModal;
+}
+
+/* ===== boot ===== */
+async function boot(){
+ const th=lsGet("aron_theme");if(th)document.documentElement.dataset.theme=th;
+ $("#scrim").onclick=closeDrawer;$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+ if(SUPA){try{if(!(await supaInit()))return}catch(e){console.error(e);$("#app").innerHTML=`<div class="login"><h2>Sales Management</h2><p class="err">Không kết nối được database: ${esc(e.message||e)}</p><button class="btn" onclick="location.reload()">Thử lại</button></div>`;return}
+  Store.sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")location.reload()});
+  addEventListener("focus",async()=>{if($(".drawer.on")||$("#modal.on"))return;try{const{data}=await Store.sb.from("aron_store").select("updated_at").eq("id","main").maybeSingle();if(data&&data.updated_at!==Store.remoteAt){await supaPull();render();toast("Đã cập nhật dữ liệu mới nhất")}}catch(e){}});
+ }else{const raw=lsGet(LKEY);let parsed=null;try{parsed=raw?JSON.parse(raw):null}catch(e){}DB=normalize(parsed||demoDB());saveLocal();setSync("","Chỉ lưu trong trình duyệt")}
+ if(UI.acc!=="ALL"&&!accById(UI.acc))UI.acc="ALL";
+ render();
+ if(!SUPA&&fsOK&&await idbGet("fh"))setSync("","Có file dữ liệu đã liên kết, vào Dữ liệu để mở lại");
+ if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
