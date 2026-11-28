@@ -1,5 +1,5 @@
 // Network-first: luôn lấy bản mới nhất khi có mạng, dùng bản đã lưu khi offline.
-const C="aron-v5";
+const C="aron-v6";
 self.addEventListener("install",e=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{

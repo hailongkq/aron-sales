@@ -219,7 +219,7 @@ const themeBtn=()=>{const d=isDark();return`${d?S('<path d="M20 14.5A8.5 8.5 0 0
 const NAV=[["flows","Quản lý Accounts",IC.flow],["sales","Quản lý Sales",IC.funnel],["info","Danh bạ",IC.info],["cal","Lịch công việc",IC.cal],["logs","Log tác vụ",IC.receipt]];
 function shellHTML(){
  return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
-  <div class="logo"><img src="logo-white.png" alt="ARON"><span>[Sales x Account] Management</span><span class="made">Made by Khổng Long 🦖</span></div>
+  <div class="logo"><img src="logo-white.png" alt="ARON"><span>[Sales x Account] Management</span><button type="button" class="made" id="nMade" title="Thông tin tác giả & phiên bản">Made by ${esc(aboutData().nick)}</button></div>
   <div class="nav">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${l}</span>${k==="cal"?'<span class="cnt" id="navcnt" hidden></span>':""}</button>`).join("")}</div>
   <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & thông báo</span></button><button id="nTheme">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
  </nav>
@@ -253,7 +253,7 @@ function render(){
  if(!$(".shell")){$("#app").innerHTML=shellHTML();
   $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   const th=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark";lsSet("aron_theme",r.dataset.theme);$("#nTheme").innerHTML=themeBtn();if(PAGES[UI.page].refresh)PAGES[UI.page].render()};
-  $("#nTheme").onclick=th;$("#nData").onclick=dataModal;$("#tData").onclick=dataModal;
+  $("#nTheme").onclick=th;$("#nData").onclick=dataModal;$("#nMade").onclick=()=>aboutModal();$("#tData").onclick=dataModal;
  }
  if(!PAGES[UI.page])UI.page="flows";
  $$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===UI.page));
@@ -392,11 +392,11 @@ function dataModal(){
   <div class="chips" style="margin-top:10px"><button class="btn sm" id="eprev">${IC.mail}Xem trước email</button></div></div>
  <div class="opt"><b>Xuất & dọn dữ liệu</b><span>Xuất toàn bộ dữ liệu ra Excel, xuất báo cáo PDF / Word${typeof canWipe==="function"&&canWipe()?", nạp bộ dữ liệu mẫu để thử chức năng hoặc xóa toàn bộ dữ liệu":""}.</span><div class="chips"><button class="btn sm" id="dxls">${IC_XLS}Xuất Excel</button><button class="btn sm" id="drep">${IC_REP}Xuất báo cáo</button>${typeof canWipe==="function"&&canWipe()?`<button class="btn sm" id="ddemo">${IC_DEMO}Nạp dữ liệu mẫu</button><button class="btn sm dan" id="dwipe">${IC_DEL}Xóa toàn bộ dữ liệu</button>`:""}</div></div>
  ${Store.mode==="supabase"?'<div class="opt"><b>Tài khoản</b><span>Đăng xuất khỏi thiết bị này.</span><button class="btn sm" id="lout2">Đăng xuất</button></div>':""}
- <div class="mrow"><button class="btn pri" id="mclose">Lưu & đóng</button></div>`);
+ <div class="mrow" style="justify-content:space-between;align-items:center"><button class="btn ghost sm" id="dabout" title="Thông tin tác giả & phiên bản">Made by ${esc(aboutData().nick)} · v${APP.ver}</button><button class="btn pri" id="mclose">Lưu & đóng</button></div>`);
  const on=(id,f)=>{const el=$("#"+id);if(el)el.onclick=f};
  on("fnew",()=>fileLink(true));on("fopen",()=>fileLink(false));on("frec",async()=>{if(await fileReconnect())closeModal();else toast("Chưa có file nào được liên kết trước đó")});
  on("fexp",exportJSON);on("fimp",importJSON);on("lout2",async()=>{await Store.sb.auth.signOut();location.reload()});
- on("eprev",emailPreview);on("dxls",exportExcel);on("drep",reportModal);on("ddemo",loadDemo);on("dwipe",wipeModal);
+ on("eprev",emailPreview);on("dabout",()=>aboutModal());on("dxls",exportExcel);on("drep",reportModal);on("ddemo",loadDemo);on("dwipe",wipeModal);
  on("mclose",()=>{if(canEdit()){const v=Math.max(1,Math.min(365,+$("#rdays").value||45)),t=$("#ntos").value.trim();if(v!==+DB.settings.remindDays||t!==DB.settings.notifyTo){DB.settings.remindDays=v;DB.settings.notifyTo=t;commit()}}closeModal()});
 }
 function emailPreview(){
@@ -404,6 +404,54 @@ function emailPreview(){
  const m=aronEmail(DB,{today:TODAY,all:true,appUrl:location.href.split("#")[0],logoUrl:new URL("logo-email.png",location.href).href});
  openModal(`<h3>Xem trước email nhắc hạn</h3><p style="margin:2px 0 8px">Tới: <b>${esc(DB.settings.notifyTo)}</b><br>Tiêu đề: ${esc(m.subject)}</p><iframe title="Xem trước email" style="width:100%;height:62vh;border:1px solid var(--line2);border-radius:12px;background:#f2f3f8" id="efr"></iframe><div class="mrow"><button class="btn" id="eback">Quay lại</button></div>`,true);
  $("#efr").srcdoc=m.html;$("#eback").onclick=dataModal;
+}
+
+/* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
+const APP={ver:"1.0.7",date:"2026-11-28"};
+const MASTER="hailongkq@live.com";
+const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
+const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});
+const canEditAbout=()=>Store.mode==="supabase"?!!(Store.isAdmin&&(Store.user?.email||"").toLowerCase()===MASTER):canEdit();
+const AB_TECH=`<svg class="ab-tech" viewBox="0 0 440 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke-width="1.1"><path d="M-10 26h96l18 18h70l14-14h96" stroke="rgba(255,255,255,.10)"/><path d="M180 142V96l22-22h88l20 20h140" stroke="rgba(255,255,255,.08)"/><path d="M300 -10v30l18 18h132" stroke="rgba(244,129,31,.38)"/><path d="M-10 108h52l16-16h44" stroke="rgba(255,255,255,.07)"/></g><g fill="rgba(255,255,255,.22)"><circle cx="86" cy="26" r="2.2"/><circle cx="290" cy="74" r="2.2"/><circle cx="102" cy="92" r="2"/></g><circle cx="318" cy="38" r="2.6" fill="#f4811f"/></svg>`;
+const abAv=a=>a.avatar?`<img class="ab-av" src="${esc(a.avatar)}" alt="${esc(a.name)}" width="72" height="72">`:`<span class="ab-av ab-ini">${esc(initials(a.name||"KL"))}</span>`;
+const abMails=a=>String(a.emails||"").split(/[,;\s]+/).map(x=>x.trim()).filter(x=>/@/.test(x));
+const abTel=p=>{const d=String(p||"").replace(/\D/g,"");return{d,intl:d.startsWith("0")?"+84"+d.slice(1):d?"+"+d:""}};
+function squareJpeg(file,S=168){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,s=Math.min(w,h),c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,(w-s)/2,(h-s)*.3,s,s,0,0,S,S);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.84))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("ảnh không hợp lệ"))};im.src=u})}
+function aboutModal(edit){
+ edit=edit===true&&canEditAbout();const a=aboutData(),ed=canEditAbout();
+ if(!edit){const t=abTel(a.phone),ms=abMails(a);
+  openModal(`<div class="ab"><div class="ab-top">${AB_TECH}<div class="ab-btns">${ed?`<button class="ab-x" id="abe" title="Sửa thông tin tác giả" aria-label="Sửa">${IC.edit}</button>`:""}<button class="ab-x" id="abx" aria-label="Đóng">${IC.x}</button></div>
+   ${abAv(a)}<div class="ab-id"><span class="ab-k">Made by</span><h3>${esc(a.name)}</h3><span class="ab-nick">${esc(a.nick)}${a.year?" · "+esc(a.year):""}</span></div></div>
+   <dl class="ab-l">
+    <div><dt>Phiên bản</dt><dd><b>Version ${APP.ver}</b><small>Cập nhật ${dmy(APP.date)}</small></dd></div>
+    <div><dt>Tác giả</dt><dd>${esc(a.name)}${a.year?` (${esc(a.year)})`:""}${a.role?`<small>${esc(a.role)}</small>`:""}</dd></div>
+    ${a.by?`<div><dt>Thực hiện</dt><dd>${esc(a.by)}</dd></div>`:""}
+    ${a.phone?`<div><dt>Phone</dt><dd><a href="tel:${t.intl}">${esc(a.phone)}</a>${a.phoneNote?`<small>${esc(a.phoneNote)}</small>`:""}</dd></div>`:""}
+    ${ms.length?`<div><dt>E-mail</dt><dd>${ms.map(m=>`<a href="mailto:${esc(m)}">${esc(m)}</a>`).join("")}</dd></div>`:""}
+   </dl>
+   ${a.phone||ms.length?`<div class="ab-act">${a.phone?`<a class="btn sm" href="tel:${t.intl}">${IC.phone}Gọi</a><a class="btn sm" href="https://zalo.me/${t.d}" target="_blank" rel="noopener">${S('<path d="M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3v-3H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/>',14)}Zalo</a>`:""}${ms.length?`<a class="btn sm" href="mailto:${esc(ms[0])}">${IC.mail}Email</a>`:""}</div>`:""}</div>`);
+  $("#mbox").classList.add("abox");$("#abx").onclick=closeModal;const e=$("#abe");if(e)e.onclick=()=>aboutModal(true);return}
+ const cur={avatar:a.avatar};
+ const F=(id,l,v,ph="")=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" value="${esc(v||"")}" placeholder="${esc(ph)}" autocomplete="off"></div>`;
+ openModal(`<div class="ab"><div class="ab-top">${AB_TECH}<div class="ab-btns"><button class="ab-x" id="abx" aria-label="Đóng">${IC.x}</button></div>
+  <label class="ab-avw" title="Đổi ảnh đại diện"><span id="abav">${abAv(a)}</span><span class="ab-cam">${S('<path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.4"/>',14)}</span><input type="file" accept="image/*" id="abf" hidden></label>
+  <div class="ab-id"><span class="ab-k">Sửa thông tin tác giả</span><h3>${esc(a.name)}</h3><span class="ab-nick">Bấm vào ảnh để đổi avatar</span></div></div>
+  <div class="ab-form">
+   <div class="fg">${F("ab_name","Họ tên",a.name)}${F("ab_nick","Biệt danh (hiện trên badge)",a.nick)}</div>
+   <div class="fg">${F("ab_year","Năm sinh",a.year)}${F("ab_role","Vai trò tác giả",a.role)}</div>
+   ${F("ab_by","Thực hiện",a.by)}
+   <div class="fg">${F("ab_phone","Điện thoại",a.phone,"091 xxx xxxx")}${F("ab_pnote","Ghi chú điện thoại",a.phoneNote)}</div>
+   ${F("ab_mail","E-mail (cách nhau bằng dấu phẩy)",a.emails,"ten@domain.com, ten2@domain.com")}
+   <div class="ab-note">Phiên bản <b>${APP.ver}</b> do hệ thống tự cập nhật theo mỗi lần nâng cấp app. <button class="lnk" id="abrm" type="button" ${a.avatar?"":"hidden"}>Bỏ ảnh đại diện</button></div>
+  </div>
+  <div class="ab-act"><button class="btn" id="abc">Hủy</button><button class="btn pri" id="abs">Lưu thông tin</button></div></div>`);
+ $("#mbox").classList.add("abox");$("#abx").onclick=closeModal;$("#abc").onclick=()=>aboutModal();
+ const draw=()=>{$("#abav").innerHTML=abAv(Object.assign({},a,{avatar:cur.avatar,name:$("#ab_name").value||a.name}));$("#abrm").hidden=!cur.avatar};
+ $("#abf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{cur.avatar=await squareJpeg(f);draw()}catch(er){toast("Không đọc được ảnh này, thử ảnh JPG/PNG khác")}};
+ $("#abrm").onclick=()=>{cur.avatar="";draw()};
+ $("#abs").onclick=()=>{if(!canEditAbout())return toast("Chỉ master admin mới sửa được");const v=id=>$("#"+id).value.trim();
+  DB.settings.about={name:v("ab_name")||ABOUT0.name,nick:v("ab_nick")||ABOUT0.nick,year:v("ab_year"),role:v("ab_role"),by:v("ab_by"),phone:v("ab_phone"),phoneNote:v("ab_pnote"),emails:abMails({emails:v("ab_mail")}).join(", "),avatar:cur.avatar||""};
+  const nm=$("#nMade");if(nm)nm.textContent="Made by "+DB.settings.about.nick;commit();aboutModal();toast("Đã lưu thông tin tác giả")};
 }
 
 /* ===== boot ===== */
