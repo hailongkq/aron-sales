@@ -216,7 +216,7 @@ function keyContact(a){return(a.contacts||[]).find(c=>c.key)||(a.contacts||[])[0
 const PAGES={};
 const isDark=()=>{const r=document.documentElement;return r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches};
 const themeBtn=()=>{const d=isDark();return`${d?S('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',16):IC.sun}<span>Giao diện: <b>${d?"Tối":"Sáng"}</b></span><span class="tsw ${d?"on":""}" aria-hidden="true"><i></i></span>`};
-const NAV=[["flows","Quản lý Accounts",IC.flow],["sales","Quản lý Sales",IC.funnel],["info","Danh bạ Khách hàng",IC.info],["cal","Lịch và Công việc",IC.cal],["logs","Log Tác vụ khác",IC.receipt]];
+const NAV=[["flows","Quản lý Accounts",IC.flow],["sales","Quản lý Sales",IC.funnel],["info","Danh bạ",IC.info],["cal","Lịch công việc",IC.cal],["logs","Log tác vụ",IC.receipt]];
 function shellHTML(){
  return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
   <div class="logo"><img src="logo-white.png" alt="ARON"><span>[Sales x Account] Management</span><span class="made">Made by Khổng Long 🦖</span></div>
@@ -227,12 +227,13 @@ function shellHTML(){
  <nav class="tabbar" aria-label="Menu">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${{flows:"Accounts",sales:"Sales",info:"Danh bạ",cal:"Lịch",logs:"Log"}[k]}</span></button>`).join("")}<button id="tData">${IC.db}<span>Dữ liệu</span></button></nav>`;
 }
 function topHTML(title,{acc=true,search=true}={}){
- return`<div class="top"><h1>${title}</h1>${acc?`<label class="accsel" title="Chọn account"><select id="accSel" aria-label="Chọn account">${accOptions(UI.acc,true)}</select>${IC.down}</label>`:""}${search?`<label class="search">${IC.search}<input id="q" type="search" placeholder="Tìm văn bản, khách hàng, liên hệ…" value="${esc(UI.q)}" autocomplete="off"><kbd class="hide-m">Ctrl K</kbd></label>`:""}<div class="sp"></div>${canEdit()?`<button class="btn org" id="btnNew">${IC.plus}<span class="lbl">Tạo mới</span></button>`:""}</div>`;
+ return`<div class="top"><h1>${title}</h1>${acc?`<label class="accsel" title="Chọn account"><select id="accSel" aria-label="Chọn account">${accOptions(UI.acc,true)}</select>${IC.down}</label>`:""}${search?`<label class="search">${IC.search}<input id="q" type="search" placeholder="Tìm văn bản, khách hàng, liên hệ…" value="${esc(UI.q)}" autocomplete="off"></label>`:""}<div class="sp"></div><button class="btn" id="btnRep" title="Xuất báo cáo PDF / Word, xuất Excel">${typeof IC_REP!=="undefined"?IC_REP:""}<span class="lbl">Xuất báo cáo</span></button>${canEdit()?`<button class="btn org" id="btnNew">${IC.plus}<span class="lbl">Tạo mới</span></button>`:""}</div>`;
 }
 function bindTop(){
  const s=$("#accSel");if(s)s.onchange=()=>setAcc(s.value);
  const q=$("#q");if(q){q.oninput=()=>{UI.q=q.value.trim();PAGES[UI.page].refresh?PAGES[UI.page].refresh():render()}}
  const n=$("#btnNew");if(n)n.onclick=e=>newMenu(n);
+ const rp=$("#btnRep");if(rp)rp.onclick=()=>typeof reportModal==="function"?reportModal():toast("Chưa tải được mô-đun báo cáo");
 }
 function newMenu(anchor){
  const a=UI.acc!=="ALL"?UI.acc:"";
@@ -389,12 +390,13 @@ function dataModal(){
  <div class="opt"><b>Nhắc việc & email</b><span>Số ngày nhắc trước khi hết hạn, và email nhận thông báo tự động (cần database dùng chung + Google Apps Script).</span>
   <div class="fg"><div class="f"><label>Nhắc trước (ngày)</label><input id="rdays" type="number" min="1" max="365" value="${DB.settings.remindDays}" ${canEdit()?"":"disabled"}></div><div class="f"><label>Email nhận thông báo</label><input id="ntos" value="${esc(DB.settings.notifyTo||"")}" ${canEdit()?"":"disabled"}></div></div>
   <div class="chips" style="margin-top:10px"><button class="btn sm" id="eprev">${IC.mail}Xem trước email</button></div></div>
+ <div class="opt"><b>Xuất & dọn dữ liệu</b><span>Xuất toàn bộ dữ liệu ra Excel, xuất báo cáo PDF / Word${typeof canWipe==="function"&&canWipe()?", nạp bộ dữ liệu mẫu để thử chức năng hoặc xóa toàn bộ dữ liệu":""}.</span><div class="chips"><button class="btn sm" id="dxls">${IC_XLS}Xuất Excel</button><button class="btn sm" id="drep">${IC_REP}Xuất báo cáo</button>${typeof canWipe==="function"&&canWipe()?`<button class="btn sm" id="ddemo">${IC_DEMO}Nạp dữ liệu mẫu</button><button class="btn sm dan" id="dwipe">${IC_DEL}Xóa toàn bộ dữ liệu</button>`:""}</div></div>
  ${Store.mode==="supabase"?'<div class="opt"><b>Tài khoản</b><span>Đăng xuất khỏi thiết bị này.</span><button class="btn sm" id="lout2">Đăng xuất</button></div>':""}
  <div class="mrow"><button class="btn pri" id="mclose">Lưu & đóng</button></div>`);
  const on=(id,f)=>{const el=$("#"+id);if(el)el.onclick=f};
  on("fnew",()=>fileLink(true));on("fopen",()=>fileLink(false));on("frec",async()=>{if(await fileReconnect())closeModal();else toast("Chưa có file nào được liên kết trước đó")});
  on("fexp",exportJSON);on("fimp",importJSON);on("lout2",async()=>{await Store.sb.auth.signOut();location.reload()});
- on("eprev",emailPreview);
+ on("eprev",emailPreview);on("dxls",exportExcel);on("drep",reportModal);on("ddemo",loadDemo);on("dwipe",wipeModal);
  on("mclose",()=>{if(canEdit()){const v=Math.max(1,Math.min(365,+$("#rdays").value||45)),t=$("#ntos").value.trim();if(v!==+DB.settings.remindDays||t!==DB.settings.notifyTo){DB.settings.remindDays=v;DB.settings.notifyTo=t;commit()}}closeModal()});
 }
 function emailPreview(){
