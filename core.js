@@ -52,6 +52,10 @@ const IC={
  edit:S('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3zM14.5 7.5l3 3"/>',14),
  clock:S('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',14),
  people:S('<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.9-3 3-4.5 5.5-4.5s4.6 1.5 5.5 4.5M16 6a3 3 0 0 1 0 5.6M17.5 14.7c1.5.6 2.5 2 3 4.3"/>',14),
+funnel:S('<path d="M3.5 5h17l-6.5 8v6l-4 2v-8z"/>',18),
+ receipt:S('<path d="M6 3.5h12v17l-2.2-1.4-2 1.4-1.8-1.4-1.8 1.4-2-1.4L6 20.5z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',18),
+ shield:S('<path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',16),
+ clip:S('<path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7"/>',15),
  check:S('<path d="m5 12.5 4.5 4.5L19 7.5"/>',14)
 };
 const CIRC=`<svg class="circ" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke-width="1.2"><path d="M-10 80h140l30 30h120l20-20h160" stroke="rgba(255,255,255,.09)"/><path d="M-10 160h70l40 40h210l30-30h270" stroke="rgba(255,255,255,.07)"/><path d="M40 620V430l40-40V260l30-30" stroke="rgba(255,255,255,.08)"/><path d="M610 300H470l-30 30H300l-25 25v260" stroke="rgba(244,129,31,.28)"/><path d="M520 -10v90l-40 40v110" stroke="rgba(255,255,255,.08)"/><path d="M180 610V520l30-30h130l40-40h230" stroke="rgba(255,255,255,.06)"/></g><g fill="rgba(255,255,255,.22)"><circle cx="130" cy="80" r="3"/><circle cx="310" cy="110" r="3"/><circle cx="100" cy="200" r="3"/><circle cx="110" cy="230" r="3"/><circle cx="480" cy="120" r="3"/><circle cx="340" cy="490" r="3"/></g><g fill="rgba(244,129,31,.6)"><circle cx="440" cy="330" r="3.5"/><circle cx="275" cy="355" r="3.5"/></g></svg>`;
@@ -119,7 +123,13 @@ function demoDB(){
    {id:uid(),type:"task",title:"Gửi báo giá gia hạn AMS",accountId:A,docId:c2.id,date:addDays(t,1),time:"",dur:30,done:false,prio:"high",notes:""},
    {id:uid(),type:"task",title:"Nhắc thanh toán kỳ 3 AMS",accountId:A,docId:c2.id,date:t,time:"",dur:30,done:false,prio:"normal",notes:""},
    {id:uid(),type:"meet",title:"Demo Fusion Cloud",accountId:B,date:addDays(t,8),time:"14:00",dur:90,location:"Online (Teams)",done:false,prio:"normal",notes:""},
-   {id:uid(),type:"task",title:"Cập nhật danh sách liên hệ",accountId:B,date:addDays(t,-2),time:"",dur:30,done:true,prio:"low",notes:""}]};
+   {id:uid(),type:"task",title:"Cập nhật danh sách liên hệ",accountId:B,date:addDays(t,-2),time:"",dur:30,done:true,prio:"low",notes:""}],
+  opps:[{id:uid(),accountId:A,prospect:"",contact:"Nguyễn Văn An - CFO",title:"Gia hạn AMS năm tiếp theo",platform:"Oracle EBS",kind:"Maintenance",value:8.2e8,prob:"",stage:"proposal",closeDate:addDays(t,20),owner:"Long",source:"Khách cũ",nextStep:"Gửi báo giá chính thức",nextDue:addDays(t,2),notes:"",acts:[{id:uid(),date:addDays(t,-10),channel:"Gặp trực tiếp",content:"Khách muốn gia hạn, cần báo giá trước 15/12",next:"Gửi báo giá",nextDue:addDays(t,2)}],createdAt:addDays(t,-20)},
+   {id:uid(),accountId:B,prospect:"",contact:"Lê Minh Châu",title:"Chuyển đổi lên Oracle Fusion Cloud",platform:"Oracle Fusion Cloud",kind:"Implementation",value:4.5e9,prob:"",stage:"demo",closeDate:addMonths(t,4),owner:"Long",source:"Đối tác / Oracle",nextStep:"Demo phân hệ Tài chính",nextDue:addDays(t,8),notes:"",acts:[],createdAt:addDays(t,-30)},
+   {id:uid(),accountId:"",prospect:"CÔNG TY MẪU C",contact:"Phạm Đức",title:"Tư vấn triển khai ERP",platform:"Oracle EBS",kind:"Implementation",value:2.1e9,prob:"",stage:"contact",closeDate:addMonths(t,6),owner:"Long",source:"Giới thiệu",nextStep:"Hẹn khảo sát",nextDue:addDays(t,-1),notes:"",acts:[],createdAt:addDays(t,-5)},
+   {id:uid(),accountId:A,prospect:"",contact:"",title:"Bổ sung báo cáo BI",platform:"OCI",kind:"Implementation",value:3.2e8,prob:"",stage:"won",closeDate:addDays(t,-15),owner:"Long",source:"Khách cũ",nextStep:"",nextDue:"",notes:"",acts:[],createdAt:addDays(t,-60)},
+   {id:uid(),accountId:"",prospect:"CÔNG TY MẪU D",contact:"",title:"License Oracle Database",platform:"Oracle Database",kind:"Oracle License",value:6e8,prob:"",stage:"lost",closeDate:addDays(t,-40),owner:"Long",source:"Website / Inbound",nextStep:"",nextDue:"",notes:"",acts:[],createdAt:addDays(t,-90)}],
+  logs:[{id:uid(),date:addDays(t,-3),cat:"meal",amount:1850000,accountId:A,desc:"Mời cơm anh An và team IT",pay:"Cá nhân",status:"pending",files:[]},{id:uid(),date:addDays(t,-8),cat:"travel",amount:420000,accountId:B,desc:"Taxi đi Bình Dương họp demo",pay:"Cá nhân",status:"done",files:[]},{id:uid(),date:addMonths(t,-1),cat:"gift",amount:2500000,accountId:A,desc:"Quà Tết cho phòng Tài chính",pay:"Công ty",status:"none",files:[]}]};
 }
 function normalize(db){
  db=db&&typeof db==="object"?db:{};db.version=3;db.settings=Object.assign({remindDays:45,notifyTo:"longkqh@aron.com.vn"},db.settings||{});
@@ -127,7 +137,7 @@ function normalize(db){
  db.docs=(Array.isArray(db.docs)?db.docs:[]).map(d=>blankDoc(d));
  db.accounts.forEach(a=>{if(a._v1){a._v1.forEach(d=>db.docs.push(blankDoc({id:d.id||uid(),accountId:a.id,type:d.type==="Appendix"?"Appendix":"Contract",code:d.code||"",name:d.name||"",platform:d.platform||"",kind:d.kind||"Implementation",status:d.status||"Signed",endDate:d.due||"",value:+d.value||0,installments:[{paid:+d.paid||0,paidDate:d.payDate||""}],notes:d.notes||""})));delete a._v1}});
  db.docs.forEach(d=>{if(d.type==="CR")d.type="Appendix";if(d.status==="Drafted"){d.status="Discussing";d.draft=true}if(!TYPE_LABEL[d.type])d.type="Contract"});
- db.tasks=Array.isArray(db.tasks)?db.tasks:[];
+ db.tasks=Array.isArray(db.tasks)?db.tasks:[];db.opps=Array.isArray(db.opps)?db.opps:[];db.logs=Array.isArray(db.logs)?db.logs:[];
  return db;
 }
 
@@ -154,9 +164,9 @@ async function supaInit(){
  Store.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,detectSessionInUrl:true}});
  const{data:{session}}=await Store.sb.auth.getSession();if(!session){renderLogin();return false}
  Store.user=session.user;
- const{data:m}=await Store.sb.from("aron_members").select("role").eq("email",(session.user.email||"").toLowerCase()).maybeSingle();
+ const{data:m}=await Store.sb.from("aron_members").select("role,is_admin,name").eq("email",(session.user.email||"").toLowerCase()).maybeSingle();
  if(!m){renderLogin("Email "+session.user.email+" chưa được cấp quyền. Nhờ chủ tài khoản thêm email này vào danh sách thành viên.");return false}
- Store.role=m.role==="view"?"view":"edit";await supaPull();return true;
+ Store.role=m.role==="view"?"view":"edit";Store.isAdmin=!!m.is_admin;Store.name=m.name||"";await supaPull();return true;
 }
 async function supaPull(){setSync("busy","Đang tải…");const{data,error}=await Store.sb.from("aron_store").select("data,updated_at").eq("id","main").maybeSingle();if(error)throw error;if(data){DB=normalize(data.data);Store.remoteAt=data.updated_at}else{DB=normalize({});Store.remoteAt=null;if(Store.role==="edit")await supaPush()}saveLocal();setSync("ok","Đã đồng bộ")}
 async function supaPush(){if(Store.role!=="edit")throw new Error("tài khoản chỉ có quyền xem");const now=new Date().toISOString();if(!Store.remoteAt){const{error}=await Store.sb.from("aron_store").insert({id:"main",data:DB,updated_at:now});if(error)throw error;Store.remoteAt=now;return}const{data,error}=await Store.sb.from("aron_store").update({data:DB,updated_at:now}).eq("id","main").eq("updated_at",Store.remoteAt).select("updated_at");if(error)throw error;if(!data||!data.length){toast("Có người vừa cập nhật dữ liệu. Đã tải bản mới nhất, anh kiểm tra lại thay đổi vừa rồi.",5000);await supaPull();render();return}Store.remoteAt=data[0].updated_at}
@@ -199,20 +209,20 @@ function reminders(docs){
  return out;
 }
 const opts=(arr,val,lab)=>arr.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:(lab&&lab[x]||x);return`<option value="${esc(v)}" ${String(val)===String(v)?"selected":""}>${esc(l)}</option>`}).join("");
-const accOptions=(sel,all)=>(all?`<option value="ALL">Tất cả accounts (${DB.accounts.length})</option>`:"")+accSorted().map(a=>`<option value="${esc(a.id)}" ${sel===a.id?"selected":""}>${a.key?"★ ":""}${esc(a.id)} · ${esc(a.name)}</option>`).join("");
+const accOptions=(sel,all)=>(all?`<option value="ALL">Tất cả Accounts (${DB.accounts.length})</option>`:"")+accSorted().map(a=>`<option value="${esc(a.id)}" ${sel===a.id?"selected":""}>${a.key?"★ ":""}${esc(a.id)} · ${esc(a.name)}</option>`).join("");
 function keyContact(a){return(a.contacts||[]).find(c=>c.key)||(a.contacts||[])[0]||null}
 
 /* ===== shell ===== */
 const PAGES={};
-const NAV=[["flows","Quản lý account",IC.flow],["info","Thông tin account",IC.info],["cal","Lịch & công việc",IC.cal]];
+const NAV=[["flows","Quản lý Accounts",IC.flow],["sales","Quản lý Sales",IC.funnel],["info","Danh bạ Khách hàng",IC.info],["cal","Lịch và Công việc",IC.cal],["logs","Log Tác vụ khác",IC.receipt]];
 function shellHTML(){
  return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
   <div class="logo"><img src="logo-white.png" alt="ARON"><span>Sales Management</span></div>
   <div class="nav">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${l}</span>${k==="cal"?'<span class="cnt" id="navcnt" hidden></span>':""}</button>`).join("")}</div>
-  <div class="foot"><div class="nav"><button id="nData">${IC.db}<span>Dữ liệu & thông báo</span></button><button id="nTheme">${IC.sun}<span>Giao diện sáng / tối</span></button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
+  <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & thông báo</span></button><button id="nTheme">${IC.sun}<span>Giao diện sáng / tối</span></button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
  </nav>
  <div class="main"><img class="wm" src="logo.png" alt="" aria-hidden="true"><div class="page" id="page"></div></div></div>
- <nav class="tabbar" aria-label="Menu">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${{flows:"Luồng HĐ",info:"Account",cal:"Lịch"}[k]}</span></button>`).join("")}<button id="tData">${IC.db}<span>Dữ liệu</span></button></nav>`;
+ <nav class="tabbar" aria-label="Menu">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${{flows:"Accounts",sales:"Sales",info:"Danh bạ",cal:"Lịch",logs:"Log"}[k]}</span></button>`).join("")}<button id="tData">${IC.db}<span>Dữ liệu</span></button></nav>`;
 }
 function topHTML(title,{acc=true,search=true}={}){
  return`<div class="top"><h1>${title}</h1>${acc?`<label class="accsel" title="Chọn account"><select id="accSel" aria-label="Chọn account">${accOptions(UI.acc,true)}</select>${IC.down}</label>`:""}${search?`<label class="search">${IC.search}<input id="q" type="search" placeholder="Tìm mã, tên văn bản, liên hệ…  (Ctrl K)" value="${esc(UI.q)}" autocomplete="off"></label>`:""}<div class="sp"></div>${canEdit()?`<button class="btn org" id="btnNew">${IC.plus}<span class="lbl">Tạo mới</span></button>`:""}</div>`;
@@ -257,7 +267,7 @@ function heroHTML(docs,title,sub){
  const r=roll(docs),rem=reminders(docs),all=UI.acc==="ALL",a=accById(UI.acc);
  const nC=docs.filter(d=>d.type==="Contract"&&!d.draft).length,nK=docs.filter(d=>d.type!=="Contract"&&!d.draft).length;
  const k=[
-  all?["n",IC.bld,"Tổng số account",DB.accounts.length,DB.accounts.filter(x=>x.key).length+" key account"]:["n",IC.bld,"Văn bản",nC+nK,nC+" hợp đồng · "+nK+" PL/CR"],
+  all?["n",IC.bld,"Tổng số Accounts",DB.accounts.length,DB.accounts.filter(x=>x.key).length+" key account"]:["n",IC.bld,"Văn bản",nC+nK,nC+" hợp đồng · "+nK+" PL/CR"],
   ["b",IC.sign,"Doanh số",short(r.value),r.draftN?`Giá trị ký · + ${r.draftN} nháp ${short(r.draftV)}`:"Giá trị ký, không gồm nháp"],
   ["g",IC.coin,"Doanh thu",short(r.paid),"Đã thu · "+pct(r.paid,r.value)+"% doanh số"],
   ["o",IC.wallet,"Còn phải thu",short(r.remain),r.remain?pct(r.remain,r.value)+"% doanh số":"Đã thu đủ"],
@@ -271,9 +281,9 @@ let TIP=null;
 function tipOn(e,html){if(!TIP){TIP=document.createElement("div");TIP.className="tip";document.body.appendChild(TIP)}TIP.innerHTML=html;TIP.classList.add("on");const x=Math.min(e.clientX+14,innerWidth-TIP.offsetWidth-8),y=e.clientY-TIP.offsetHeight-12;TIP.style.left=x+"px";TIP.style.top=(y<8?e.clientY+16:y)+"px"}
 function tipOff(){if(TIP)TIP.classList.remove("on")}
 document.addEventListener("pointermove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(t)tipOn(e,t.dataset.tip);else tipOff()});
-function barChart(groups,series,{h=200}={}){
- // groups:[{label, vals:[...], tip}] series:[{name,color}]
- const W=640,P={l:44,r:8,t:14,b:26},iw=W-P.l-P.r,ih=h-P.t-P.b;
+function barChart(groups,series,{h=200,W=640}={}){
+ W=Math.max(300,Math.round(W));
+ const P={l:44,r:8,t:14,b:26},iw=W-P.l-P.r,ih=h-P.t-P.b;
  const max=Math.max(1,...groups.flatMap(g=>g.vals));const step=niceStep(max);const top=Math.ceil(max/step)*step;
  const gw=iw/Math.max(1,groups.length),bw=Math.max(6,Math.min(26,(gw-12)/series.length-2));
  let s=`<svg viewBox="0 0 ${W} ${h}" role="img">`;
@@ -402,6 +412,7 @@ async function boot(){
  }else{const raw=lsGet(LKEY);let parsed=null;try{parsed=raw?JSON.parse(raw):null}catch(e){}DB=normalize(parsed||demoDB());saveLocal();setSync("","Chỉ lưu trong trình duyệt")}
  if(UI.acc!=="ALL"&&!accById(UI.acc))UI.acc="ALL";
  render();
+ if(Store.isAdmin&&typeof admBadge==="function")admBadge();
  if(!SUPA&&fsOK&&await idbGet("fh"))setSync("","Có file dữ liệu đã liên kết, vào Dữ liệu để mở lại");
  if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }

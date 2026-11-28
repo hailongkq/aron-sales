@@ -30,7 +30,7 @@ function infoDetail(a){
 PAGES.info={
  render(){
   const a=accById(UI.acc);
-  $("#page").innerHTML=topHTML("Thông tin account")+`<div class="ai"><aside class="panel">${infoList()}</aside><div>${a?infoDetail(a):infoAll()}</div></div>`;
+  $("#page").innerHTML=topHTML("Danh bạ Khách hàng")+`<div class="ai"><aside class="panel">${infoList()}</aside><div>${a?infoDetail(a):infoAll()}</div></div>`;
   bindTop();this.bind();
  },
  refresh(){this.render();const q=$("#q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},

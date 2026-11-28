@@ -1,0 +1,31 @@
+"use strict";
+/* ===== Quản trị truy cập (chỉ master admin) ===== */
+async function admBadge(){if(!Store.isAdmin||!Store.sb)return;const{count}=await Store.sb.from("aron_requests").select("id",{count:"exact",head:true}).eq("status","new");const ac=$("#admcnt");if(ac){ac.hidden=!count;ac.textContent=count||""}if(count)toast(`Có ${count} yêu cầu truy cập đang chờ duyệt`,4000)}
+PAGES.admin={
+ async render(){
+  if(!Store.isAdmin||!Store.sb){$("#page").innerHTML=topHTML("Quản trị truy cập",{acc:false,search:false})+'<div class="empty"><b>Chỉ quản trị viên mới mở được mục này</b></div>';return}
+  $("#page").innerHTML=topHTML("Quản trị truy cập",{acc:false,search:false})+'<div class="empty">Đang tải…</div>';
+  const[{data:mem,error:e1},{data:req,error:e2}]=await Promise.all([Store.sb.from("aron_members").select("email,name,role,is_admin,created_at").order("created_at"),Store.sb.from("aron_requests").select("*").order("created_at",{ascending:false}).limit(100)]);
+  if(e1||e2){$("#page").innerHTML=topHTML("Quản trị truy cập",{acc:false,search:false})+`<div class="empty"><b>Không tải được dữ liệu</b>${esc((e1||e2).message)}</div>`;return}
+  const me=(Store.user?.email||"").toLowerCase(),nw=req.filter(r=>r.status==="new");
+  const ac=$("#admcnt");if(ac){ac.hidden=!nw.length;ac.textContent=nw.length}
+  $("#page").innerHTML=topHTML("Quản trị truy cập",{acc:false,search:false})+`<div class="grid2" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+  <section class="panel"><div class="ph"><h2>Thành viên được đăng nhập (${mem.length})</h2></div>
+   <div class="tblw"><table class="ins" style="font-size:13px"><thead><tr><th style="padding:8px 16px">Email</th><th>Tên</th><th>Quyền</th><th>Admin</th><th></th></tr></thead><tbody>${mem.map(m=>`<tr data-m="${esc(m.email)}"><td style="padding:8px 16px"><b>${esc(m.email)}</b>${m.email===me?' <span class="tag key">Bạn</span>':""}</td><td><input data-k="name" value="${esc(m.name||"")}" placeholder="Tên"></td><td><select data-k="role" ${m.email===me?"disabled":""}>${opts([["view","Chỉ xem"],["edit","Xem & sửa"]],m.role)}</select></td><td style="text-align:center"><input type="checkbox" data-k="is_admin" ${m.is_admin?"checked":""} ${m.email===me?"disabled":""} style="width:auto"></td><td>${m.email===me?"":`<button class="btn ghost sm dan" data-del="${esc(m.email)}">Gỡ</button>`}</td></tr>`).join("")}</tbody></table></div>
+   <div class="opt" style="margin:12px 16px 16px"><b>Thêm người dùng</b><span>Người được thêm tự vào trang đăng nhập, chọn "Lần đầu sử dụng" để tạo mật khẩu.</span><div class="fg"><div class="f"><input id="nmEmail" type="email" placeholder="email@congty.com"></div><div class="f"><input id="nmName" placeholder="Tên hiển thị"></div><div class="f"><select id="nmRole">${opts([["view","Chỉ xem"],["edit","Xem & sửa"]],"view")}</select></div><div class="f"><button class="btn org" id="nmAdd" style="width:100%;justify-content:center">${IC.plus}Thêm</button></div></div></div>
+   <div class="muted" style="font-size:12px;padding:0 16px 14px">Lưu ý: email xác nhận của gói Supabase miễn phí chỉ tới được email thành viên tổ chức Supabase. Người mới không nhận được email xác nhận thì báo em cấu hình máy chủ email riêng.</div></section>
+  <section class="panel"><div class="ph"><h2>Yêu cầu truy cập</h2><div class="sp"></div><span class="tag ${nw.length?"soon":"mute"}">${nw.length} chờ duyệt</span></div><div class="rm">${req.length?req.map(r=>`<div class="ri" style="cursor:default;align-items:center"><div class="avatar ${r.status==="new"?"key":""}">${esc(initials(r.name))}</div><div class="t"><b>${esc(r.name)} <span class="tag ${r.status==="new"?"soon":r.status==="approved"?"ok":"mute"}">${{new:"Chờ duyệt",approved:"Đã duyệt",rejected:"Từ chối"}[r.status]}</span></b><span><a href="mailto:${esc(r.email)}">${esc(r.email)}</a>${r.phone?` · <a href="tel:${esc(r.phone.replace(/\s/g,""))}">${esc(r.phone)}</a>`:""} · ${new Date(r.created_at).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</span>${r.note?`<span style="display:block">“${esc(r.note)}”</span>`:""}</div>${r.status==="new"?`<div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm org" data-ok="${r.id}" data-role="view">Duyệt xem</button><button class="btn sm" data-ok="${r.id}" data-role="edit">Duyệt sửa</button><button class="btn sm ghost dan" data-no="${r.id}">Từ chối</button></div>`:`<button class="btn ghost sm" data-rdel="${r.id}" title="Xóa khỏi danh sách">${IC.x}</button>`}</div>`).join(""):'<div class="rnone">Chưa có yêu cầu nào. Người dùng gửi yêu cầu ở trang đăng nhập, tab "Yêu cầu truy cập".</div>'}</div></section></div>`;
+  this.bind(req);
+ },
+ refresh(){},
+ bind(req){
+  bindTop();
+  const run=async(p,ok)=>{const{error}=await p;if(error)return toast("Lỗi: "+error.message,5000);toast(ok);this.render()};
+  $$("tr[data-m] [data-k]").forEach(el=>el.onchange=()=>{const email=el.closest("tr").dataset.m,k=el.dataset.k,v=el.type==="checkbox"?el.checked:el.value.trim();run(Store.sb.from("aron_members").update({[k]:v}).eq("email",email),"Đã cập nhật "+email)});
+  $$("[data-del]").forEach(b=>b.onclick=()=>confirmBox("Gỡ quyền truy cập?",b.dataset.del+" sẽ không xem được dữ liệu nữa.","Gỡ",()=>{closeModal();run(Store.sb.from("aron_members").delete().eq("email",b.dataset.del),"Đã gỡ "+b.dataset.del)},true));
+  $("#nmAdd").onclick=()=>{const em=$("#nmEmail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast("Email chưa đúng");run(Store.sb.from("aron_members").insert({email:em,name:$("#nmName").value.trim()||null,role:$("#nmRole").value}),"Đã thêm "+em)};
+  $$("[data-ok]").forEach(b=>b.onclick=async()=>{const r=req.find(x=>x.id===b.dataset.ok);const{error}=await Store.sb.from("aron_members").upsert({email:r.email,name:r.name,role:b.dataset.role},{onConflict:"email"});if(error)return toast("Lỗi: "+error.message,5000);run(Store.sb.from("aron_requests").update({status:"approved"}).eq("id",r.id),"Đã cấp quyền cho "+r.email+". Báo họ vào trang đăng nhập, chọn \"Lần đầu sử dụng\".")});
+  $$("[data-no]").forEach(b=>b.onclick=()=>run(Store.sb.from("aron_requests").update({status:"rejected"}).eq("id",b.dataset.no),"Đã từ chối yêu cầu"));
+  $$("[data-rdel]").forEach(b=>b.onclick=()=>run(Store.sb.from("aron_requests").delete().eq("id",b.dataset.rdel),"Đã xóa"));
+ }
+};

@@ -6,6 +6,7 @@ const scopeTasks=()=>DB.tasks.filter(t=>UI.acc==="ALL"||t.accountId===UI.acc).fi
 function mondayOf(s){const d=new Date(toUTC(s)),w=(d.getUTCDay()+6)%7;return addDays(s,-w)}
 function sysEvents(){
  if(!CAL.sys)return{};const m={};const add=(date,o)=>{(m[date]=m[date]||[]).push(o)};
+ (DB.opps||[]).forEach(o=>{if(o.nextDue&&!["won","lost"].includes(o.stage)&&(UI.acc==="ALL"||o.accountId===UI.acc))add(o.nextDue,{opp:o.id,cls:o.nextDue<TODAY?"bad":"",txt:"Follow-up: "+(o.title||o.prospect)})});
  scopeDocs().forEach(d=>{if(!live(d))return;const e=effectiveEnd(d);if(e)add(e,{doc:d.id,cls:"",txt:"Hết hạn "+(d.code||d.name)});installments(d).forEach(i=>{if(i.amount-i.paid>0&&i.due)add(i.due,{doc:d.id,cls:i.due<TODAY?"bad":"",txt:"Thu kỳ "+i.k+" "+(d.code||d.name)+" · "+short(i.amount-i.paid)})})});
  return m;
 }
@@ -15,14 +16,14 @@ function monthHTML(){
  const first=CAL.cur.slice(0,8)+"01",start=mondayOf(first),tasks=scopeTasks(),sys=sysEvents(),mon=CAL.cur.slice(5,7);
  const by={};tasks.forEach(t=>{if(t.date)(by[t.date]=by[t.date]||[]).push(t)});
  let h=`<div class="cal">${WD.map(w=>`<div class="dw">${w}</div>`).join("")}`;
- for(let i=0;i<42;i++){const d=addDays(start,i),list=(by[d]||[]).sort(byTime),se=sys[d]||[],all=[...list.map(chip),...se.map(s=>`<div class="ch sys ${s.cls}" data-doc="${s.doc}" title="${esc(s.txt)}"><span class="tx">${esc(s.txt)}</span></div>`)];
+ for(let i=0;i<42;i++){const d=addDays(start,i),list=(by[d]||[]).sort(byTime),se=sys[d]||[],all=[...list.map(chip),...se.map(s=>`<div class="ch sys ${s.cls}" ${s.opp?`data-opp="${s.opp}"`:`data-doc="${s.doc}"`} title="${esc(s.txt)}"><span class="tx">${esc(s.txt)}</span></div>`)];
   h+=`<div class="day ${d.slice(5,7)!==mon?"out":""} ${d===TODAY?"today":""}" data-date="${d}"><span class="dn">${+d.slice(8)}</span>${all.slice(0,4).join("")}${all.length>4?`<div class="more">+${all.length-4} mục</div>`:""}</div>`}
  return h+"</div>";
 }
 function weekHTML(){
  const start=mondayOf(CAL.cur),days=[...Array(7)].map((_,i)=>addDays(start,i)),tasks=scopeTasks(),sys=sysEvents();
  let h=`<div class="week"><div class="wh"></div>${days.map((d,i)=>`<div class="wh ${d===TODAY?"today":""}">${WD[i]} ${dm(d)}</div>`).join("")}`;
- h+=`<div class="hr" style="height:auto;transform:none;padding-top:8px">Cả ngày</div>${days.map(d=>`<div class="allday day" data-date="${d}" style="min-height:34px;cursor:pointer">${tasks.filter(t=>t.date===d&&!t.time).map(chip).join("")}${(sys[d]||[]).map(s=>`<div class="ch sys ${s.cls}" data-doc="${s.doc}"><span class="tx">${esc(s.txt)}</span></div>`).join("")}</div>`).join("")}`;
+ h+=`<div class="hr" style="height:auto;transform:none;padding-top:8px">Cả ngày</div>${days.map(d=>`<div class="allday day" data-date="${d}" style="min-height:34px;cursor:pointer">${tasks.filter(t=>t.date===d&&!t.time).map(chip).join("")}${(sys[d]||[]).map(s=>`<div class="ch sys ${s.cls}" ${s.opp?`data-opp="${s.opp}"`:`data-doc="${s.doc}"`}><span class="tx">${esc(s.txt)}</span></div>`).join("")}</div>`).join("")}`;
  h+=`<div>${[...Array(H1-H0)].map((_,i)=>`<div class="hr">${p2(H0+i)}:00</div>`).join("")}</div>`;
  h+=days.map(d=>`<div class="wc" data-date="${d}" data-week="1">${[...Array(H1-H0)].map(()=>'<div class="slot"></div>').join("")}${tasks.filter(t=>t.date===d&&t.time).map(t=>{const[hh,mm]=t.time.split(":").map(Number),top=Math.max(0,(hh+mm/60-H0)*HH),ht=Math.max(22,(+t.dur||30)/60*HH-2);return`<div class="wev ${t.type==="meet"?"meet":"task"} ${t.done?"done":""}" style="top:${top}px;height:${ht}px" data-drag="${t.id}" data-task="${t.id}"><b>${t.time}</b> ${esc(t.title)}</div>`}).join("")}</div>`).join("");
  return h+"</div>";
@@ -39,7 +40,7 @@ function calTitle(){const[y,m]=CAL.cur.split("-");if(CAL.view==="month")return`T
 PAGES.cal={
  render(){
   const T=scopeTasks(),od=T.filter(t=>!t.done&&t.date&&t.date<TODAY).length,td=T.filter(t=>!t.done&&t.date===TODAY).length,mt=T.filter(t=>!t.done&&t.type==="meet"&&t.date>=TODAY&&t.date<=addDays(TODAY,7)).length;
-  $("#page").innerHTML=topHTML("Lịch & công việc")+`<div class="kpis num" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px">${[["o",IC.check,"Việc hôm nay",td,"chưa hoàn thành"],["r",IC.alert,"Việc quá hạn",od,od?"cần xử lý ngay":"không có",od?"r":""],["n",IC.people,"Lịch họp 7 ngày tới",mt,"cuộc họp"],["g",IC.check,"Đã hoàn thành",T.filter(t=>t.done).length,"tổng số việc đã xong"]].map(([c,i,l,v,s,st])=>`<div class="kpi ${st||""}" style="border:1px solid var(--line2)"><div class="ic ${c}">${i}</div><div class="kt"><span>${l}</span><b>${v}</b><small>${s}</small></div></div>`).join("")}</div>
+  $("#page").innerHTML=topHTML("Lịch và Công việc")+`<div class="kpis num" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px">${[["o",IC.check,"Việc hôm nay",td,"chưa hoàn thành"],["r",IC.alert,"Việc quá hạn",od,od?"cần xử lý ngay":"không có",od?"r":""],["n",IC.people,"Lịch họp 7 ngày tới",mt,"cuộc họp"],["g",IC.check,"Đã hoàn thành",T.filter(t=>t.done).length,"tổng số việc đã xong"]].map(([c,i,l,v,s,st])=>`<div class="kpi ${st||""}" style="border:1px solid var(--line2)"><div class="ic ${c}">${i}</div><div class="kt"><span>${l}</span><b>${v}</b><small>${s}</small></div></div>`).join("")}</div>
   <div class="calw"><section class="panel" style="overflow:hidden"><div class="calh"><button class="btn icon" id="cprev" aria-label="Trước">${IC.left}</button><button class="btn sm" id="ctoday">Hôm nay</button><button class="btn icon" id="cnext" aria-label="Sau">${IC.right}</button><h2>${calTitle()}</h2><div class="sp"></div><label class="ck" style="font-size:12.5px"><input type="checkbox" id="csys" ${CAL.sys?"checked":""}>Hiện hạn hợp đồng & thu tiền</label><div class="seg" id="cseg"><button data-v="month">Tháng</button><button data-v="week">Tuần</button></div></div>
   <div id="cbody">${CAL.view==="week"?weekHTML():monthHTML()}</div><div class="legend" style="padding:10px 16px"><span><i class="ch task" style="display:inline-block;width:12px;height:10px;padding:0"></i>Công việc</span><span><i class="ch meet" style="display:inline-block;width:12px;height:10px;padding:0"></i>Lịch họp</span><span><i class="ch sys" style="display:inline-block;width:12px;height:10px;padding:0"></i>Hạn hợp đồng / thu tiền</span><span class="hide-m">Kéo thả để dời lịch. Bấm vào ngày trống để thêm nhanh.</span></div></section>
   <aside class="panel"><div class="ph"><h2>Checklist công việc</h2></div>${canEdit()?`<div class="qadd"><input id="qadd" placeholder="vd: Họp BGPVN thứ 6 9h30" aria-label="Thêm nhanh"><button class="btn org icon" id="qgo" aria-label="Thêm">${IC.plus}</button></div><div class="muted" style="font-size:11.5px;padding:6px 14px 0">Hiểu được: hôm nay, mai, thứ 2–7, CN, 25/12, 9h, 14h30, mã account, "họp…"</div>`:""}<div class="cl-list" id="clist">${checklistHTML()}</div></aside></div>`;
@@ -57,7 +58,7 @@ PAGES.cal={
    if(t.id==="tgDone"){CAL.showDone=!CAL.showDone;return this.render()}
    const dn=t.closest("[data-done]");if(dn){const k=DB.tasks.find(x=>x.id===dn.dataset.done);k.done=dn.checked;commit();return toast(k.done?"Đã hoàn thành: "+k.title:"Mở lại: "+k.title)}
    const tk=t.closest("[data-task]");if(tk)return taskDrawer(DB.tasks.find(x=>x.id===tk.dataset.task));
-   const sd=t.closest(".ch.sys[data-doc]");if(sd)return openDoc(sd.dataset.doc);
+   const so=t.closest(".ch.sys[data-opp]");if(so)return oppDrawer(DB.opps.find(x=>x.id===so.dataset.opp));const sd=t.closest(".ch.sys[data-doc]");if(sd)return openDoc(sd.dataset.doc);
    const dy=t.closest("[data-date]");if(dy&&canEdit()){let time="";if(dy.dataset.week){const r=dy.getBoundingClientRect(),hr=H0+(e.clientY-r.top)/HH;time=p2(Math.floor(hr))+":"+(hr%1>=.5?"30":"00")}return quickAdd(dy,dy.dataset.date,time)}
   };
   initDrag();

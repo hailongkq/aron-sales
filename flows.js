@@ -39,17 +39,18 @@ function overviewHTML(a){
  <div><div class="lbl">KEY CONTACT</div>${c?`<div class="contact"><div class="avatar key">${esc(initials(c.name))}</div><div class="cl"><b>${esc(c.name)}</b><span class="muted">${esc(c.title||"")}</span>${c.phone?`<div><a href="tel:${esc(c.phone.replace(/\s/g,""))}">${IC.phone} ${esc(c.phone)}</a></div>`:""}${c.email?`<div><a href="mailto:${esc(c.email)}">${IC.mail} ${esc(c.email)}</a></div>`:""}</div></div><div class="muted" style="font-size:12px;margin-top:8px">${(a.contacts||[]).length} người liên hệ</div>`:'<div class="muted" style="font-size:13px">Chưa có người liên hệ.</div>'}</div>
  <div><div class="lbl">VĂN BẢN</div><div class="minis num"><div class="mini"><span>Hợp đồng</span><b>${n("Contract")}</b></div><div class="mini"><span>Phụ lục</span><b>${n("Appendix")}</b></div><div class="mini"><span>CR miễn phí</span><b>${n("CR (FOC)")}</b></div><div class="mini"><span>Bản nháp</span><b>${docs.filter(d=>d.draft).length}</b></div></div></div></section>`;
 }
+function chartW(f){const m=innerWidth<=1200?(innerWidth<=860?innerWidth-24:innerWidth-280):Math.min(innerWidth,1500)-280;return(innerWidth<=1200?m:m*f)-34}
 function chartsHTML(docs){
  const L=docs.filter(live),byY={};
  L.forEach(d=>{const y=docYear(d);if(y){(byY[y]=byY[y]||{s:0,p:0}).s+=docValue(d)}installments(d).forEach(i=>{if(!i.paid)return;const yy=(i.paidDate||d.signDate||d.effectiveDate||"").slice(0,4);if(yy)(byY[yy]=byY[yy]||{s:0,p:0}).p+=i.paid})});
  const years=Object.keys(byY).sort().slice(-7);
  const c1=getComputedStyle(document.documentElement).getPropertyValue("--c1").trim()||"#5650b8",c2=getComputedStyle(document.documentElement).getPropertyValue("--c2").trim()||"#d9680a",red=getComputedStyle(document.documentElement).getPropertyValue("--red").trim();
- const ch1=years.length?barChart(years.map(y=>({label:y,vals:[byY[y].s,byY[y].p],tip:`<b>${y}</b><br>Doanh số ký: ${short(byY[y].s)}<br>Đã thu: ${short(byY[y].p)}`})),[{name:"Doanh số",color:c1},{name:"Doanh thu",color:c2}]):'<div class="empty">Chưa có văn bản đã ký để vẽ biểu đồ.</div>';
+ const ch1=years.length?barChart(years.map(y=>({label:y,vals:[byY[y].s,byY[y].p],tip:`<b>${y}</b><br>Doanh số ký: ${short(byY[y].s)}<br>Đã thu: ${short(byY[y].p)}`})),[{name:"Doanh số",color:c1},{name:"Doanh thu",color:c2}],{h:170,W:chartW(.58)}):'<div class="empty">Chưa có văn bản đã ký để vẽ biểu đồ.</div>';
  // cash plan
  const months=[...Array(6)].map((_,i)=>addMonths(TODAY.slice(0,8)+"01",i).slice(0,7));let od=0;const cash={};months.forEach(m=>cash[m]=0);
  L.forEach(d=>installments(d).forEach(i=>{const left=i.amount-i.paid;if(left<=0||!i.due)return;if(i.due<TODAY)od+=left;else{const m=i.due.slice(0,7);if(m in cash)cash[m]+=left}}));
  const g2=[{label:"Quá hạn",vals:[od],tip:`<b>Quá hạn</b><br>${short(od)} chưa thu`,red:true},...months.map(m=>({label:MONTHS[+m.slice(5)-1]+"/"+m.slice(2,4),vals:[cash[m]],tip:`<b>Tháng ${+m.slice(5)}/${m.slice(0,4)}</b><br>Dự kiến thu: ${short(cash[m])}`}))];
- let ch2=barChart(g2,[{name:"Dự kiến thu",color:c1}],{h:170});
+ let ch2=barChart(g2,[{name:"Dự kiến thu",color:c1}],{h:130,W:chartW(.4)});
  if(od>0)ch2=ch2.replace(`fill="${c1}"`,`fill="${red}"`);
  const r=roll(docs),inT=Math.max(0,r.remain-r.overdue);
  return`<div class="charts"><section class="panel"><div class="ph"><h2>Doanh số & doanh thu theo năm</h2></div><div class="cleg" style="padding-top:10px"><span><i style="background:var(--c1)"></i>Doanh số (giá trị ký)</span><span><i style="background:var(--c2)"></i>Doanh thu (đã thu)</span></div><div class="chart">${ch1}</div></section>
@@ -121,7 +122,7 @@ PAGES.flows={
   const years=[...new Set(docs.flatMap(d=>{const s=docYear(d);if(!s)return[];const e=(effectiveEnd(d)||d.endDate||"").slice(0,4)||s;const out=[];for(let y=+s;y<=Math.min(+e,+s+15);y++)out.push(String(y));return out}))].sort().reverse();
   if(UI.year!=="all"&&!years.includes(UI.year))UI.year="all";
   const rm=remindHTML(docs);
-  $("#page").innerHTML=topHTML("Quản lý account")+heroHTML(docs,a?a.name:"Toàn bộ accounts",a?esc(a.industry||""):"Chọn một account trong danh sách để xem luồng chi tiết")+(a?overviewHTML(a):"")+chartsHTML(docs)+
+  $("#page").innerHTML=topHTML("Quản lý Accounts")+heroHTML(docs,a?a.name:"Toàn bộ Accounts",a?esc(a.industry||""):"Chọn một account trong danh sách để xem luồng chi tiết")+(a?overviewHTML(a):"")+chartsHTML(docs)+
   `<div class="grid2"><section class="panel"><div class="ph"><h2>Luồng hợp đồng</h2><div class="sp"></div><div class="seg" id="vseg"><button data-v="tree">Cây</button><button data-v="map">Sơ đồ</button><button data-v="time">Dòng thời gian</button></div></div>
   <div class="ph2"><div class="chips" id="ychips"><button class="chip yr" data-y="all">Tất cả năm</button>${years.map(y=>`<button class="chip yr" data-y="${y}">${y}</button>`).join("")}</div>${UI.view==="time"?`<div class="chips" id="mchips"><button class="chip" data-m="all">Cả năm</button>${MONTHS.map((m,i)=>`<button class="chip" data-m="${p2(i+1)}">${m}</button>`).join("")}</div>`:""}</div>
   <div class="ph2" style="background:none"><div class="chips" id="fchips">${[["all","Tất cả"],["active","Đang hiệu lực"],["soon","Sắp hết hạn"],["debt","Còn phải thu"],["draft","Bản nháp"]].map(([k,l])=>`<button class="chip" data-f="${k}">${l}</button>`).join("")}</div><div class="sp"></div><div class="legend hide-m"><span><i class="mk Contract"></i>Hợp đồng</span><span><i class="mk Appendix"></i>Phụ lục</span><span><i class="mk FOC"></i>CR miễn phí</span><span><i class="mk Contract draft"></i>Nháp</span></div>${UI.view==="tree"&&a?`<button class="btn ghost sm" id="expAll">Mở hết</button><button class="btn ghost sm" id="colAll">Thu gọn</button>`:""}</div>

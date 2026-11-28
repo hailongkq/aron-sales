@@ -39,8 +39,8 @@ const css=`
 .lg-note{display:flex;gap:8px;align-items:flex-start;margin-top:20px;padding:10px 12px;border-radius:11px;background:#f3f4f9;color:#5d5f7e;font-size:12px;line-height:1.5}
 .lg-note svg{flex:none;margin-top:1px;color:#5650b8}
 .lg-err{background:#fbe3e1;color:#b3261e;border-radius:10px;padding:9px 12px;font-size:12.5px;margin-bottom:14px}
-.lg-mode{display:inline-flex;background:#eef0f5;border-radius:11px;padding:3px;margin-bottom:20px}
-.lg-mode button{border:0;background:none;font:inherit;font-size:13px;padding:6px 14px;border-radius:9px;color:#5d5f7e;cursor:pointer}
+.lg-mode{display:flex;flex-wrap:wrap;background:#eef0f5;border-radius:11px;padding:3px;margin-bottom:20px}
+.lg-mode button{border:0;background:none;font:inherit;font-size:13px;padding:6px 12px;border-radius:9px;color:#5d5f7e;cursor:pointer}
 .lg-mode button.on{background:#fff;color:#1a1840;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 @keyframes lgPulse{0%,100%{opacity:.35;r:3}50%{opacity:1;r:4.5}}
 .lg .pulse{animation:lgPulse 3.2s ease-in-out infinite}
@@ -52,14 +52,36 @@ const I=(p,w=17)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="non
 const BG=`<svg class="bgc" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#221e5f" stroke-opacity=".10" stroke-width="1.4"><path d="M0 120h180l40 40h160l30-30h140"/><path d="M0 210h90l50 50v120l30 30h70"/><path d="M60 900V720l40-40V560l30-30h90"/><path d="M1440 760h-200l-40-40h-170l-30 30h-120"/><path d="M1440 660h-110l-50-50V480l-30-30h-80"/><path d="M1380 0v170l-40 40v110l-30 30h-90"/><path d="M1120 900v-90l30-30h120l40-40h130"/></g><g fill="#221e5f" fill-opacity=".16"><circle cx="380" cy="160" r="4"/><circle cx="550" cy="130" r="4"/><circle cx="240" cy="410" r="4"/><circle cx="220" cy="530" r="4"/><circle cx="1000" cy="750" r="4"/><circle cx="1150" cy="450" r="4"/><circle cx="1220" cy="350" r="4"/></g><g fill="#f4811f"><circle class="pulse" cx="1240" cy="760" r="3.5"/><circle class="pulse d2" cx="180" cy="120" r="3.5"/><circle class="pulse d3" cx="1270" cy="780" r="3.5"/></g></svg>`;
 const PANEL=`<svg class="circ" viewBox="0 0 480 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke-width="1.3"><path d="M-10 70h120l30 30h110l24-24h220" stroke="rgba(255,255,255,.10)"/><path d="M-10 140h60l40 40h170l30-30h200" stroke="rgba(255,255,255,.07)"/><path d="M490 330H360l-30 30H210l-24 24v190" stroke="rgba(244,129,31,.38)"/><path d="M420 -10v80l-40 40v120l-30 30" stroke="rgba(255,255,255,.09)"/><path d="M30 570V440l30-30h90l30-30" stroke="rgba(255,255,255,.08)"/></g><g fill="rgba(255,255,255,.3)"><circle cx="110" cy="70" r="3"/><circle cx="250" cy="100" r="3"/><circle cx="90" cy="180" r="3"/><circle cx="380" cy="110" r="3"/><circle cx="180" cy="380" r="3"/></g><g fill="#f4811f"><circle class="pulse" cx="330" cy="360" r="3.5"/><circle class="pulse d2" cx="186" cy="384" r="3.5"/></g></svg>`;
 let mode="in";
+function renderRequest(){
+ const app=document.getElementById("app");app.querySelector(".lg-r")?null:null;
+ window.renderLogin.__base(); // vẽ khung, rồi thay phần form
+ const r=document.querySelector(".lg-r");
+ r.innerHTML=`<div class="lg-mode" role="tablist"><button data-m="in">Đăng nhập</button><button data-m="up">Lần đầu sử dụng</button><button data-m="req" class="on">Yêu cầu truy cập</button></div>
+ <h2>Yêu cầu quyền truy cập</h2><div class="sub">Để lại thông tin, quản trị viên sẽ liên hệ xác thực và cấp quyền cho anh/chị.</div>
+ <label for="rqn">Họ và tên</label><div class="lg-in">${I('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/>',16)}<input id="rqn" autocomplete="name" placeholder="Nguyễn Văn A"></div>
+ <label for="rqe">Email</label><div class="lg-in">${I('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>',16)}<input id="rqe" type="email" autocomplete="email" placeholder="ten@congty.com"></div>
+ <label for="rqp">Số điện thoại</label><div class="lg-in">${I('<path d="M5 3.5h3.2l1.6 4.2-2 1.3a10 10 0 0 0 5.2 5.2l1.3-2 4.2 1.6V17a2.5 2.5 0 0 1-2.7 2.5A15.5 15.5 0 0 1 2.5 6.2 2.5 2.5 0 0 1 5 3.5z"/>',16)}<input id="rqp" type="tel" autocomplete="tel" placeholder="09xx xxx xxx"></div>
+ <label for="rqx">Ghi chú (không bắt buộc)</label><div class="lg-in">${I('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z"/>',16)}<input id="rqx" placeholder="vd: Phòng Kinh doanh, cần xem account BGPVN"></div>
+ <button class="lg-go" id="rqgo">Gửi yêu cầu</button>
+ <div class="lg-note">${I('<path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',15)}<span>Thông tin chỉ dùng để quản trị viên xác thực và liên hệ cấp quyền.</span></div>`;
+ r.querySelectorAll(".lg-mode button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;renderLogin()});
+ setTimeout(()=>$("#rqn").focus(),50);
+ $("#rqgo").onclick=async()=>{const n=$("#rqn").value.trim(),e=$("#rqe").value.trim(),p=$("#rqp").value.trim(),x=$("#rqx").value.trim();
+  if(n.length<2)return toast("Nhập họ và tên");if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast("Email chưa đúng");if(p.replace(/\D/g,"").length<9)return toast("Nhập số điện thoại để quản trị viên liên hệ");
+  const b=$("#rqgo");b.disabled=true;const{data,error}=await Store.sb.rpc("submit_access_request",{p_name:n,p_email:e,p_phone:p,p_note:x});b.disabled=false;
+  if(error)return toast("Lỗi: "+error.message,5000);
+  r.innerHTML=`<div style="text-align:center;padding:30px 6px"><div style="width:56px;height:56px;border-radius:50%;background:#e1f2e8;color:#1d7a4c;display:grid;place-items:center;margin:0 auto 14px">${I('<path d="m5 12.5 4.5 4.5L19 7.5"/>',26)}</div><h2>${data==="member"?"Email đã có quyền":"Đã gửi yêu cầu"}</h2><div class="sub" style="margin:8px 0 20px">${data==="member"?"Email này đã được cấp quyền. Chọn \"Lần đầu sử dụng\" để tạo mật khẩu.":data==="pending"?"Yêu cầu của anh/chị đã được ghi nhận trước đó, quản trị viên sẽ sớm liên hệ.":"Quản trị viên sẽ liên hệ qua email hoặc điện thoại để xác thực, sau đó anh/chị đăng nhập bằng tab \"Lần đầu sử dụng\"."}</div><button class="lg-alt" id="rqback">Quay lại đăng nhập</button></div>`;
+  $("#rqback").onclick=()=>{mode=data==="member"?"up":"in";renderLogin()}};
+}
 window.renderLogin=function(msg){
  if(!document.getElementById("lgcss")){const s=document.createElement("style");s.id="lgcss";s.textContent=css;document.head.appendChild(s)}
  const signup=mode==="up";
+ if(mode==="req"&&!window.renderLogin.__drawing){window.renderLogin.__drawing=1;try{return renderRequest(msg)}finally{window.renderLogin.__drawing=0}}
  document.getElementById("app").innerHTML=`<div class="lg">${BG}<div class="lg-card">
- <section class="lg-l">${PANEL}<img src="logo-white.png" alt="ARON"><h1>Sales Management</h1><p>Quản lý account, luồng hợp đồng, công nợ và lịch làm việc tại một nơi.</p>
-  <div class="lg-f"><div><i>${I('<circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M6 7.2V19h9.8M6 12h9.8"/>')}</i>Hợp đồng, phụ lục theo từng luồng</div><div><i class="o">${I('<path d="M18 16.5H6l1.4-2V10a4.6 4.6 0 0 1 9.2 0v4.5zM10 19.5a2 2 0 0 0 4 0"/>')}</i>Nhắc hạn trước 45 ngày qua email</div><div><i>${I('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>')}</i>Lịch họp và checklist công việc</div></div>
-  <div class="lg-foot">ARON · Oracle ERP Partner</div></section>
- <section class="lg-r"><div class="lg-mode" role="tablist"><button data-m="in" class="${signup?"":"on"}">Đăng nhập</button><button data-m="up" class="${signup?"on":""}">Lần đầu sử dụng</button></div>
+ <section class="lg-l">${PANEL}<img src="logo-white.png" alt="ARON"><h1>Sales Management</h1><p>Quản lý Accounts • Công nợ • Luồng văn bản • Sales • Kế hoạch làm việc</p>
+  <div class="lg-f"><div><i>${I('<circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M6 7.2V19h9.8M6 12h9.8"/>')}</i>Hợp đồng, phụ lục theo từng luồng</div><div><i class="o">${I('<path d="M18 16.5H6l1.4-2V10a4.6 4.6 0 0 1 9.2 0v4.5zM10 19.5a2 2 0 0 0 4 0"/>')}</i>Nhắc hạn trước 45 ngày qua email</div><div><i>${I('<path d="M3.5 5h17l-6.5 8v6l-4 2v-8z"/>')}</i>Phễu cơ hội và log tiếp cận khách hàng</div><div><i>${I('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>')}</i>Lịch họp và checklist công việc</div></div>
+  <div class="lg-foot">Made by Khổng Long 🦖 with Claude</div></section>
+ <section class="lg-r"><div class="lg-mode" role="tablist"><button data-m="in" class="${signup?"":"on"}">Đăng nhập</button><button data-m="up" class="${signup?"on":""}">Lần đầu sử dụng</button><button data-m="req" class="${mode==="req"?"on":""}">Yêu cầu truy cập</button></div>
   <h2>${signup?"Tạo mật khẩu":"Chào mừng trở lại"}</h2><div class="sub">${signup?"Dùng email đã được cấp quyền. Hệ thống gửi email xác nhận một lần.":"Đăng nhập bằng email đã được cấp quyền."}</div>
   ${msg?`<div class="lg-err">${esc(msg)}</div>`:""}
   <label for="lem">Email</label><div class="lg-in">${I('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>',16)}<input id="lem" type="email" autocomplete="email" placeholder="ten@aron.com.vn"></div>
@@ -93,6 +115,7 @@ window.renderLogin=function(msg){
  const fg=$("#lforgot");if(fg)fg.onclick=async()=>{if(!em())return toast("Nhập email trước rồi bấm Quên mật khẩu");const{error}=await Store.sb.auth.resetPasswordForEmail(em(),{redirectTo:location.origin+location.pathname});toast(error?"Lỗi: "+error.message:"Đã gửi email đặt lại mật khẩu tới "+em(),5000)};
  const lo=$("#lout");if(lo)lo.onclick=async()=>{await Store.sb.auth.signOut();location.reload()};
 };
+window.renderLogin.__base=()=>window.renderLogin();
 })();
 /* Đặt lại mật khẩu khi mở link "Quên mật khẩu" từ email */
 (function(){const rec=/type=recovery/.test(location.hash);if(!rec)return;const orig=window.supaInit;window.supaInit=async function(){const ok=await orig();if(Store.sb){const{data:{session}}=await Store.sb.auth.getSession();if(session){openModal(`<h3>Đặt mật khẩu mới</h3><p>Nhập mật khẩu mới cho ${esc(session.user.email)}.</p><div class="f"><input id="npw" type="password" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự"></div><div class="mrow"><button class="btn org" id="npok">Lưu mật khẩu</button></div>`);$("#npok").onclick=async()=>{const v=$("#npw").value;if(v.length<8)return toast("Mật khẩu tối thiểu 8 ký tự");const{error}=await Store.sb.auth.updateUser({password:v});if(error)return toast("Lỗi: "+error.message,5000);closeModal();toast("Đã đổi mật khẩu");history.replaceState(null,"",location.pathname)}}}return ok}})();
