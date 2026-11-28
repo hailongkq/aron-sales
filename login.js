@@ -1,0 +1,98 @@
+"use strict";
+/* Màn hình đăng nhập (ghi đè renderLogin trong core.js) */
+(function(){
+const css=`
+.lg{position:fixed;inset:0;overflow:auto;color-scheme:light;color:#1a1840;background:#eef0f5;
+ background-image:radial-gradient(ellipse 60% 50% at 12% 10%,rgba(86,80,184,.16),transparent 70%),radial-gradient(ellipse 50% 45% at 92% 88%,rgba(244,129,31,.16),transparent 70%),radial-gradient(circle,rgba(34,30,95,.09) 1px,transparent 1.3px);
+ background-size:auto,auto,22px 22px;display:grid;place-items:center;padding:24px 16px;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.lg .bgc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.lg-card{position:relative;display:grid;grid-template-columns:1.05fr 1fr;width:min(960px,100%);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 1px 2px rgba(26,24,64,.06),0 24px 60px -12px rgba(26,24,64,.22)}
+.lg-l{position:relative;background:linear-gradient(150deg,#221e5f 0%,#2e2a7c 60%,#3a3494 100%);color:#fff;padding:36px 34px;display:flex;flex-direction:column;overflow:hidden;min-height:520px}
+.lg-l .circ{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lg-l>*{position:relative}
+.lg-l img{width:132px;display:block}
+.lg-l h1{font-size:28px;line-height:1.2;margin:34px 0 10px;font-weight:700;letter-spacing:-.01em}
+.lg-l p{color:#cdcbf2;margin:0 0 26px;font-size:14.5px;line-height:1.6;max-width:34ch}
+.lg-f{display:flex;flex-direction:column;gap:12px;margin-top:auto}
+.lg-f div{display:flex;gap:12px;align-items:center;font-size:13.5px;color:#e9e8fb}
+.lg-f i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);flex:none;color:#fff}
+.lg-f i.o{background:rgba(244,129,31,.2);border-color:rgba(244,129,31,.4);color:#ffb070}
+.lg-foot{font-size:11.5px;color:#a9a6e0;margin-top:26px}
+.lg-r{padding:40px 38px;display:flex;flex-direction:column;justify-content:center}
+.lg-r h2{margin:0;font-size:22px;font-weight:700}
+.lg-r .sub{color:#5d5f7e;margin:6px 0 22px;font-size:13.5px}
+.lg-r label{display:block;font-size:12.5px;font-weight:600;color:#3d3f5c;margin:0 0 6px}
+.lg-in{position:relative;margin-bottom:14px}
+.lg-in>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#8b8da7}
+.lg-in input{width:100%;box-sizing:border-box;padding:11px 42px 11px 38px;border:1px solid #d8dae7;border-radius:11px;background:#f7f8fb;color:#1a1840;font:inherit;font-size:14px;transition:border-color .15s,box-shadow .15s,background .15s}
+.lg-in input:focus{outline:none;border-color:#5650b8;background:#fff;box-shadow:0 0 0 4px rgba(86,80,184,.14)}
+.lg-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:#8b8da7;padding:6px;border-radius:8px;cursor:pointer}
+.lg-eye:hover{color:#1a1840;background:#eef0f5}
+.lg-go{width:100%;border:0;border-radius:11px;padding:12px;background:#f4811f;color:#fff;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:0 8px 18px -6px rgba(244,129,31,.55);transition:filter .15s,transform .15s}
+.lg-go:hover{filter:brightness(1.05)}.lg-go:active{transform:translateY(1px)}
+.lg-go:disabled{opacity:.6;cursor:wait}
+.lg-row{display:flex;justify-content:space-between;align-items:center;margin:4px 0 18px;font-size:12.5px}
+.lg-link{border:0;background:none;color:#2e2a7c;font:inherit;font-weight:600;cursor:pointer;padding:0}
+.lg-link:hover{text-decoration:underline}
+.lg-alt{margin-top:14px;width:100%;border:1px solid #d8dae7;background:#fff;border-radius:11px;padding:11px;font:inherit;font-weight:600;color:#2e2a7c;cursor:pointer}
+.lg-alt:hover{border-color:#5650b8;background:#f7f7fd}
+.lg-note{display:flex;gap:8px;align-items:flex-start;margin-top:20px;padding:10px 12px;border-radius:11px;background:#f3f4f9;color:#5d5f7e;font-size:12px;line-height:1.5}
+.lg-note svg{flex:none;margin-top:1px;color:#5650b8}
+.lg-err{background:#fbe3e1;color:#b3261e;border-radius:10px;padding:9px 12px;font-size:12.5px;margin-bottom:14px}
+.lg-mode{display:inline-flex;background:#eef0f5;border-radius:11px;padding:3px;margin-bottom:20px}
+.lg-mode button{border:0;background:none;font:inherit;font-size:13px;padding:6px 14px;border-radius:9px;color:#5d5f7e;cursor:pointer}
+.lg-mode button.on{background:#fff;color:#1a1840;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+@keyframes lgPulse{0%,100%{opacity:.35;r:3}50%{opacity:1;r:4.5}}
+.lg .pulse{animation:lgPulse 3.2s ease-in-out infinite}
+.lg .pulse.d2{animation-delay:1.1s}.lg .pulse.d3{animation-delay:2.2s}
+@media (prefers-reduced-motion:reduce){.lg .pulse{animation:none}}
+@media (max-width:820px){.lg{place-items:start center}.lg-card{grid-template-columns:1fr}.lg-l{min-height:0;padding:24px 22px}.lg-l h1{font-size:21px;margin:18px 0 6px}.lg-l p{margin-bottom:6px;font-size:13.5px}.lg-f,.lg-foot{display:none}.lg-r{padding:26px 22px 28px}}
+`;
+const I=(p,w=17)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const BG=`<svg class="bgc" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#221e5f" stroke-opacity=".10" stroke-width="1.4"><path d="M0 120h180l40 40h160l30-30h140"/><path d="M0 210h90l50 50v120l30 30h70"/><path d="M60 900V720l40-40V560l30-30h90"/><path d="M1440 760h-200l-40-40h-170l-30 30h-120"/><path d="M1440 660h-110l-50-50V480l-30-30h-80"/><path d="M1380 0v170l-40 40v110l-30 30h-90"/><path d="M1120 900v-90l30-30h120l40-40h130"/></g><g fill="#221e5f" fill-opacity=".16"><circle cx="380" cy="160" r="4"/><circle cx="550" cy="130" r="4"/><circle cx="240" cy="410" r="4"/><circle cx="220" cy="530" r="4"/><circle cx="1000" cy="750" r="4"/><circle cx="1150" cy="450" r="4"/><circle cx="1220" cy="350" r="4"/></g><g fill="#f4811f"><circle class="pulse" cx="1240" cy="760" r="3.5"/><circle class="pulse d2" cx="180" cy="120" r="3.5"/><circle class="pulse d3" cx="1270" cy="780" r="3.5"/></g></svg>`;
+const PANEL=`<svg class="circ" viewBox="0 0 480 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke-width="1.3"><path d="M-10 70h120l30 30h110l24-24h220" stroke="rgba(255,255,255,.10)"/><path d="M-10 140h60l40 40h170l30-30h200" stroke="rgba(255,255,255,.07)"/><path d="M490 330H360l-30 30H210l-24 24v190" stroke="rgba(244,129,31,.38)"/><path d="M420 -10v80l-40 40v120l-30 30" stroke="rgba(255,255,255,.09)"/><path d="M30 570V440l30-30h90l30-30" stroke="rgba(255,255,255,.08)"/></g><g fill="rgba(255,255,255,.3)"><circle cx="110" cy="70" r="3"/><circle cx="250" cy="100" r="3"/><circle cx="90" cy="180" r="3"/><circle cx="380" cy="110" r="3"/><circle cx="180" cy="380" r="3"/></g><g fill="#f4811f"><circle class="pulse" cx="330" cy="360" r="3.5"/><circle class="pulse d2" cx="186" cy="384" r="3.5"/></g></svg>`;
+let mode="in";
+window.renderLogin=function(msg){
+ if(!document.getElementById("lgcss")){const s=document.createElement("style");s.id="lgcss";s.textContent=css;document.head.appendChild(s)}
+ const signup=mode==="up";
+ document.getElementById("app").innerHTML=`<div class="lg">${BG}<div class="lg-card">
+ <section class="lg-l">${PANEL}<img src="logo-white.png" alt="ARON"><h1>Sales Management</h1><p>Quản lý account, luồng hợp đồng, công nợ và lịch làm việc tại một nơi.</p>
+  <div class="lg-f"><div><i>${I('<circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M6 7.2V19h9.8M6 12h9.8"/>')}</i>Hợp đồng, phụ lục theo từng luồng</div><div><i class="o">${I('<path d="M18 16.5H6l1.4-2V10a4.6 4.6 0 0 1 9.2 0v4.5zM10 19.5a2 2 0 0 0 4 0"/>')}</i>Nhắc hạn trước 45 ngày qua email</div><div><i>${I('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>')}</i>Lịch họp và checklist công việc</div></div>
+  <div class="lg-foot">ARON · Oracle ERP Partner</div></section>
+ <section class="lg-r"><div class="lg-mode" role="tablist"><button data-m="in" class="${signup?"":"on"}">Đăng nhập</button><button data-m="up" class="${signup?"on":""}">Lần đầu sử dụng</button></div>
+  <h2>${signup?"Tạo mật khẩu":"Chào mừng trở lại"}</h2><div class="sub">${signup?"Dùng email đã được cấp quyền. Hệ thống gửi email xác nhận một lần.":"Đăng nhập bằng email đã được cấp quyền."}</div>
+  ${msg?`<div class="lg-err">${esc(msg)}</div>`:""}
+  <label for="lem">Email</label><div class="lg-in">${I('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>',16)}<input id="lem" type="email" autocomplete="email" placeholder="ten@aron.com.vn"></div>
+  <label for="lpw">Mật khẩu</label><div class="lg-in">${I('<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',16)}<input id="lpw" type="password" autocomplete="${signup?"new-password":"current-password"}" placeholder="${signup?"Tối thiểu 8 ký tự":"Mật khẩu"}"><button class="lg-eye" id="leye" type="button" aria-label="Hiện mật khẩu">${I('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',17)}</button></div>
+  ${signup?"":`<div class="lg-row"><span></span><button class="lg-link" id="lforgot" type="button">Quên mật khẩu?</button></div>`}
+  <button class="lg-go" id="lgo">${signup?"Tạo mật khẩu & gửi email xác nhận":"Đăng nhập"}</button>
+  ${Store.user?'<button class="lg-alt" id="lout" type="button">Đăng xuất tài khoản hiện tại</button>':""}
+  <div class="lg-note">${I('<path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',15)}<span>Dữ liệu được bảo vệ: chỉ email nằm trong danh sách thành viên mới xem được thông tin khách hàng.</span></div>
+ </section></div></div>`;
+ const em=()=>$("#lem").value.trim().toLowerCase(),pw=()=>$("#lpw").value,go=$("#lgo");
+ setTimeout(()=>$("#lem").focus(),50);
+ document.querySelectorAll(".lg-mode button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;renderLogin()});
+ $("#leye").onclick=()=>{const p=$("#lpw");p.type=p.type==="password"?"text":"password"};
+ $("#lpw").onkeydown=e=>{if(e.key==="Enter")go.click()};
+ go.onclick=async()=>{
+  if(!em()||!pw())return toast("Nhập email và mật khẩu");
+  go.disabled=true;
+  try{
+   if(mode==="up"){if(pw().length<8){toast("Mật khẩu tối thiểu 8 ký tự");return}
+    const{data,error}=await Store.sb.auth.signUp({email:em(),password:pw(),options:{emailRedirectTo:location.origin+location.pathname}});
+    if(error){toast(/rate|limit/i.test(error.message)?"Hệ thống đang giới hạn số email gửi đi, thử lại sau ít phút.":"Lỗi: "+error.message,5000);return}
+    if(data.session)return location.reload();
+    mode="in";renderLogin();toast("Đã gửi email xác nhận tới "+em()+". Bấm link trong email rồi đăng nhập.",6000);
+   }else{
+    const{error}=await Store.sb.auth.signInWithPassword({email:em(),password:pw()});
+    if(error){toast(/confirm/i.test(error.message)?"Email chưa được xác nhận. Mở hộp thư và bấm link xác nhận trước.":/invalid/i.test(error.message)?"Sai email hoặc mật khẩu. Lần đầu dùng thì chọn tab \"Lần đầu sử dụng\".":"Lỗi: "+error.message,5000);return}
+    location.reload();
+   }
+  }finally{go.disabled=false}
+ };
+ const fg=$("#lforgot");if(fg)fg.onclick=async()=>{if(!em())return toast("Nhập email trước rồi bấm Quên mật khẩu");const{error}=await Store.sb.auth.resetPasswordForEmail(em(),{redirectTo:location.origin+location.pathname});toast(error?"Lỗi: "+error.message:"Đã gửi email đặt lại mật khẩu tới "+em(),5000)};
+ const lo=$("#lout");if(lo)lo.onclick=async()=>{await Store.sb.auth.signOut();location.reload()};
+};
+})();
+/* Đặt lại mật khẩu khi mở link "Quên mật khẩu" từ email */
+(function(){const rec=/type=recovery/.test(location.hash);if(!rec)return;const orig=window.supaInit;window.supaInit=async function(){const ok=await orig();if(Store.sb){const{data:{session}}=await Store.sb.auth.getSession();if(session){openModal(`<h3>Đặt mật khẩu mới</h3><p>Nhập mật khẩu mới cho ${esc(session.user.email)}.</p><div class="f"><input id="npw" type="password" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự"></div><div class="mrow"><button class="btn org" id="npok">Lưu mật khẩu</button></div>`);$("#npok").onclick=async()=>{const v=$("#npw").value;if(v.length<8)return toast("Mật khẩu tối thiểu 8 ký tự");const{error}=await Store.sb.auth.updateUser({password:v});if(error)return toast("Lỗi: "+error.message,5000);closeModal();toast("Đã đổi mật khẩu");history.replaceState(null,"",location.pathname)}}}return ok}})();
