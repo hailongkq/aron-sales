@@ -42,8 +42,10 @@ const css=`
 .lg-note{display:flex;gap:8px;align-items:flex-start;margin-top:20px;padding:10px 12px;border-radius:11px;background:#f3f4f9;color:#5d5f7e;font-size:12px;line-height:1.5}
 .lg-note svg{flex:none;margin-top:1px;color:#5650b8}
 .lg-err{background:#fbe3e1;color:#b3261e;border-radius:10px;padding:9px 12px;font-size:12.5px;margin-bottom:14px}
-.lg-mode{display:flex;flex-wrap:wrap;background:#eef0f5;border-radius:11px;padding:3px;margin-bottom:20px}
-.lg-mode button{border:0;background:none;font:inherit;font-size:13px;padding:6px 12px;border-radius:9px;color:#5d5f7e;cursor:pointer}
+.lg-mode{display:flex;flex-wrap:nowrap;gap:2px;background:#eef0f5;border-radius:11px;padding:3px;margin-bottom:20px}
+.lg-mode button{flex:1 1 auto;min-width:0;white-space:nowrap;text-align:center;border:0;background:none;font:inherit;font-size:13px;padding:6px 12px;border-radius:9px;color:#5d5f7e;cursor:pointer}
+@media (max-width:480px){.lg-mode button{font-size:12.5px;padding:7px 6px;letter-spacing:-.01em}}
+@media (max-width:350px){.lg-mode button{font-size:11.5px;padding:7px 4px}}
 .lg-mode button.on{background:#fff;color:#1a1840;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 @keyframes lgPulse{0%,100%{opacity:.35;r:3}50%{opacity:1;r:4.5}}
 .lg .pulse{animation:lgPulse 3.2s ease-in-out infinite}
