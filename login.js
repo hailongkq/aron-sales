@@ -19,6 +19,8 @@ const css=`
 .lg-f i.o{background:rgba(244,129,31,.2);border-color:rgba(244,129,31,.4);color:#ffb070}
 .lg-foot{margin-top:26px}.lg-made{display:inline-block;font-size:11.5px;font-weight:600;color:#ffb070;border:1px solid rgba(244,129,31,.45);background:rgba(244,129,31,.12);border-radius:7px;padding:3px 9px;letter-spacing:.01em}
 @media (max-width:820px){.lg-foot{display:block!important;margin-top:10px}}
+.lg-lay{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;font-size:12px;color:#8a89a3}
+.lg-lay .seg{background:#f1f1f7;border-color:#e4e4ee}.lg-lay .seg button{padding:4px 11px;font-size:12px}
 .lg-r{padding:40px 38px;display:flex;flex-direction:column;justify-content:center}
 .lg-r h2{margin:0;font-size:22px;font-weight:700}
 .lg-r .sub{color:#5d5f7e;margin:6px 0 22px;font-size:13.5px}
@@ -75,12 +77,12 @@ function renderRequest(){
   $("#rqback").onclick=()=>{mode=data==="member"?"up":"in";renderLogin()}};
 }
 window.renderLogin=function(msg){
- if(!document.getElementById("lgcss")){const s=document.createElement("style");s.id="lgcss";s.textContent=css;document.head.appendChild(s)}
+ if(!document.getElementById("lgcss")){const s=document.createElement("style");s.id="lgcss";s.textContent=css;document.head.appendChild(s);if(typeof layMode==="function"&&layMode()==="mobile")buildLayM()}
  const signup=mode==="up";
  if(mode==="req"&&!window.renderLogin.__drawing){window.renderLogin.__drawing=1;try{return renderRequest(msg)}finally{window.renderLogin.__drawing=0}}
  document.getElementById("app").innerHTML=`<div class="lg">${BG}<div class="lg-card">
  <section class="lg-l">${PANEL}<img src="logo-white.png" alt="ARON"><h1>[Sales x Account] Management</h1><p>Quản lý Accounts • Sales • Doanh thu • Luồng Văn bản &amp; hơn nữa.</p>
-  <div class="lg-f"><div><i>${I('<circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M6 7.2V19h9.8M6 12h9.8"/>')}</i>Quản lý Hợp đồng, Phụ lục, CR theo luồng</div><div><i>${I('<path d="M20.5 11V7a2 2 0 0 0-2-2h-13a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2H12"/><path d="m3.8 7 8.2 5.5L20.2 7"/><circle cx="18" cy="17.5" r="3.6"/><path d="M18 15.8v1.9l1.2.8"/>')}</i>Nhắc văn bản sắp hết hạn qua email</div><div><i>${I('<path d="M3.5 20h17"/><path d="M6 16.5v-4M10 16.5V9M14 16.5v-6"/><circle cx="18.5" cy="7.5" r="2.8"/><path d="M18.5 6.3v2.4"/>')}</i>Quản lý Doanh thu, Doanh số, Công nợ, Danh bạ...</div><div><i>${I('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m8 14.5 1.8 1.8 3.4-3.6M15 15.5h2"/>')}</i>Quản lý lịch làm việc, ghi log các tác vụ phụ...</div></div>
+  <div class="lg-f"><div><i>${I('<circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M6 7.2V19h9.8M6 12h9.8"/>')}</i>Quản lý văn bản theo luồng, tra cứu trực quan, tiện lợi.</div><div><i>${I('<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4"/><path d="M14 3.5V8h4.5"/><path d="M8.5 11.5h6M8.5 15h3"/><path d="M20 19.5h-6l.9-1.3v-2.4a2.1 2.1 0 0 1 4.2 0v2.4z"/><path d="M16.2 21.2a.9.9 0 0 0 1.6 0"/>')}</i>Nhắc việc sắp đến hạn, xuất báo cáo chuyên nghiệp...</div><div><i>${I('<path d="M3.5 20h17"/><path d="M6 16.5v-4M10 16.5V9M14 16.5v-6"/><circle cx="18.5" cy="7.5" r="2.8"/><path d="M18.5 6.3v2.4"/>')}</i>Quản lý Doanh thu, Công nợ, Pipeline, Danh bạ...</div><div><i>${I('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m8 14.5 1.8 1.8 3.4-3.6M15 15.5h2"/>')}</i>Quản lý lịch làm việc, ghi log các tác vụ phụ...</div></div>
   <div class="lg-foot"><span class="lg-made">Made by Khổng Long 🦖</span></div></section>
  <section class="lg-r"><div class="lg-mode" role="tablist"><button data-m="in" class="${signup?"":"on"}">Đăng nhập</button><button data-m="up" class="${signup?"on":""}">Lần đầu sử dụng</button><button data-m="req" class="${mode==="req"?"on":""}">Yêu cầu truy cập</button></div>
   <h2>${signup?"Tạo mật khẩu":"Chào mừng trở lại"}</h2><div class="sub">${signup?"Dùng email đã được cấp quyền. Hệ thống gửi email xác nhận một lần.":"Đăng nhập bằng email đã được cấp quyền."}</div>
@@ -91,7 +93,9 @@ window.renderLogin=function(msg){
   <button class="lg-go" id="lgo">${signup?"Tạo mật khẩu & gửi email xác nhận":"Đăng nhập"}</button>
   ${Store.user?'<button class="lg-alt" id="lout" type="button">Đăng xuất tài khoản hiện tại</button>':""}
   <div class="lg-note">${I('<path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',15)}<span>Dữ liệu được bảo vệ: chỉ email nằm trong danh sách thành viên mới xem được thông tin khách hàng.</span></div>
+  ${typeof laySeg==="function"?`<div class="lg-lay"><span>Giao diện</span>${laySeg("lglay")}</div>`:""}
  </section></div></div>`;
+ if(typeof bindLay==="function")bindLay(document.querySelector(".lg-r"));
  const em=()=>$("#lem").value.trim().toLowerCase(),pw=()=>$("#lpw").value,go=$("#lgo");
  setTimeout(()=>$("#lem").focus(),50);
  document.querySelectorAll(".lg-mode button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;renderLogin()});

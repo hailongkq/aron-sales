@@ -1,18 +1,18 @@
 "use strict";
 /* ===== Quản lý Sales: phễu cơ hội + log tiếp cận ===== */
-const STAGES=[["lead","Lead mới",10],["contact","Đã liên hệ",20],["demo","Khảo sát / Demo",35],["proposal","Báo giá",55],["nego","Đàm phán",75],["won","Thắng",100],["lost","Thua",0],["hold","Tạm hoãn",10]];
+const STAGES=[["lead","Lead mới",10],["contact","Thuyết phục",25],["proposal","Báo giá",50],["nego","Hợp đồng",80],["won","Triển khai",100],["hold","Hoãn lại",10]];
 const ST=Object.fromEntries(STAGES.map(([k,l,p])=>[k,{l,p}]));
-const OPEN=["lead","contact","demo","proposal","nego"];
+const OPEN=["lead","contact","proposal","nego"];
 const CHANNELS=["Gọi điện","Email","Gặp trực tiếp","Demo / Workshop","Zalo / Chat","Gửi báo giá","Khác"];
 const SOURCES=["Khách cũ","Giới thiệu","Website / Inbound","Sự kiện","Đối tác / Oracle","Tự tìm","Khác"];
-const oppProb=o=>o.prob!==""&&o.prob!=null?+o.prob:ST[o.stage].p;
+const oppProb=o=>o.prob!==""&&o.prob!=null?+o.prob:(ST[o.stage]||ST.lead).p;
 const oppName=o=>{const a=accById(o.accountId);return a?a.id:(o.prospect||"(chưa có tên)")};
 const lastAct=o=>(o.acts||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
 function blankOpp(p){return Object.assign({id:uid(),accountId:"",prospect:"",contact:"",title:"",platform:"Oracle EBS",kind:"Implementation",value:0,prob:"",stage:"lead",closeDate:"",owner:Store.name||"",source:"",nextStep:"",nextDue:"",notes:"",acts:[],createdAt:TODAY,docId:""},p||{})}
 const scopeOpps=()=>DB.opps.filter(o=>(UI.acc==="ALL"||o.accountId===UI.acc)&&(!UI.q||[o.title,o.prospect,o.accountId,o.contact,o.notes].join(" ").toLowerCase().includes(UI.q.toLowerCase())));
 function funnelSVG(opps){
- const W=Math.max(300,(innerWidth>1200?(Math.min(innerWidth,1500)-280)*.58:innerWidth-60)-34),stages=[...OPEN,"won"],rows=stages.map(k=>{const L=opps.filter(o=>o.stage===k);return{k,n:L.length,v:L.reduce((s,o)=>s+(+o.value||0),0)}});
- const H=36,G=6,maxN=Math.max(1,...rows.map(r=>r.n)),cx=W/2,minW=W*.22,maxW=W*.92;
+ const W=Math.max(300,(isMob()?Math.min(innerWidth,1100)-60:innerWidth>1200?(Math.min(innerWidth,1500)-280)*.58:innerWidth-60)-34),stages=[...OPEN,"won"],rows=stages.map(k=>{const L=opps.filter(o=>o.stage===k);return{k,n:L.length,v:L.reduce((s,o)=>s+(+o.value||0),0)}});
+ const H=36,G=6,maxN=Math.max(1,...rows.map(r=>r.n)),cx=W/2,minW=W*(W<560?.52:.26),maxW=W*.94;
  let s=`<svg viewBox="0 0 ${W} ${rows.length*(H+G)}" role="img" aria-label="Phễu cơ hội" style="max-height:none">`;
  rows.forEach((r,i)=>{const w1=maxW-(maxW-minW)*i/rows.length,w2=maxW-(maxW-minW)*(i+1)/rows.length,y=i*(H+G),won=r.k==="won";
   const col=won?"var(--green)":`color-mix(in srgb,var(--c1) ${100-i*13}%,var(--surface))`;
@@ -21,32 +21,57 @@ function funnelSVG(opps){
 }
 function oppCard(o){
  const la=lastAct(o),late=o.nextDue&&o.nextDue<TODAY&&OPEN.includes(o.stage);
- return`<div class="card opp" draggable="${canEdit()}" data-opp="${o.id}" style="max-width:none;min-width:0;margin-bottom:8px"><div class="c1" style="justify-content:space-between"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(oppName(o))}</span><span class="num" style="font-weight:700">${short(o.value)}</span></div><div class="c2" title="${esc(o.title)}">${esc(o.title||"—")}</div>
+ return`<div class="card opp ${canEdit()?"dnd":""}" data-opp="${o.id}" style="max-width:none;min-width:0;margin-bottom:8px"><div class="c1" style="justify-content:space-between"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(oppName(o))}</span><span class="num" style="font-weight:700">${short(o.value)}</span></div><div class="c2" title="${esc(o.title)}">${esc(o.title||"—")}</div>
  <div class="c3"><span class="muted" style="font-size:11.5px">${la?"Lần cuối "+dm(la.date):"Chưa có tương tác"}</span>${o.nextDue?`<span class="tag ${late?"bad":"blue"}">${late?"Trễ ":""}${dm(o.nextDue)}</span>`:`<span class="tag mute">${oppProb(o)}%</span>`}</div></div>`;
 }
 PAGES.sales={
  render(){
-  const O=scopeOpps(),open=O.filter(o=>OPEN.includes(o.stage)),won=O.filter(o=>o.stage==="won"),lost=O.filter(o=>o.stage==="lost");
+  const O=scopeOpps(),open=O.filter(o=>OPEN.includes(o.stage)),won=O.filter(o=>o.stage==="won"),hold=O.filter(o=>o.stage==="hold");
   const pv=open.reduce((s,o)=>s+(+o.value||0),0),wv=open.reduce((s,o)=>s+(+o.value||0)*oppProb(o)/100,0),ym=TODAY.slice(0,7);
   const late=open.filter(o=>o.nextDue&&o.nextDue<TODAY),closing=open.filter(o=>(o.closeDate||"").startsWith(ym));
-  const wr=won.length+lost.length?Math.round(won.length/(won.length+lost.length)*100):0;
-  const fu=open.filter(o=>o.nextDue).sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).slice(0,8);
-  $("#page").innerHTML=topHTML("Quản lý Sales")+`<section class="hero">${CIRC}<img class="hwm" src="logo-white.png" alt="" aria-hidden="true"><div class="ht"><b>Phễu cơ hội</b><span>${UI.acc==="ALL"?"Toàn bộ Accounts":esc(UI.acc)}</span></div><div class="kpis num">${[["n",IC.funnel,"Cơ hội đang mở",open.length,O.length+" cơ hội tất cả"],["b",IC.sign,"Giá trị pipeline",short(pv),"Tổng giá trị đang mở"],["g",IC.coin,"Giá trị kỳ vọng",short(wv),"Theo xác suất từng giai đoạn"],["o",IC.check,"Tỷ lệ thắng",wr+"%",won.length+" thắng · "+lost.length+" thua"],["a",IC.cal,"Dự kiến chốt tháng này",closing.length,short(closing.reduce((s,o)=>s+(+o.value||0),0))],["r",IC.alert,"Follow-up trễ",late.length,late.length?"cần liên hệ lại":"không có",late.length?"r":""]].map(([c,i,l,v,s,st])=>`<div class="kpi ${st||""}"><div class="ic ${c}">${i}</div><div class="kt"><span>${l}</span><b>${v}</b><small>${s}</small></div></div>`).join("")}</div></section>
+    const fu=open.filter(o=>o.nextDue).sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).slice(0,8);
+  $("#page").innerHTML=topHTML("Quản lý Sales")+`<section class="hero">${CIRC}<img class="hwm" src="logo-white.png" alt="" aria-hidden="true"><div class="ht"><b>Phễu cơ hội</b><span>${UI.acc==="ALL"?"Toàn bộ Accounts":esc(UI.acc)}</span></div><div class="kpis num">${[["n",IC.funnel,"Cơ hội đang mở",open.length,O.length+" cơ hội tất cả"],["b",IC.sign,"Giá trị pipeline",short(pv),"Tổng giá trị đang mở"],["g",IC.coin,"Giá trị kỳ vọng",short(wv),"Theo xác suất từng giai đoạn"],["o",IC.check,"Đã chốt · triển khai",won.length,short(won.reduce((s,o)=>s+(+o.value||0),0))+(hold.length?" · "+hold.length+" hoãn lại":"")],["a",IC.cal,"Dự kiến chốt tháng này",closing.length,short(closing.reduce((s,o)=>s+(+o.value||0),0))],["r",IC.alert,"Follow-up trễ",late.length,late.length?"cần liên hệ lại":"không có",late.length?"r":""]].map(([c,i,l,v,s,st])=>`<div class="kpi ${st||""}"><div class="ic ${c}">${i}</div><div class="kt"><span>${l}</span><b>${v}</b><small>${s}</small></div></div>`).join("")}</div></section>
   <div class="charts"><section class="panel"><div class="ph"><h2>Phễu theo giai đoạn</h2><div class="sp"></div><span class="muted" style="font-size:12px">Số cơ hội · giá trị</span></div><div class="chart" style="padding-top:12px">${O.length?funnelSVG(O):'<div class="empty"><b>Chưa có cơ hội nào</b>Bấm "Thêm cơ hội" để bắt đầu theo dõi.</div>'}</div></section>
   <section class="panel"><div class="ph"><h2>Follow-up sắp tới</h2></div><div class="rm">${fu.length?fu.map(o=>`<div class="ri" data-opp="${o.id}"><div class="d ${o.nextDue<TODAY?"bad":o.nextDue===TODAY?"soon":"n"}">${o.nextDue.slice(8,10)}<small>T${+o.nextDue.slice(5,7)}</small></div><div class="t"><b>${esc(oppName(o))} · ${esc(o.title)}</b><span>${esc(o.nextStep||"Liên hệ lại")}</span></div></div>`).join(""):'<div class="rnone">Chưa có lịch follow-up. Mở cơ hội và điền "Bước tiếp theo".</div>'}</div></section></div>
-  <section class="panel"><div class="ph"><h2>Bảng cơ hội</h2><span class="muted hide-m" style="font-size:12px">Kéo thẻ sang cột khác để đổi giai đoạn</span><div class="sp"></div>${canEdit()?`<button class="btn org sm" id="oppNew">${IC.plus}Thêm cơ hội</button>`:""}</div>
+  <section class="panel"><div class="ph"><h2>Bảng cơ hội</h2><span class="muted hide-m" style="font-size:12px">Kéo thẻ sang cột khác để đổi giai đoạn${"ontouchstart" in window?" (chạm giữ rồi kéo)":""}</span><div class="sp"></div>${canEdit()?`<button class="btn org sm" id="oppNew">${IC.plus}Thêm cơ hội</button>`:""}</div>
   <div class="kanban">${STAGES.map(([k,l])=>{const L=O.filter(o=>o.stage===k).sort((a,b)=>(a.nextDue||"9").localeCompare(b.nextDue||"9"));return`<div class="kcol" data-stage="${k}"><div class="khd"><b>${l}</b><span class="num">${L.length} · ${short(L.reduce((s,o)=>s+(+o.value||0),0))}</span></div>${L.map(oppCard).join("")||'<div class="kempty">Trống</div>'}</div>`}).join("")}</div></section>`;
   bindTop();this.bind();
  },
  refresh(){this.render()},
  bind(){
   const n=$("#oppNew");if(n)n.onclick=()=>oppDrawer(null,{accountId:UI.acc!=="ALL"?UI.acc:""});
-  $("#page").onclick=e=>{const c=e.target.closest("[data-opp]");if(c)oppDrawer(DB.opps.find(o=>o.id===c.dataset.opp))};
-  let dragId=null;
-  $$(".opp[draggable=true]").forEach(el=>{el.ondragstart=e=>{dragId=el.dataset.opp;e.dataTransfer.effectAllowed="move";el.style.opacity=".4"};el.ondragend=()=>{el.style.opacity="";$$(".kcol").forEach(c=>c.classList.remove("drop"))}});
-  $$(".kcol").forEach(col=>{col.ondragover=e=>{if(dragId){e.preventDefault();col.classList.add("drop")}};col.ondragleave=()=>col.classList.remove("drop");col.ondrop=e=>{e.preventDefault();const o=DB.opps.find(x=>x.id===dragId);dragId=null;if(!o||o.stage===col.dataset.stage)return;o.stage=col.dataset.stage;o.acts=o.acts||[];o.acts.push({id:uid(),date:TODAY,channel:"Khác",content:"Chuyển sang giai đoạn: "+ST[o.stage].l,next:"",nextDue:""});commit();toast(`Đã chuyển "${o.title||oppName(o)}" sang ${ST[o.stage].l}`);if(o.stage==="won")setTimeout(()=>confirmBox("Chúc mừng đã thắng!","Tạo luồng hợp đồng cho cơ hội này ngay bây giờ?","Tạo luồng",()=>{closeModal();wonToFlow(o)}),300)}});
+  $("#page").onclick=e=>{if(KD.justDropped)return;const c=e.target.closest("[data-opp]");if(c)oppDrawer(DB.opps.find(o=>o.id===c.dataset.opp))};
+  kanbanDrag();
  }
 };
+/* kéo thả thẻ cơ hội: chuột (kéo ngay) + cảm ứng iPad/điện thoại (chạm giữ ~0,25s rồi kéo) */
+const KD={el:null,id:null,ghost:null,active:false,target:null,timer:null,x:0,y:0,lx:0,ly:0,dx:0,dy:0,raf:0,justDropped:false};
+document.addEventListener("touchmove",e=>{if(KD.active)e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",e=>{if(KD.active||KD.timer&&e.target.closest&&e.target.closest(".opp.dnd"))e.preventDefault()});
+function kanbanDrag(){
+ const board=$(".kanban");if(!board||!canEdit())return;
+ board.onpointerdown=e=>{const el=e.target.closest(".opp.dnd");if(!el||e.button>0||KD.el)return;
+  Object.assign(KD,{el,id:el.dataset.opp,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,active:false});clearTimeout(KD.timer);KD.timer=null;
+  if(e.pointerType!=="mouse"){KD.timer=setTimeout(()=>{KD.timer=null;kdStart()},250);el.classList.add("hold")}
+  document.addEventListener("pointermove",kdMove);document.addEventListener("pointerup",kdEnd);document.addEventListener("pointercancel",kdCancel)};
+}
+function kdStart(){if(!KD.el)return;const r=KD.el.getBoundingClientRect();KD.active=true;KD.dx=KD.x-r.left;KD.dy=KD.y-r.top;
+ const g=KD.el.cloneNode(true);g.classList.add("kghost");g.classList.remove("hold");g.style.width=r.width+"px";document.body.appendChild(g);KD.ghost=g;KD.el.classList.add("kdrag");KD.el.classList.remove("hold");
+ document.documentElement.classList.add("kdragging");if(navigator.vibrate)navigator.vibrate(12);kdPos();KD.raf=requestAnimationFrame(kdAuto)}
+function kdPos(){const x=KD.lx,y=KD.ly;KD.ghost.style.left=(x-KD.dx)+"px";KD.ghost.style.top=(y-KD.dy)+"px";const b=$(".kanban"),br=b&&b.getBoundingClientRect();let c=null;
+ if(br&&y>=br.top-30&&y<=br.bottom+30){const cx=Math.min(Math.max(x,br.left+14),br.right-14);c=[...b.querySelectorAll(".kcol")].find(k=>{const r=k.getBoundingClientRect();return cx>=r.left-6&&cx<=r.right+6})||null}
+ if(!c){const t=document.elementFromPoint(x,y);c=t&&t.closest(".kcol")}if(KD.target!==c){KD.target&&KD.target.classList.remove("drop");KD.target=c;c&&c.classList.add("drop")}}
+function kdAuto(){if(!KD.active)return;const b=$(".kanban");if(b){const r=b.getBoundingClientRect(),E=Math.min(64,r.width*.14),sp=d=>Math.min(9,Math.ceil(d/6));if(KD.lx<r.left+E)b.scrollLeft-=sp(r.left+E-KD.lx);else if(KD.lx>r.right-E)b.scrollLeft+=sp(KD.lx-r.right+E)}
+ const bot=innerHeight-(isMob()?96:40);if(KD.ly<70)scrollBy(0,-Math.ceil((70-KD.ly)/4));else if(KD.ly>bot)scrollBy(0,Math.ceil((KD.ly-bot)/4));kdPos();KD.raf=requestAnimationFrame(kdAuto)}
+function kdMove(e){if(!KD.el)return;KD.lx=e.clientX;KD.ly=e.clientY;const d=Math.hypot(e.clientX-KD.x,e.clientY-KD.y);
+ if(!KD.active){if(e.pointerType==="mouse"){if(d>5)kdStart()}else if(d>10&&KD.timer){kdCancel()}return}kdPos()}
+function kdEnd(){const o=KD.active&&KD.target?DB.opps.find(x=>x.id===KD.id):null,to=KD.target&&KD.target.dataset.stage,was=KD.active;kdClean();
+ if(was){KD.justDropped=true;setTimeout(()=>KD.justDropped=false,350)}
+ if(!o||!to||o.stage===to)return;o.stage=to;o.acts=o.acts||[];o.acts.push({id:uid(),date:TODAY,channel:"Khác",content:"Chuyển sang giai đoạn: "+ST[to].l,next:"",nextDue:""});commit();toast(`Đã chuyển "${o.title||oppName(o)}" sang ${ST[to].l}`);
+ if(to==="won")setTimeout(()=>confirmBox("Chốt deal, chuyển triển khai!","Tạo luồng hợp đồng cho cơ hội này ngay bây giờ?","Tạo luồng",()=>{closeModal();wonToFlow(o)}),300)}
+function kdCancel(){kdClean()}
+function kdClean(){clearTimeout(KD.timer);KD.timer=null;cancelAnimationFrame(KD.raf);document.removeEventListener("pointermove",kdMove);document.removeEventListener("pointerup",kdEnd);document.removeEventListener("pointercancel",kdCancel);
+ if(KD.ghost)KD.ghost.remove();if(KD.el)KD.el.classList.remove("kdrag","hold");KD.target&&KD.target.classList.remove("drop");document.documentElement.classList.remove("kdragging");Object.assign(KD,{el:null,ghost:null,active:false,target:null})}
 function wonToFlow(o){
  if(!o.accountId){toast("Cơ hội chưa gắn account. Tạo account trước rồi gắn vào cơ hội.",4500);return oppDrawer(o)}
  flowWizard({accountId:o.accountId});setTimeout(()=>{const W=$("#wf");if(!W)return;const set=(n,v)=>{const el=W.querySelector(`[name=${n}]`);if(el){el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))}};set("name",o.title);set("platform",o.platform);set("kind",o.kind);set("value",o.value?fmt(o.value):"");set("owner",o.owner)},50);

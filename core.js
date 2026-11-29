@@ -125,10 +125,10 @@ function demoDB(){
    {id:uid(),type:"meet",title:"Demo Fusion Cloud",accountId:B,date:addDays(t,8),time:"14:00",dur:90,location:"Online (Teams)",done:false,prio:"normal",notes:""},
    {id:uid(),type:"task",title:"Cập nhật danh sách liên hệ",accountId:B,date:addDays(t,-2),time:"",dur:30,done:true,prio:"low",notes:""}],
   opps:[{id:uid(),accountId:A,prospect:"",contact:"Nguyễn Văn An - CFO",title:"Gia hạn AMS năm tiếp theo",platform:"Oracle EBS",kind:"Maintenance",value:8.2e8,prob:"",stage:"proposal",closeDate:addDays(t,20),owner:"Long",source:"Khách cũ",nextStep:"Gửi báo giá chính thức",nextDue:addDays(t,2),notes:"",acts:[{id:uid(),date:addDays(t,-10),channel:"Gặp trực tiếp",content:"Khách muốn gia hạn, cần báo giá trước 15/12",next:"Gửi báo giá",nextDue:addDays(t,2)}],createdAt:addDays(t,-20)},
-   {id:uid(),accountId:B,prospect:"",contact:"Lê Minh Châu",title:"Chuyển đổi lên Oracle Fusion Cloud",platform:"Oracle Fusion Cloud",kind:"Implementation",value:4.5e9,prob:"",stage:"demo",closeDate:addMonths(t,4),owner:"Long",source:"Đối tác / Oracle",nextStep:"Demo phân hệ Tài chính",nextDue:addDays(t,8),notes:"",acts:[],createdAt:addDays(t,-30)},
+   {id:uid(),accountId:B,prospect:"",contact:"Lê Minh Châu",title:"Chuyển đổi lên Oracle Fusion Cloud",platform:"Oracle Fusion Cloud",kind:"Implementation",value:4.5e9,prob:"",stage:"contact",closeDate:addMonths(t,4),owner:"Long",source:"Đối tác / Oracle",nextStep:"Demo phân hệ Tài chính",nextDue:addDays(t,8),notes:"",acts:[],createdAt:addDays(t,-30)},
    {id:uid(),accountId:"",prospect:"CÔNG TY MẪU C",contact:"Phạm Đức",title:"Tư vấn triển khai ERP",platform:"Oracle EBS",kind:"Implementation",value:2.1e9,prob:"",stage:"contact",closeDate:addMonths(t,6),owner:"Long",source:"Giới thiệu",nextStep:"Hẹn khảo sát",nextDue:addDays(t,-1),notes:"",acts:[],createdAt:addDays(t,-5)},
    {id:uid(),accountId:A,prospect:"",contact:"",title:"Bổ sung báo cáo BI",platform:"OCI",kind:"Implementation",value:3.2e8,prob:"",stage:"won",closeDate:addDays(t,-15),owner:"Long",source:"Khách cũ",nextStep:"",nextDue:"",notes:"",acts:[],createdAt:addDays(t,-60)},
-   {id:uid(),accountId:"",prospect:"CÔNG TY MẪU D",contact:"",title:"License Oracle Database",platform:"Oracle Database",kind:"Oracle License",value:6e8,prob:"",stage:"lost",closeDate:addDays(t,-40),owner:"Long",source:"Website / Inbound",nextStep:"",nextDue:"",notes:"",acts:[],createdAt:addDays(t,-90)}],
+   {id:uid(),accountId:"",prospect:"CÔNG TY MẪU D",contact:"",title:"License Oracle Database",platform:"Oracle Database",kind:"Oracle License",value:6e8,prob:"",stage:"hold",closeDate:addDays(t,-40),owner:"Long",source:"Website / Inbound",nextStep:"",nextDue:"",notes:"",acts:[],createdAt:addDays(t,-90)}],
   logs:[{id:uid(),date:addDays(t,-3),cat:"meal",amount:1850000,accountId:A,desc:"Mời cơm anh An và team IT",pay:"Cá nhân",status:"pending",files:[]},{id:uid(),date:addDays(t,-8),cat:"travel",amount:420000,accountId:B,desc:"Taxi đi Bình Dương họp demo",pay:"Cá nhân",status:"done",files:[]},{id:uid(),date:addMonths(t,-1),cat:"gift",amount:2500000,accountId:A,desc:"Quà Tết cho phòng Tài chính",pay:"Công ty",status:"none",files:[]}]};
 }
 function normalize(db){
@@ -138,6 +138,7 @@ function normalize(db){
  db.accounts.forEach(a=>{if(a._v1){a._v1.forEach(d=>db.docs.push(blankDoc({id:d.id||uid(),accountId:a.id,type:d.type==="Appendix"?"Appendix":"Contract",code:d.code||"",name:d.name||"",platform:d.platform||"",kind:d.kind||"Implementation",status:d.status||"Signed",endDate:d.due||"",value:+d.value||0,installments:[{paid:+d.paid||0,paidDate:d.payDate||""}],notes:d.notes||""})));delete a._v1}});
  db.docs.forEach(d=>{if(d.type==="CR")d.type="Appendix";if(d.status==="Drafted"){d.status="Discussing";d.draft=true}if(!TYPE_LABEL[d.type])d.type="Contract"});
  db.tasks=Array.isArray(db.tasks)?db.tasks:[];db.opps=Array.isArray(db.opps)?db.opps:[];db.logs=Array.isArray(db.logs)?db.logs:[];
+ db.opps.forEach(o=>{if(o.stage==="demo")o.stage="contact";else if(o.stage==="lost"){o.stage="hold";if(!/\[Thua\]/.test(o.notes||""))o.notes=("[Thua] "+(o.notes||"")).trim()}else if(!["lead","contact","proposal","nego","won","hold"].includes(o.stage))o.stage="lead"});
  return db;
 }
 
@@ -221,7 +222,7 @@ function shellHTML(){
  return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
   <div class="logo"><img src="logo-white.png" alt="ARON"><span>[Sales x Account] Management</span><button type="button" class="made" id="nMade" title="Thông tin tác giả & phiên bản">Made by ${esc(aboutData().nick)}</button></div>
   <div class="nav">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${l}</span>${k==="cal"?'<span class="cnt" id="navcnt" hidden></span>':""}</button>`).join("")}</div>
-  <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & thông báo</span></button><button id="nTheme">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
+  <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & thông báo</span></button><button id="nLay" title="Đổi bố cục: Tự động → Máy tính → Di động">${layBtn()}</button><button id="nTheme">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
  </nav>
  <div class="main"><img class="wm" src="logo.png" alt="" aria-hidden="true"><div class="page" id="page"></div></div></div>
  <nav class="tabbar" aria-label="Menu">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${{flows:"Accounts",sales:"Sales",info:"Danh bạ",cal:"Lịch",logs:"Log"}[k]}</span></button>`).join("")}<button id="tData">${IC.db}<span>Dữ liệu</span></button></nav>`;
@@ -253,7 +254,7 @@ function render(){
  if(!$(".shell")){$("#app").innerHTML=shellHTML();
   $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   const th=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark";lsSet("aron_theme",r.dataset.theme);$("#nTheme").innerHTML=themeBtn();if(PAGES[UI.page].refresh)PAGES[UI.page].render()};
-  $("#nTheme").onclick=th;$("#nData").onclick=dataModal;$("#nMade").onclick=()=>aboutModal();$("#tData").onclick=dataModal;
+  $("#nTheme").onclick=th;$("#nData").onclick=dataModal;$("#nMade").onclick=()=>aboutModal();$("#nLay").onclick=()=>{const L=LAYOUTS.map(x=>x[0]);setLayout(L[(L.indexOf(layMode())+1)%L.length])};$("#tData").onclick=dataModal;
  }
  if(!PAGES[UI.page])UI.page="flows";
  $$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===UI.page));
@@ -390,13 +391,14 @@ function dataModal(){
  <div class="opt"><b>Nhắc việc & email</b><span>Số ngày nhắc trước khi hết hạn, và email nhận thông báo tự động (cần database dùng chung + Google Apps Script).</span>
   <div class="fg"><div class="f"><label>Nhắc trước (ngày)</label><input id="rdays" type="number" min="1" max="365" value="${DB.settings.remindDays}" ${canEdit()?"":"disabled"}></div><div class="f"><label>Email nhận thông báo</label><input id="ntos" value="${esc(DB.settings.notifyTo||"")}" ${canEdit()?"":"disabled"}></div></div>
   <div class="chips" style="margin-top:10px"><button class="btn sm" id="eprev">${IC.mail}Xem trước email</button></div></div>
+ <div class="opt"><b>Bố cục hiển thị</b><span>Tự động nhận diện theo màn hình. Có thể chọn cố định bố cục Máy tính hoặc Di động (điện thoại / iPad). Lưu riêng cho thiết bị này.</span>${laySeg("dlay")}</div>
  <div class="opt"><b>Xuất & dọn dữ liệu</b><span>Xuất toàn bộ dữ liệu ra Excel, xuất báo cáo PDF / Word${typeof canWipe==="function"&&canWipe()?", nạp bộ dữ liệu mẫu để thử chức năng hoặc xóa toàn bộ dữ liệu":""}.</span><div class="chips"><button class="btn sm" id="dxls">${IC_XLS}Xuất Excel</button><button class="btn sm" id="drep">${IC_REP}Xuất báo cáo</button>${typeof canWipe==="function"&&canWipe()?`<button class="btn sm" id="ddemo">${IC_DEMO}Nạp dữ liệu mẫu</button><button class="btn sm dan" id="dwipe">${IC_DEL}Xóa toàn bộ dữ liệu</button>`:""}</div></div>
  ${Store.mode==="supabase"?'<div class="opt"><b>Tài khoản</b><span>Đăng xuất khỏi thiết bị này.</span><button class="btn sm" id="lout2">Đăng xuất</button></div>':""}
  <div class="mrow" style="justify-content:space-between;align-items:center"><button class="btn ghost sm" id="dabout" title="Thông tin tác giả & phiên bản">Made by ${esc(aboutData().nick)} · v${APP.ver}</button><button class="btn pri" id="mclose">Lưu & đóng</button></div>`);
  const on=(id,f)=>{const el=$("#"+id);if(el)el.onclick=f};
  on("fnew",()=>fileLink(true));on("fopen",()=>fileLink(false));on("frec",async()=>{if(await fileReconnect())closeModal();else toast("Chưa có file nào được liên kết trước đó")});
  on("fexp",exportJSON);on("fimp",importJSON);on("lout2",async()=>{await Store.sb.auth.signOut();location.reload()});
- on("eprev",emailPreview);on("dabout",()=>aboutModal());on("dxls",exportExcel);on("drep",reportModal);on("ddemo",loadDemo);on("dwipe",wipeModal);
+ on("eprev",emailPreview);bindLay($("#mbox"));on("dabout",()=>aboutModal());on("dxls",exportExcel);on("drep",reportModal);on("ddemo",loadDemo);on("dwipe",wipeModal);
  on("mclose",()=>{if(canEdit()){const v=Math.max(1,Math.min(365,+$("#rdays").value||45)),t=$("#ntos").value.trim();if(v!==+DB.settings.remindDays||t!==DB.settings.notifyTo){DB.settings.remindDays=v;DB.settings.notifyTo=t;commit()}}closeModal()});
 }
 function emailPreview(){
@@ -406,8 +408,38 @@ function emailPreview(){
  $("#efr").srcdoc=m.html;$("#eback").onclick=dataModal;
 }
 
+/* ===== bố cục hiển thị: Tự động / Máy tính / Di động (lưu riêng từng thiết bị) ===== */
+const LAYOUTS=[["auto","Tự động"],["desktop","Máy tính"],["mobile","Di động"]];
+const IC_LAY=S('<rect x="2.5" y="4" width="13" height="10" rx="1.5"/><path d="M6 17.5h6M9 14v3.5"/><rect x="16.5" y="8" width="5" height="11" rx="1.2"/>');
+const layMode=()=>{const m=lsGet("aron_layout");return m==="desktop"||m==="mobile"?m:"auto"};
+const layLabel=()=>{const m=layMode();return m==="auto"?"Tự động ("+(isMob()?"di động":"máy tính")+")":LAYOUTS.find(x=>x[0]===m)[1]};
+const isMob=()=>document.documentElement.classList.contains("lay-m")||innerWidth<=860;
+const _laySeen=new WeakSet();let _layStyle=null;
+/* Chế độ Di động: nhân bản mọi rule responsive (max-width) để áp dụng ở mọi kích thước màn hình */
+function buildLayM(){
+ if(!_layStyle){_layStyle=document.createElement("style");_layStyle.id="laym";document.head.appendChild(_layStyle)}
+ const pre=sel=>sel.split(",").map(x=>{x=x.trim();if(/^html\b/.test(x))return x.replace(/^html/,"html.lay-m");if(/^:root\b/.test(x))return x.replace(/^:root/,":root.lay-m");return"html.lay-m "+x}).join(","),out=[];
+ for(const sh of document.styleSheets){if(sh.ownerNode===_layStyle||_laySeen.has(sh))continue;let rs;try{rs=sh.cssRules}catch(e){continue}_laySeen.add(sh);
+  for(const r of rs){if(!(r instanceof CSSMediaRule))continue;const q=r.media.mediaText,mx=q.match(/max-width:\s*(\d+)px/);if(!mx||/prefers|hover|print|orientation/.test(q))continue;const N=+mx[1],mn=q.match(/min-width:\s*(\d+)px/);
+   const body=[...r.cssRules].filter(x=>x instanceof CSSStyleRule).map(x=>pre(x.selectorText)+"{"+x.style.cssText+"}").join("\n");if(!body)continue;
+   out.push(N>=860?(mn?`@media (min-width:${mn[1]}px){${body}}`:body):`@media (max-width:${N}px)${mn?` and (min-width:${mn[1]}px)`:""}{${body}}`)}}
+ if(out.length)_layStyle.textContent+=out.join("\n")+"\n";
+}
+function applyLayout(){const m=layMode(),r=document.documentElement,vp=document.querySelector('meta[name="viewport"]');
+ if(m==="mobile")buildLayM();r.classList.toggle("lay-m",m==="mobile");r.classList.toggle("lay-d",m==="desktop");
+ const touch=matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>1;
+ if(!vp)return;if(m==="desktop"&&touch){const land=matchMedia("(orientation: landscape)").matches,dw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),k=Math.min(1,Math.round(dw/1280*1000)/1000);vp.setAttribute("content",`width=1280,initial-scale=${k},minimum-scale=${k},viewport-fit=cover`)}
+ else vp.setAttribute("content","width=device-width,initial-scale=1,viewport-fit=cover")}
+addEventListener("orientationchange",()=>setTimeout(()=>{if(layMode()==="desktop")applyLayout()},300));
+function setLayout(m){lsSet("aron_layout",m);applyLayout();$$("[data-lay]").forEach(b=>b.classList.toggle("on",b.dataset.lay===layMode()));
+ setTimeout(()=>{const nl=$("#nLay");if(nl)nl.innerHTML=layBtn();if($(".shell")&&PAGES[UI.page])PAGES[UI.page].render()},180);toast("Bố cục: "+layLabel())}
+const laySeg=id=>`<div class="seg laysg" id="${id}" role="group" aria-label="Chọn bố cục">${LAYOUTS.map(([k,l])=>`<button type="button" data-lay="${k}" class="${layMode()===k?"on":""}">${l}</button>`).join("")}</div>`;
+const bindLay=root=>(root||document).querySelectorAll("[data-lay]").forEach(b=>b.onclick=()=>setLayout(b.dataset.lay));
+const layBtn=()=>`${IC_LAY}<span>Bố cục: <b>${(LAYOUTS.find(x=>x[0]===layMode())||LAYOUTS[0])[1]}</b></span>`;
+applyLayout();
+
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.7",date:"2026-11-28"};
+const APP={ver:"1.0.8",date:"2026-11-29"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

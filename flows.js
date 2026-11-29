@@ -40,8 +40,11 @@ function overviewHTML(a){
  <div><div class="lbl">KEY CONTACT</div>${c?`<div class="contact"><div class="avatar key">${esc(initials(c.name))}</div><div class="cl"><b>${esc(c.name)}</b><span class="muted">${esc(c.title||"")}</span>${c.phone?`<div><a href="tel:${esc(c.phone.replace(/\s/g,""))}">${IC.phone} ${esc(c.phone)}</a></div>`:""}${c.email?`<div><a href="mailto:${esc(c.email)}">${IC.mail} ${esc(c.email)}</a></div>`:""}</div></div><div class="muted" style="font-size:12px;margin-top:8px">${(a.contacts||[]).length} người liên hệ</div>`:'<div class="muted" style="font-size:13px">Chưa có người liên hệ.</div>'}</div>
  <div><div class="lbl">VĂN BẢN</div><div class="minis num"><div class="mini"><span>Hợp đồng</span><b>${n("Contract")}</b></div><div class="mini"><span>Phụ lục</span><b>${n("Appendix")}</b></div><div class="mini"><span>CR miễn phí</span><b>${n("CR (FOC)")}</b></div><div class="mini"><span>Bản nháp</span><b>${docs.filter(d=>d.draft).length}</b></div></div></div></section>`;
 }
-function fitCharts(){const b=$("#ch1");if(!b||!window.CH1)return;if(innerWidth<=1200)return;const cs=getComputedStyle(b),px=k=>parseFloat(cs[k])||0;b.innerHTML="";const w=b.clientWidth-px("paddingLeft")-px("paddingRight"),h=b.clientHeight-px("paddingTop")-px("paddingBottom");b.innerHTML=barChart(CH1[0],CH1[1],{h:Math.max(230,Math.min(560,Math.floor(h))),W:w})}
-function chartW(f){const m=innerWidth<=1200?(innerWidth<=860?innerWidth-24:innerWidth-280):Math.min(innerWidth,1500)-280;return(innerWidth<=1200?m:m*f)-34}
+function fitMap(){const m=$(".mm"),z=m&&m.querySelector(".mmz");if(!z)return;if(innerWidth<=700){z.style.zoom="";return}
+ z.style.zoom=1;const need=z.offsetWidth,avail=m.clientWidth-32;let k=UI.mmz==="fit"||UI.mmz==null?Math.min(1,avail/Math.max(1,need)):UI.mmz;k=Math.round(Math.max(.5,Math.min(1.5,k))*100)/100;z.style.zoom=k;const v=$("#mmzv");if(v)v.textContent=Math.round(k*100)+"%"}
+function mmZoom(d){const z=$(".mmz");const cur=z?+z.style.zoom||1:1;UI.mmz=d==="fit"?"fit":Math.max(.5,Math.min(1.5,cur+(d==="+"?.1:-.1)));fitMap()}
+function fitCharts(){const b=$("#ch1");if(!b||!window.CH1)return;if(innerWidth<=1200||isMob())return;const cs=getComputedStyle(b),px=k=>parseFloat(cs[k])||0;b.innerHTML="";const w=b.clientWidth-px("paddingLeft")-px("paddingRight"),h=b.clientHeight-px("paddingTop")-px("paddingBottom");b.innerHTML=barChart(CH1[0],CH1[1],{h:Math.max(230,Math.min(560,Math.floor(h))),W:w})}
+function chartW(f){if(isMob())return Math.min(innerWidth,1100)-24-34;const m=innerWidth<=1200?(innerWidth<=860?innerWidth-24:innerWidth-280):Math.min(innerWidth,1500)-280;return(innerWidth<=1200?m:m*f)-34}
 function chartsHTML(docs){
  const L=docs.filter(live),byY={};
  L.forEach(d=>{const y=docYear(d);if(y){(byY[y]=byY[y]||{s:0,p:0}).s+=docValue(d)}installments(d).forEach(i=>{if(!i.paid)return;const yy=(i.paidDate||d.signDate||d.effectiveDate||"").slice(0,4);if(yy)(byY[yy]=byY[yy]||{s:0,p:0}).p+=i.paid})});
@@ -84,7 +87,7 @@ function flowsBody(docs){
  }
  const accs=UI.acc==="ALL"?accSorted():[accById(UI.acc)];
  const parts=accs.map(a=>{const g=groupsOf(a.id,docs);const groups=g.groups.map(x=>({c:x.c,kids:x.kids.filter(docOK),show:docOK(x.c)||x.kids.some(docOK)})).filter(x=>x.show),orph=g.orphans.filter(docOK);return{a,groups,orph,all:g.docs}});
- if(UI.view==="map")return`<div class="mm">${parts.map(mmAcc).join("")||'<div class="empty">Không có dữ liệu.</div>'}</div>`;
+ if(UI.view==="map")return`<div class="mmbar"><span>Thu phóng</span><button type="button" data-z="-" aria-label="Thu nhỏ">−</button><b id="mmzv">100%</b><button type="button" data-z="+" aria-label="Phóng to">+</button><button type="button" data-z="fit">Vừa khung</button></div><div class="mm"><div class="mmz">${parts.map(mmAcc).join("")||'<div class="empty">Không có dữ liệu.</div>'}</div></div>`;
  let {groups,orph}=parts[0];const force=!!UI.q||UI.year!=="all"||(!!UI.tf&&UI.tf!=="Contract");
  if(UI.tf){groups=groups.filter(g=>matchT(g.c)||g.kids.some(matchT));orph=orph.filter(matchT)}
  if(!groups.length&&!orph.length)return`<div class="empty"><b>${parts[0].all.length?"Không có văn bản phù hợp":"Account này chưa có văn bản"}</b>${parts[0].all.length?"Thử bỏ bộ lọc năm hoặc trạng thái.":canEdit()?"Bấm Tạo mới → Luồng văn bản mới.":""}</div>`;
@@ -133,9 +136,9 @@ PAGES.flows={
   <div class="ph2" style="background:none"><div class="chips" id="fchips">${[["all","Tất cả"],["active","Đang hiệu lực"],["soon","Sắp hết hạn"],["debt","Còn phải thu"],["draft","Bản nháp"]].map(([k,l])=>`<button class="chip" data-f="${k}">${l}</button>`).join("")}</div><div class="sp"></div><div class="lchips" id="tchips" role="group" aria-label="Lọc theo loại văn bản">${[["Contract","Hợp đồng","mk Contract"],["Appendix","Phụ lục","mk Appendix"],["FOC","CR miễn phí","mk FOC"],["draft","Nháp","mk Contract draft"]].map(([k,l,m])=>{const n=docs.filter(d=>k==="draft"?d.draft:k==="FOC"?d.type==="CR (FOC)":d.type===k&&!d.draft).length;return`<button class="lchip ${UI.tf===k?"on":""}" data-tf="${k}" title="Chỉ làm nổi ${l}"><i class="${m}"></i>${l}<b>${n}</b></button>`}).join("")}</div>${UI.view==="tree"&&a?`<span class="tsep"></span><button class="btn tool sm" id="expAll" title="Mở hết các nhánh">${S('<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>',14)}Mở hết</button><button class="btn tool sm" id="colAll" title="Thu gọn các nhánh">${S('<path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/>',14)}Thu gọn</button>`:""}</div>
   <div id="fbody">${flowsBody(docs)}</div></section>
   <aside class="panel"><div class="ph"><h2>Nhắc việc</h2><div class="sp"></div><span class="muted" style="font-size:12px">${rm.n} việc</span></div><div class="rm" id="rmd">${rm.h}</div></aside></div>`;
-  bindTop();this.bind();fitCharts();
+  bindTop();this.bind();fitCharts();fitMap();
  },
- refresh(){const f=$("#fbody");if(f)f.innerHTML=flowsBody(scopeDocs());else this.render()},
+ refresh(){const f=$("#fbody");if(f){f.innerHTML=flowsBody(scopeDocs());fitMap()}else this.render()},
  bind(){
   $$("#vseg button").forEach(b=>{b.classList.toggle("on",b.dataset.v===UI.view);b.onclick=()=>{UI.view=b.dataset.v;lsSet("aron_view",UI.view);UI.month="all";this.render()}});
   $$("#ychips .chip").forEach(b=>{b.classList.toggle("on",b.dataset.y===UI.year);b.onclick=()=>{UI.year=b.dataset.y;this.render()}});
@@ -146,6 +149,7 @@ PAGES.flows={
   const co=$("#colAll");if(co)co.onclick=()=>{scopeDocs().forEach(d=>UI.open.delete("c:"+d.id));saveOpen();this.refresh()};
   $("#page").onclick=e=>{
    const t=e.target;
+   const zb=t.closest("[data-z]");if(zb)return mmZoom(zb.dataset.z);
    if(t.closest("[data-goinfo]"))return go("info");
    if(t.closest("[data-editacc]"))return accDrawer(UI.acc);
    if(t.closest("[data-gocal]"))return go("cal");

@@ -28,7 +28,7 @@ async function exportExcel(){
   ws["!cols"]=head.map((h,i)=>({wch:Math.min(46,Math.max(9,h.length+2,...rows.slice(0,300).map(x=>x[i]instanceof Date?11:String(x[i]??"").length+2)))}));
   if(n)ws["!autofilter"]={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:n,c:head.length-1}})};
   X.utils.book_append_sheet(wb,ws,name)};
- const r=roll(DB.docs),open=DB.opps.filter(o=>!["won","lost"].includes(o.stage));
+ const r=roll(DB.docs),open=DB.opps.filter(o=>!["won","hold"].includes(o.stage));
  add("Tổng quan",["Chỉ tiêu","Giá trị"],[["Ngày xuất",D(TODAY)],["Người xuất",Store.name||Store.user?.email||""],["Số account",DB.accounts.length],["Số văn bản",DB.docs.length],["Tổng giá trị văn bản hiệu lực (đ)",r.value],["Đã thu (đ)",r.paid],["Còn phải thu (đ)",r.remain],["Quá hạn thu (đ)",r.overdue],["Cơ hội đang mở",open.length],["Giá trị pipeline mở (đ)",open.reduce((s,o)=>s+(+o.value||0),0)],["Công việc chưa xong",DB.tasks.filter(t=>!t.done).length],["Tổng chi phí đã ghi (đ)",DB.logs.reduce((s,l)=>s+(+l.amount||0),0)]],[1]);
  add("Accounts",["Mã","Tên công ty","Key account","Ngành","Mã số thuế","Địa chỉ","Website","Số liên hệ","Số văn bản","Giá trị HĐ (đ)","Đã thu (đ)","Còn phải thu (đ)","Quá hạn (đ)","Ghi chú"],
   accSorted().map(a=>{const ds=DB.docs.filter(d=>d.accountId===a.id),m=roll(ds);return[a.id,a.name,a.key?"Có":"",a.industry,a.taxCode,a.address,a.website,(a.contacts||[]).length,ds.length,m.value,m.paid,m.remain,m.overdue,a.notes]}),[9,10,11,12]);
@@ -62,7 +62,7 @@ function wipeModal(){
 function loadDemo(){
  if(!canWipe())return toast("Chỉ quản trị viên mới nạp được dữ liệu mẫu",3500);
  confirmBox("Nạp dữ liệu mẫu?",`Dữ liệu hiện tại (${DB.accounts.length} account, ${DB.docs.length} văn bản) sẽ được thay bằng bộ dữ liệu mẫu để thử chức năng. App tải file sao lưu JSON về máy trước khi thay.`,"Nạp dữ liệu mẫu",async()=>{
-  try{if(!window.DEMO_DATA)await loadScript("demo.js?v=5")}catch(e){return toast("Không tải được dữ liệu mẫu")}
+  try{if(!window.DEMO_DATA)await loadScript("demo.js?v=9")}catch(e){return toast("Không tải được dữ liệu mẫu")}
   if(DB.accounts.length||DB.docs.length)exportJSON();
   DB=normalize(Object.assign(JSON.parse(JSON.stringify(window.DEMO_DATA)),{settings:Object.assign({},DB.settings,{notifyTo:DB.settings.notifyTo||window.DEMO_DATA.settings.notifyTo})}));
   UI.acc="ALL";lsSet("aron_acc","ALL");closeModal();commit();toast(`Đã nạp ${DB.accounts.length} account, ${DB.docs.length} văn bản, ${DB.opps.length} cơ hội`,3500)});
@@ -223,12 +223,12 @@ async function rpModel(o){
   if(nx.length){B({t:"sub",text:`Kế hoạch thu 90 ngày tiếp theo (đến ${dmy(lim)})`});B({t:"table",cols:[{h:"Account",w:12,fit:1},{h:"Văn bản",w:40},{h:"Kỳ",w:8,a:"c"},{h:"Hạn thu",w:16,a:"c"},{h:"Số tiền (đ)",w:24,a:"r"}],rows:nx.sort((x,y)=>x[1].due.localeCompare(y[1].due)).map(([d,i,left])=>[cell(d.accountId,{b:1}),cell(d.code||d.name,{sub:d.code?d.name:""}),cell(i.k,{a:"c"}),cell(dmy(i.due),{a:"c"}),kv(left)]),foot:[cell("Tổng",{span:4}),kv(nx.reduce((a,x)=>a+x[2],0))]})}
   const ops=DB.opps.filter(x=>o.acc==="ALL"||x.accountId===o.acc);
   if(o.pipe&&ops.length){
-   const open=ops.filter(x=>!["won","lost"].includes(x.stage)),won=ops.filter(x=>x.stage==="won"&&inR(x.closeDate)),lost=ops.filter(x=>x.stage==="lost"&&inR(x.closeDate));
+   const open=ops.filter(x=>!["won","hold"].includes(x.stage)),hold=ops.filter(x=>x.stage==="hold"),won=ops.filter(x=>x.stage==="won"&&inR(x.closeDate));
    const ov=open.reduce((a,x)=>a+(+x.value||0),0),ow=open.reduce((a,x)=>a+(+x.value||0)*oppProb(x)/100,0),wv=won.reduce((a,x)=>a+(+x.value||0),0);
    H("Pipeline cơ hội bán hàng");
-   B({t:"kpis",items:[{l:"CƠ HỘI ĐANG MỞ",v:String(open.length),s:"Giá trị "+short(ov)},{l:"PIPELINE CÓ TRỌNG SỐ",v:short(ow),s:"Giá trị × xác suất"},{l:"THẮNG TRONG KỲ",v:String(won.length),s:won.length?`${short(wv)} · tỷ lệ thắng ${Math.round(won.length/(won.length+lost.length)*100)}%`:lost.length?`Thua ${lost.length} cơ hội`:"Chưa có cơ hội chốt",tone:won.length?RC.green:null}]});
+   B({t:"kpis",items:[{l:"CƠ HỘI ĐANG MỞ",v:String(open.length),s:"Giá trị "+short(ov)},{l:"PIPELINE CÓ TRỌNG SỐ",v:short(ow),s:"Giá trị × xác suất"},{l:"CHỐT · TRIỂN KHAI TRONG KỲ",v:String(won.length),s:won.length?short(wv):"Chưa có cơ hội chốt",tone:won.length?RC.green:null}]});
    B({t:"table",cols:[{h:"Giai đoạn",w:28},{h:"Số cơ hội",w:14,a:"c"},{h:"Giá trị (đ)",w:22,a:"r"},{h:"Xác suất TB",w:14,a:"c"},{h:"Giá trị trọng số (đ)",w:22,a:"r"}],
-    rows:STAGES.filter(s=>!["won","lost"].includes(s[0])).map(([k,l])=>{const xs=open.filter(x=>x.stage===k),v=xs.reduce((a,x)=>a+(+x.value||0),0),w=xs.reduce((a,x)=>a+(+x.value||0)*oppProb(x)/100,0);return[cell(l,{b:1}),cell(xs.length||"–",{a:"c"}),kv(v),cell(xs.length?Math.round(xs.reduce((a,x)=>a+oppProb(x),0)/xs.length)+"%":"–",{a:"c"}),kv(w)]}).concat([[cell("Thắng trong kỳ",{b:1,c:RC.green}),cell(won.length||"–",{a:"c"}),kv(wv),cell("100%",{a:"c"}),kv(wv)],[cell("Thua trong kỳ",{b:1,c:RC.mute}),cell(lost.length||"–",{a:"c"}),kv(lost.reduce((a,x)=>a+(+x.value||0),0)),cell("0%",{a:"c"}),kv(0)]]),
+    rows:STAGES.filter(s=>!["won","hold"].includes(s[0])).map(([k,l])=>{const xs=open.filter(x=>x.stage===k),v=xs.reduce((a,x)=>a+(+x.value||0),0),w=xs.reduce((a,x)=>a+(+x.value||0)*oppProb(x)/100,0);return[cell(l,{b:1}),cell(xs.length||"–",{a:"c"}),kv(v),cell(xs.length?Math.round(xs.reduce((a,x)=>a+oppProb(x),0)/xs.length)+"%":"–",{a:"c"}),kv(w)]}).concat([[cell("Hoãn lại (không tính vào pipeline)",{b:1,c:RC.mute}),cell(hold.length||"–",{a:"c"}),kv(hold.reduce((a,x)=>a+(+x.value||0),0)),cell("–",{a:"c"}),kv(0)],[cell("Chốt · triển khai trong kỳ",{b:1,c:RC.green}),cell(won.length||"–",{a:"c"}),kv(wv),cell("100%",{a:"c"}),kv(wv)]]),
     foot:[cell("Tổng pipeline mở"),cell(open.length,{a:"c"}),kv(ov),cell("",{}),kv(Math.round(ow))]});
    if(open.length){B({t:"sub",text:"Cơ hội đang mở"});B({t:"table",small:1,cols:[{h:"Khách hàng",w:20},{h:"Cơ hội",w:24},{h:"Giai đoạn",w:12,fit:1,wrap:1},{h:"Giá trị (đ)",w:13,a:"r"},{h:"XS",w:5,a:"c"},{h:"Dự kiến chốt",w:10,a:"c"},{h:"Bước tiếp theo",w:16}],
     rows:open.sort((x,y)=>(+y.value||0)-(+x.value||0)).map(x=>{const a=accById(x.accountId);return[cell(a?a.id:x.prospect,{b:1,sub:a?"":"Khách mới"}),cell(x.title,{sub:x.contact}),cell(ST[x.stage]?.l||x.stage),kv(+x.value||0),cell(oppProb(x)+"%",{a:"c"}),cell(dmy(x.closeDate),{a:"c"}),cell(x.nextStep||"—",{sub:x.nextDue?"Hạn "+dmy(x.nextDue):"",c:x.nextDue&&x.nextDue<TODAY?RC.red:RC.ink})]})})}
