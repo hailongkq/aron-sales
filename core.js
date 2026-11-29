@@ -216,24 +216,28 @@ function keyContact(a){return(a.contacts||[]).find(c=>c.key)||(a.contacts||[])[0
 /* ===== shell ===== */
 const PAGES={};
 const isDark=()=>{const r=document.documentElement;return r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches};
-const themeBtn=()=>{const d=isDark();return`${d?S('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',16):IC.sun}<span>Giao diện: <b>${d?"Tối":"Sáng"}</b></span><span class="tsw ${d?"on":""}" aria-hidden="true"><i></i></span>`};
+const KSUN='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>',
+ KMOON='<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>',
+ IC_CTR=S('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',16);
+const themeBtn=()=>{const d=isDark();return`${IC_CTR}<span>Hiển thị: <b>${d?"Tối":"Sáng"}</b></span><span class="tsw2 ${d?"dk":""}" aria-hidden="true"><s class="g1">${KSUN}</s><s class="g2">${KMOON}</s><i><u class="ks">${KSUN}</u><u class="km">${KMOON}</u></i></span>`};
 const NAV=[["flows","Quản lý Accounts",IC.flow],["sales","Quản lý Sales",IC.funnel],["info","Danh bạ",IC.info],["cal","Lịch công việc",IC.cal],["logs","Log tác vụ",IC.receipt]];
 function shellHTML(){
  return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
   <div class="logo"><img src="logo-white.png" alt="ARON"><span>[Sales x Account] Management</span><button type="button" class="made" id="nMade" title="Thông tin tác giả & phiên bản">Made by ${esc(aboutData().nick)}</button></div>
   <div class="nav">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${l}</span>${k==="cal"?'<span class="cnt" id="navcnt" hidden></span>':""}</button>`).join("")}</div>
-  <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & thông báo</span></button><button id="nLay" title="Đổi bố cục: Tự động → Máy tính → Di động">${layBtn()}</button><button id="nTheme">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
+  <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & Cài đặt</span></button><button id="nLay" aria-haspopup="menu" aria-expanded="false" title="Chọn giao diện hiển thị">${layTrig()}</button><button id="nTheme" role="switch" aria-checked="${isDark()}" aria-label="Hiển thị tối">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
  </nav>
  <div class="main"><img class="wm" src="logo.png" alt="" aria-hidden="true"><div class="page" id="page"></div></div></div>
  <nav class="tabbar" aria-label="Menu">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${{flows:"Accounts",sales:"Sales",info:"Danh bạ",cal:"Lịch",logs:"Log"}[k]}</span></button>`).join("")}<button id="tData">${IC.db}<span>Dữ liệu</span></button></nav>`;
 }
 function topHTML(title,{acc=true,search=true}={}){
- return`<div class="top"><h1>${title}</h1>${acc?`<label class="accsel" title="Chọn account"><select id="accSel" aria-label="Chọn account">${accOptions(UI.acc,true)}</select>${IC.down}</label>`:""}${search?`<label class="search">${IC.search}<input id="q" type="search" placeholder="Tìm văn bản, khách hàng, liên hệ…" value="${esc(UI.q)}" autocomplete="off"></label>`:""}<div class="sp"></div><button class="btn" id="btnRep" title="Xuất báo cáo PDF / Word, xuất Excel">${typeof IC_REP!=="undefined"?IC_REP:""}<span class="lbl">Xuất báo cáo</span></button>${canEdit()?`<button class="btn org" id="btnNew">${IC.plus}<span class="lbl">Tạo mới</span></button>`:""}</div>`;
+ return`<div class="top"><h1>${title}</h1>${acc?`<label class="accsel" title="Chọn account"><select id="accSel" aria-label="Chọn account">${accOptions(UI.acc,true)}</select>${IC.down}</label>`:""}${search?`<label class="search">${IC.search}<input id="q" type="search" placeholder="Tìm văn bản, khách hàng, liên hệ…" value="${esc(UI.q)}" autocomplete="off"></label>`:""}<div class="sp"></div>${laySwitch()}<button class="btn" id="btnRep" title="Xuất báo cáo PDF / Word, xuất Excel">${typeof IC_REP!=="undefined"?IC_REP:""}<span class="lbl">Xuất báo cáo</span></button>${canEdit()?`<button class="btn org" id="btnNew">${IC.plus}<span class="lbl">Tạo mới</span></button>`:""}</div>`;
 }
 function bindTop(){
  const s=$("#accSel");if(s)s.onchange=()=>setAcc(s.value);
  const q=$("#q");if(q){q.oninput=()=>{UI.q=q.value.trim();PAGES[UI.page].refresh?PAGES[UI.page].refresh():render()}}
  const n=$("#btnNew");if(n)n.onclick=e=>newMenu(n);
+ const ls=$("#btnLay");if(ls)ls.onclick=()=>setLayout("desktop");
  const rp=$("#btnRep");if(rp)rp.onclick=()=>typeof reportModal==="function"?reportModal():toast("Chưa tải được mô-đun báo cáo");
 }
 function newMenu(anchor){
@@ -246,15 +250,15 @@ function newMenu(anchor){
  $("#pop").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;hidePop();const k=b.dataset.n;
   if(k==="flow")flowWizard({accountId:a});else if(k==="doc"){if(!DB.accounts.length)return toast("Tạo account trước");docDrawer(null,{accountId:a||accSorted()[0].id})}else if(k==="acc")accDrawer(null);else taskDrawer(null,{type:k,accountId:a,date:TODAY})};
 }
-function showPop(anchor,html){const p=$("#pop");p.innerHTML=html;p.hidden=false;const r=anchor.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;let x=Math.min(r.left,innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);p.style.left=Math.max(8,x)+"px";p.style.top=y+"px";setTimeout(()=>document.addEventListener("pointerdown",popAway),0)}
-function popAway(e){if(!e.target.closest("#pop")){hidePop()}}
-function hidePop(){$("#pop").hidden=true;document.removeEventListener("pointerdown",popAway)}
+function showPop(anchor,html,cls){const p=$("#pop");p.className="pop"+(cls?" "+cls:"");p.onkeydown=null;p.innerHTML=html;p.hidden=false;const r=anchor.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;let x=Math.min(r.left,innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);p.style.left=Math.max(8,x)+"px";p.style.top=y+"px";setTimeout(()=>document.addEventListener("pointerdown",popAway),0)}
+function popAway(e){if(!e.target.closest("#pop")&&!e.target.closest('[aria-haspopup][aria-expanded="true"]')){hidePop()}}
+function hidePop(){const pp=$("#pop"),tg=$('[aria-haspopup][aria-expanded="true"]');if(tg&&pp.contains(document.activeElement))tg.focus();pp.hidden=true;document.removeEventListener("pointerdown",popAway);$$('[aria-haspopup][aria-expanded="true"]').forEach(x=>x.setAttribute("aria-expanded","false"))}
 function render(){
  TODAY=isoOf(new Date());
  if(!$(".shell")){$("#app").innerHTML=shellHTML();
   $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-  const th=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark";lsSet("aron_theme",r.dataset.theme);$("#nTheme").innerHTML=themeBtn();if(PAGES[UI.page].refresh)PAGES[UI.page].render()};
-  $("#nTheme").onclick=th;$("#nData").onclick=dataModal;$("#nMade").onclick=()=>aboutModal();$("#nLay").onclick=()=>{const L=LAYOUTS.map(x=>x[0]);setLayout(L[(L.indexOf(layMode())+1)%L.length])};$("#tData").onclick=dataModal;
+  const th=()=>{const r=document.documentElement,d=!isDark();r.dataset.theme=d?"dark":"light";lsSet("aron_theme",r.dataset.theme);const b=$("#nTheme");b.setAttribute("aria-checked",d);b.querySelector(".tsw2").classList.toggle("dk",d);b.querySelector("b").textContent=d?"Tối":"Sáng";if(PAGES[UI.page].refresh)PAGES[UI.page].render()};
+  $("#nTheme").onclick=th;$("#nData").onclick=dataModal;$("#nMade").onclick=()=>aboutModal();$("#nLay").onclick=layMenu;$("#tData").onclick=dataModal;
  }
  if(!PAGES[UI.page])UI.page="flows";
  $$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===UI.page));
@@ -385,20 +389,19 @@ function docDrawer(d0,preset){
 /* ===== data & notifications modal ===== */
 function dataModal(){
  const where=Store.mode==="supabase"?`Database dùng chung (Supabase). Đăng nhập: ${esc(Store.user?.email||"")}, quyền ${Store.role==="view"?"chỉ xem":"sửa"}.`:Store.fileHandle?`File <b>${esc(Store.fileHandle.name)}</b> trên máy tính.`:"Chỉ trong trình duyệt này. Nên liên kết file hoặc xuất sao lưu định kỳ.";
- openModal(`<h3>Dữ liệu & thông báo</h3><p>Đang lưu ở: ${where}</p>
+ openModal(`<h3>Dữ liệu & Cài đặt</h3><p>Đang lưu ở: ${where}</p>
  ${Store.mode!=="supabase"?`<div class="opt"><b>Lưu vào thư mục OneDrive trên máy tính</b><span>${fsOK?"Chọn file aron-data.json trong thư mục OneDrive. App tự ghi vào file, OneDrive tự đồng bộ. Dùng Chrome hoặc Edge trên máy tính.":"Trình duyệt này không ghi file trực tiếp được (Safari, iPhone). Dùng Xuất / Nhập file."}</span>${fsOK?'<div class="chips"><button class="btn sm" id="fnew">Tạo file mới</button><button class="btn sm" id="fopen">Mở file có sẵn</button><button class="btn sm ghost" id="frec">Mở lại file lần trước</button></div>':""}</div>`:""}
  <div class="opt"><b>Sao lưu thủ công</b><span>Tải toàn bộ dữ liệu về file JSON, hoặc nhập lại từ file.</span><div class="chips"><button class="btn sm" id="fexp">Xuất file JSON</button>${canEdit()?'<button class="btn sm" id="fimp">Nhập file JSON</button>':""}</div></div>
  <div class="opt"><b>Nhắc việc & email</b><span>Số ngày nhắc trước khi hết hạn, và email nhận thông báo tự động (cần database dùng chung + Google Apps Script).</span>
   <div class="fg"><div class="f"><label>Nhắc trước (ngày)</label><input id="rdays" type="number" min="1" max="365" value="${DB.settings.remindDays}" ${canEdit()?"":"disabled"}></div><div class="f"><label>Email nhận thông báo</label><input id="ntos" value="${esc(DB.settings.notifyTo||"")}" ${canEdit()?"":"disabled"}></div></div>
   <div class="chips" style="margin-top:10px"><button class="btn sm" id="eprev">${IC.mail}Xem trước email</button></div></div>
- <div class="opt"><b>Bố cục hiển thị</b><span>Tự động nhận diện theo màn hình. Có thể chọn cố định bố cục Máy tính hoặc Di động (điện thoại / iPad). Lưu riêng cho thiết bị này.</span>${laySeg("dlay")}</div>
  <div class="opt"><b>Xuất & dọn dữ liệu</b><span>Xuất toàn bộ dữ liệu ra Excel, xuất báo cáo PDF / Word${typeof canWipe==="function"&&canWipe()?", nạp bộ dữ liệu mẫu để thử chức năng hoặc xóa toàn bộ dữ liệu":""}.</span><div class="chips"><button class="btn sm" id="dxls">${IC_XLS}Xuất Excel</button><button class="btn sm" id="drep">${IC_REP}Xuất báo cáo</button>${typeof canWipe==="function"&&canWipe()?`<button class="btn sm" id="ddemo">${IC_DEMO}Nạp dữ liệu mẫu</button><button class="btn sm dan" id="dwipe">${IC_DEL}Xóa toàn bộ dữ liệu</button>`:""}</div></div>
  ${Store.mode==="supabase"?'<div class="opt"><b>Tài khoản</b><span>Đăng xuất khỏi thiết bị này.</span><button class="btn sm" id="lout2">Đăng xuất</button></div>':""}
  <div class="mrow" style="justify-content:space-between;align-items:center"><button class="btn ghost sm" id="dabout" title="Thông tin tác giả & phiên bản">Made by ${esc(aboutData().nick)} · v${APP.ver}</button><button class="btn pri" id="mclose">Lưu & đóng</button></div>`);
  const on=(id,f)=>{const el=$("#"+id);if(el)el.onclick=f};
  on("fnew",()=>fileLink(true));on("fopen",()=>fileLink(false));on("frec",async()=>{if(await fileReconnect())closeModal();else toast("Chưa có file nào được liên kết trước đó")});
  on("fexp",exportJSON);on("fimp",importJSON);on("lout2",async()=>{await Store.sb.auth.signOut();location.reload()});
- on("eprev",emailPreview);bindLay($("#mbox"));on("dabout",()=>aboutModal());on("dxls",exportExcel);on("drep",reportModal);on("ddemo",loadDemo);on("dwipe",wipeModal);
+ on("eprev",emailPreview);on("dabout",()=>aboutModal());on("dxls",exportExcel);on("drep",reportModal);on("ddemo",loadDemo);on("dwipe",wipeModal);
  on("mclose",()=>{if(canEdit()){const v=Math.max(1,Math.min(365,+$("#rdays").value||45)),t=$("#ntos").value.trim();if(v!==+DB.settings.remindDays||t!==DB.settings.notifyTo){DB.settings.remindDays=v;DB.settings.notifyTo=t;commit()}}closeModal()});
 }
 function emailPreview(){
@@ -408,14 +411,14 @@ function emailPreview(){
  $("#efr").srcdoc=m.html;$("#eback").onclick=dataModal;
 }
 
-/* ===== bố cục hiển thị: Tự động / Máy tính / Di động (lưu riêng từng thiết bị) ===== */
-const LAYOUTS=[["auto","Tự động"],["desktop","Máy tính"],["mobile","Di động"]];
+/* ===== giao diện: Tự động / Desktop / Mobile (lưu riêng từng thiết bị) ===== */
+const LAYOUTS=[["auto","Tự động"],["desktop","Desktop"],["mobile","Mobile"]];
 const IC_LAY=S('<rect x="2.5" y="4" width="13" height="10" rx="1.5"/><path d="M6 17.5h6M9 14v3.5"/><rect x="16.5" y="8" width="5" height="11" rx="1.2"/>');
 const layMode=()=>{const m=lsGet("aron_layout");return m==="desktop"||m==="mobile"?m:"auto"};
-const layLabel=()=>{const m=layMode();return m==="auto"?"Tự động ("+(isMob()?"di động":"máy tính")+")":LAYOUTS.find(x=>x[0]===m)[1]};
+const layLabel=()=>{const m=layMode();return m==="auto"?"Tự động ("+(isMob()?"Mobile":"Desktop")+")":LAYOUTS.find(x=>x[0]===m)[1]};
 const isMob=()=>document.documentElement.classList.contains("lay-m")||innerWidth<=860;
 const _laySeen=new WeakSet();let _layStyle=null;
-/* Chế độ Di động: nhân bản mọi rule responsive (max-width) để áp dụng ở mọi kích thước màn hình */
+/* Chế độ Mobile: nhân bản mọi rule responsive (max-width) để áp dụng ở mọi kích thước màn hình */
 function buildLayM(){
  if(!_layStyle){_layStyle=document.createElement("style");_layStyle.id="laym";document.head.appendChild(_layStyle)}
  const pre=sel=>sel.split(",").map(x=>{x=x.trim();if(/^html\b/.test(x))return x.replace(/^html/,"html.lay-m");if(/^:root\b/.test(x))return x.replace(/^:root/,":root.lay-m");return"html.lay-m "+x}).join(","),out=[];
@@ -431,15 +434,28 @@ function applyLayout(){const m=layMode(),r=document.documentElement,vp=document.
  if(!vp)return;if(m==="desktop"&&touch){const land=matchMedia("(orientation: landscape)").matches,dw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),k=Math.min(1,Math.round(dw/1280*1000)/1000);vp.setAttribute("content",`width=1280,initial-scale=${k},minimum-scale=${k},viewport-fit=cover`)}
  else vp.setAttribute("content","width=device-width,initial-scale=1,viewport-fit=cover")}
 addEventListener("orientationchange",()=>setTimeout(()=>{if(layMode()==="desktop")applyLayout()},300));
-function setLayout(m){lsSet("aron_layout",m);applyLayout();$$("[data-lay]").forEach(b=>b.classList.toggle("on",b.dataset.lay===layMode()));
- setTimeout(()=>{const nl=$("#nLay");if(nl)nl.innerHTML=layBtn();if($(".shell")&&PAGES[UI.page])PAGES[UI.page].render()},180);toast("Bố cục: "+layLabel())}
+function setLayout(m){lsSet("aron_layout",m);applyLayout();$$("[data-lay]").forEach(b=>b.classList.toggle("on",b.dataset.lay===layMode()));const nl=$("#nLay");if(nl)nl.innerHTML=layTrig();
+ setTimeout(()=>{if($(".shell")&&PAGES[UI.page])PAGES[UI.page].render()},180);toast("Giao diện: "+layLabel())}
 const laySeg=id=>`<div class="seg laysg" id="${id}" role="group" aria-label="Chọn bố cục">${LAYOUTS.map(([k,l])=>`<button type="button" data-lay="${k}" class="${layMode()===k?"on":""}">${l}</button>`).join("")}</div>`;
 const bindLay=root=>(root||document).querySelectorAll("[data-lay]").forEach(b=>b.onclick=()=>setLayout(b.dataset.lay));
-const layBtn=()=>`${IC_LAY}<span>Bố cục: <b>${(LAYOUTS.find(x=>x[0]===layMode())||LAYOUTS[0])[1]}</b></span>`;
+/* menu trái (desktop): 1 dòng "Giao diện  [Tự động ⌄]" → xổ menu chọn có icon */
+const layIc=(k,w=16)=>k==="mobile"?S('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',w):k==="desktop"?S('<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/>',w):IC_LAY;
+const IC_CHK=S('<path d="m5 12.5 4.5 4.5L19 7.5"/>',15),IC_CHV=S('<path d="m7 10 5 5 5-5"/>',12);
+const layTrig=()=>{const m=layMode();return`${layIc(m)}<span>Giao diện</span><span class="lval">${LAYOUTS.find(x=>x[0]===m)[1]}${IC_CHV}</span>`};
+function layMenu(e){const b=e.currentTarget;if(b.getAttribute("aria-expanded")==="true")return hidePop();
+ const m=layMode(),D={auto:m==="auto"?"Theo màn hình ("+(isMob()?"Mobile":"Desktop")+")":"Tự nhận theo màn hình",desktop:"Menu trái, nhiều cột",mobile:"Gọn 1 cột, menu dưới"};
+ showPop(b,`<div role="menu" aria-label="Chọn giao diện">${LAYOUTS.map(([k,l])=>`<button type="button" class="mi${k===m?" on":""}" role="menuitemradio" aria-checked="${k===m}" data-lay="${k}"><span class="lic">${layIc(k,17)}</span><span><b>${l}</b><small>${D[k]}</small></span>${k===m?`<span class="lck">${IC_CHK}</span>`:""}</button>`).join("")}</div>`,"pop-lay");
+ b.setAttribute("aria-expanded","true");const p=$("#pop"),its=[...p.querySelectorAll(".mi")];
+ p.onclick=ev=>{const x=ev.target.closest("[data-lay]");if(!x)return;hidePop();b.focus();if(x.dataset.lay!==layMode())setLayout(x.dataset.lay)};
+ p.onkeydown=ev=>{const i=its.indexOf(document.activeElement);if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ev.preventDefault();its[(i+(ev.key==="ArrowDown"?1:its.length-1))%its.length].focus()}else if(ev.key==="Tab"){hidePop()}};
+ if(e.detail===0)(p.querySelector(".mi.on")||its[0]).focus()}
+const IC_PH=S('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',15),IC_PC=S('<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/>',15);
+/* nút chuyển nhanh Mobile ⇄ Desktop trên thanh trên cùng (chỉ hiện ở giao diện mobile) */
+const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch" aria-checked="false" title="Đang ở giao diện Mobile · bấm để chuyển sang Desktop" aria-label="Chuyển giao diện Mobile / Desktop"><span class="on">${IC_PH}<em>Mobile</em></span><span>${IC_PC}<em>Desktop</em></span></button>`;
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.8",date:"2026-11-29"};
+const APP={ver:"1.0.10",date:"2026-11-29"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

@@ -437,9 +437,16 @@ table.ins{width:100%;border-collapse:collapse;font-size:13px}
 .accsel{flex:0 1 320px}
 #nTheme{align-items:center}
 #nTheme b{color:#fff}
-.tsw{margin-left:auto;width:30px;height:17px;border-radius:99px;background:rgba(255,255,255,.22);position:relative;flex:none;transition:background .2s}
-.tsw i{position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .2s}
-.tsw.on{background:var(--org)}.tsw.on i{transform:translateX(13px)}
+/* switch Sáng/Tối: sáng = mặt trời cam (trái), tối = trăng khuyết xám nhạt (phải) */
+.tsw2{margin-left:auto;position:relative;flex:none;width:44px;height:24px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);transition:background .25s,border-color .25s}
+.tsw2 s{position:absolute;top:50%;margin-top:-6px;display:flex;color:rgba(255,255,255,.38);text-decoration:none}
+.tsw2 .g1{left:5px}.tsw2 .g2{right:5px}
+.tsw2 i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#f4811f;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35),0 0 0 3px rgba(244,129,31,.18);transition:transform .28s cubic-bezier(.4,.1,.2,1),background .28s,box-shadow .28s}
+.tsw2 u{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .2s,transform .28s}
+.tsw2 .km{opacity:0;transform:rotate(-60deg)}
+.tsw2.dk i{transform:translateX(20px);background:#d6d5ea;color:#221e5f;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.tsw2.dk .ks{opacity:0;transform:rotate(60deg)}.tsw2.dk .km{opacity:1;transform:none}
+#nTheme:hover .tsw2{border-color:rgba(255,255,255,.3)}
 .charts>.panel{display:flex;flex-direction:column}
 .charts>.panel>.chart{flex:1;display:flex;flex-direction:column;justify-content:center}
 .lchips{display:flex;gap:6px;flex-wrap:wrap}
@@ -551,3 +558,30 @@ html.kdragging .kanban{scroll-snap-type:none!important}
 html.lay-m .page{max-width:1100px;margin-left:auto;margin-right:auto}
 .laysg{flex-wrap:wrap}
 .opp .c1 .num{white-space:nowrap;flex:none}
+
+/* giao diện: chọn trực tiếp trên menu trái + nút chuyển nhanh trên mobile */
+/* Giao diện (menu trái): 1 dòng + nút xổ chọn */
+#nLay,#nTheme{padding-top:8px;padding-bottom:8px}
+#nLay .lval{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:7px;padding:2px 5px 2px 8px;white-space:nowrap;transition:border-color .2s}
+#nLay .lval svg{opacity:.7;transition:transform .2s}
+#nLay:hover .lval{border-color:rgba(255,255,255,.3)}
+#nLay[aria-expanded="true"]{background:rgba(255,255,255,.1);color:#fff}
+#nLay[aria-expanded="true"] .lval svg{transform:rotate(180deg)}
+.pop.pop-lay{min-width:0;width:244px;padding:5px}
+.pop-lay button.mi{padding:8px 9px;gap:10px}
+.pop-lay .lic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--sunk);color:var(--mute);flex:none}
+.pop-lay .mi>span:nth-child(2){flex:1;min-width:0}
+.pop-lay .mi b{font-weight:600;font-size:13px}
+.pop-lay .mi.on .lic{background:var(--orgs);color:var(--org)}
+.pop-lay .lck{color:var(--org);display:flex}
+.pop-lay button.mi:focus-visible{outline-offset:-2px}
+/* switch nhanh Mobile ⇄ Desktop: đang chọn = cam, còn lại = xám nhạt */
+.lsw{display:none;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);background:var(--sunk);border-radius:99px;cursor:pointer;flex:none;height:36px}
+.lsw span{display:flex;align-items:center;justify-content:center;gap:5px;height:28px;min-width:32px;padding:0 9px;border-radius:99px;color:var(--faint);transition:background .2s,color .2s}
+.lsw span.on{background:var(--org);color:#fff;box-shadow:0 1px 3px rgba(184,90,0,.35)}
+.lsw:hover span:not(.on){color:var(--mute)}
+.lsw em{font-style:normal;font-size:11.5px;font-weight:600}
+.lsw span:not(.on) em{display:none}
+@media (max-width:860px){.lsw{display:inline-flex}}
+@media (max-width:480px){.lsw em{display:none!important}}
+@media (max-width:370px){.top{gap:6px}.top h1{font-size:16px;margin-right:0}.lsw span{min-width:28px;padding:0 6px}}
