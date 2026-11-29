@@ -223,7 +223,7 @@ const themeBtn=()=>{const d=isDark();return`${IC_CTR}<span>Hiển thị: <b>${d?
 const NAV=[["flows","Quản lý Accounts",IC.flow],["sales","Quản lý Sales",IC.funnel],["info","Danh bạ",IC.info],["cal","Lịch công việc",IC.cal],["logs","Log tác vụ",IC.receipt]];
 function shellHTML(){
  return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
-  <div class="logo"><img src="logo-white.png" alt="ARON"><span>[Sales x Account] Management</span><button type="button" class="made" id="nMade" title="Thông tin tác giả & phiên bản">Made by ${esc(aboutData().nick)}</button></div>
+  <div class="logo"><img src="logo-white.png" alt="ARON"><span>[Sales x Account] Management</span></div>
   <div class="nav">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${l}</span>${k==="cal"?'<span class="cnt" id="navcnt" hidden></span>':""}</button>`).join("")}</div>
   <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & Cài đặt</span></button><button id="nLay" aria-haspopup="menu" aria-expanded="false" title="Chọn giao diện hiển thị">${layTrig()}</button><button id="nTheme" role="switch" aria-checked="${isDark()}" aria-label="Hiển thị tối">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
  </nav>
@@ -258,7 +258,7 @@ function render(){
  if(!$(".shell")){$("#app").innerHTML=shellHTML();
   $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   const th=()=>{const r=document.documentElement,d=!isDark();r.dataset.theme=d?"dark":"light";lsSet("aron_theme",r.dataset.theme);const b=$("#nTheme");b.setAttribute("aria-checked",d);b.querySelector(".tsw2").classList.toggle("dk",d);b.querySelector("b").textContent=d?"Tối":"Sáng";if(PAGES[UI.page].refresh)PAGES[UI.page].render()};
-  $("#nTheme").onclick=th;$("#nData").onclick=dataModal;$("#nMade").onclick=()=>aboutModal();$("#nLay").onclick=layMenu;$("#tData").onclick=dataModal;
+  $("#nTheme").onclick=th;$("#nData").onclick=dataModal;$("#nLay").onclick=layMenu;$("#tData").onclick=dataModal;
  }
  if(!PAGES[UI.page])UI.page="flows";
  $$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===UI.page));
@@ -456,7 +456,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.11",date:"2026-11-29"};
+const APP={ver:"1.0.12",date:"2026-11-29"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});
