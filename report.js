@@ -11,7 +11,7 @@ const IC_DEL=S('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 
 const IC_DEMO=S('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>');
 const canWipe=()=>canEdit()&&(Store.mode!=="supabase"||Store.isAdmin);
 const RC={navy:"#221E5F",org:"#F4811F",ink:"#1D1B3A",mute:"#6B6A85",line:"#DCDDE8",soft:"#F4F4FA",zebra:"#F9F9FC",band:"#ECEBF7",green:"#1E8E5A",red:"#C8352B",amber:"#B26A00",s1:"#4A44A8",s2:"#F4811F"};
-const ST_COLOR={Completed:RC.green,Cancelled:"#8A8AA0",Processing:RC.navy,Signed:RC.navy,Testing:RC.amber,Confirming:RC.amber,Pending:RC.amber,Discussing:RC.mute};
+const ST_COLOR={Completed:RC.green,GoLive:RC.green,Cancelled:"#8A8AA0",Processing:RC.navy,Signed:RC.navy,Testing:RC.amber,Confirming:RC.amber,Pending:RC.amber,Discussing:RC.mute};
 const TSHORT={Contract:"Hợp đồng",Appendix:"Phụ lục","CR (FOC)":"CR FOC"};
 
 /* ---------- Excel ---------- */
@@ -33,10 +33,10 @@ async function exportExcel(){
  add("Accounts",["Mã","Tên công ty","Key account","Ngành","Mã số thuế","Địa chỉ","Website","Số liên hệ","Số văn bản","Giá trị HĐ (đ)","Đã thu (đ)","Còn phải thu (đ)","Quá hạn (đ)","Ghi chú"],
   accSorted().map(a=>{const ds=DB.docs.filter(d=>d.accountId===a.id),m=roll(ds);return[a.id,a.name,a.key?"Có":"",a.industry,a.taxCode,a.address,a.website,(a.contacts||[]).length,ds.length,m.value,m.paid,m.remain,m.overdue,a.notes]}),[9,10,11,12]);
  add("Liên hệ",["Account","Họ tên","Chức vụ","Điện thoại","Email","Liên hệ chính"],accSorted().flatMap(a=>(a.contacts||[]).map(c=>[a.id,c.name,c.title,c.phone,c.email,c.key?"Có":""])));
- add("Văn bản",["Account","Mã văn bản","Tên","Loại","Nháp","Thuộc HĐ","Nền tảng","Loại hình","Trạng thái","Ngày ký","Hiệu lực","Deadline","Kết thúc","Hết hạn thực tế","Gia hạn","Điều khoản TT","Giá trị (đ)","Đã thu (đ)","Còn lại (đ)","Quá hạn (đ)","Phụ trách","Ghi chú"],
-  DB.docs.map(d=>{const m=moneyOf(d);return[aname(d.accountId),d.code,d.name,TYPE_LABEL[d.type]||d.type,d.draft?"Nháp":"",dcode(d.parentId),d.platform,KIND_VI[d.kind]||d.kind,STATUS_VI[d.status]||d.status,D(d.signDate),D(d.effectiveDate),D(d.deadline),D(d.endDate),D(effectiveEnd(d)),d.renewal==="No"?"":d.renewal,d.terms,m.value,m.paid,m.remain,m.overdue,d.owner,d.notes]}),[16,17,18,19]);
- add("Kỳ thanh toán",["Account","Mã văn bản","Kỳ","Tỷ lệ (%)","Số tiền (đ)","Hạn thu","Đã thu (đ)","Ngày thu","Còn lại (đ)","Tình trạng"],
-  DB.docs.filter(d=>!d.draft&&docValue(d)>0).flatMap(d=>installments(d).map(i=>{const left=i.amount-i.paid;return[aname(d.accountId),d.code||d.name,i.k,i.pct,i.amount,D(i.due),i.paid,D(i.paidDate),Math.max(0,left),left<=0?"Đã thu đủ":i.due&&i.due<TODAY?"Quá hạn":i.paid>0?"Thu một phần":i.due?"Chưa đến hạn":"Chưa có hạn"]})),[4,6,8]);
+ add("Văn bản",["Account","Mã văn bản","Tên","Loại","Nháp","Thuộc HĐ","Nền tảng","Loại hình","Trạng thái","Ngày ký","Hiệu lực","Deadline","Kết thúc","Hết hạn thực tế","Gia hạn","Lịch thu","Giá trị (đ)","Đã thu (đ)","Còn lại (đ)","Quá hạn (đ)","PM","Ghi chú"],
+  DB.docs.map(d=>{const m=moneyOf(d);return[aname(d.accountId),d.code,d.name,TYPE_LABEL[d.type]||d.type,d.draft?"Nháp":"",dcode(d.parentId),d.platform,KIND_VI[d.kind]||d.kind,STATUS_VI[d.status]||d.status,D(d.signDate),D(d.effectiveDate),D(d.deadline),D(d.endDate),D(effectiveEnd(d)),d.renewal==="No"?"":d.renewal,(()=>{const ins=installments(d).filter(i=>i.amount>0),ph=new Set(ins.map(i=>i.pi!=null?"i"+i.pi:"n"+(i.phase||"")));return ins.length?(ph.size>1?ph.size+" giai đoạn · ":"")+ins.length+" kỳ":""})(),m.value,m.paid,m.remain,m.overdue,d.owner,d.notes]}),[16,17,18,19]);
+ add("Kỳ thanh toán",["Account","Mã văn bản","Kỳ","Giai đoạn","Tỷ lệ HĐ (%)","Số tiền (đ)","Hạn thu","Đã thu (đ)","Ngày thu","Còn lại (đ)","Tình trạng","Chứng từ đã có"],
+  DB.docs.filter(d=>!d.draft&&docValue(d)>0).flatMap(d=>{const ins=installments(d),multi=new Set(ins.map(i=>i.pi)).size>1;return ins.map(i=>{const left=i.amount-i.paid;return[aname(d.accountId),d.code||d.name,i.k,i.phase||(multi&&i.pi!=null?"Giai đoạn "+(i.pi+1):""),i.pct,i.amount,i.due?D(i.due):i.dm==="cond"?`Khi ${i.cond||"hoàn thành"} + ${+i.days||0} ngày`:"",i.paid,D(i.paidDate),Math.max(0,left),left<=0?"Đã thu đủ":i.due&&i.due<TODAY?"Quá hạn":i.paid>0?"Thu một phần":i.dm==="cond"&&!i.done?"Chờ hoàn thành":i.due?"Chưa đến hạn":"Chưa có hạn",[...new Set((i.docs||[]).map(f=>CTN[f.t||"k"]))].join(", ")]})}),[5,7,9]);
  add("Cơ hội",["Khách hàng","Liên hệ","Cơ hội","Nền tảng","Loại hình","Giai đoạn","Giá trị (đ)","Xác suất (%)","Giá trị trọng số (đ)","Dự kiến chốt","Nguồn","Bước tiếp theo","Hạn bước tiếp","Phụ trách","Ngày tạo","Ghi chú"],
   DB.opps.map(o=>{const p=oppProb(o);return[aname(o.accountId)||o.prospect,o.contact,o.title,o.platform,KIND_VI[o.kind]||o.kind,ST[o.stage]?.l||o.stage,+o.value||0,p,Math.round((+o.value||0)*p/100),D(o.closeDate),o.source,o.nextStep,D(o.nextDue),o.owner,D(o.createdAt),o.notes]}),[6,8]);
  add("Log tiếp cận",["Khách hàng","Cơ hội","Ngày","Kênh","Nội dung","Bước tiếp theo","Hạn"],DB.opps.flatMap(o=>(o.acts||[]).map(a=>[aname(o.accountId)||o.prospect,o.title,D(a.date),a.channel,a.content,a.next,D(a.nextDue)])));
@@ -153,7 +153,7 @@ async function rpModel(o){
   const cnt=t=>ND.filter(d=>d.type===t).length;
   const active=ND.filter(d=>{if(d.status==="Cancelled")return false;const s=signD(d),e=effectiveEnd(d)||d.endDate;return s&&s<=asOf&&(e?e>=asOf:d.status!=="Completed")});
   const soon=ND.filter(d=>{if(!isLive(d))return false;const e=effectiveEnd(d);return e&&e>=asOf&&daysBetween(e,asOf)<=R});
-  const late=ND.filter(d=>isLive(d)&&d.deadline&&d.deadline<asOf&&d.status!=="Completed");
+  const late=ND.filter(d=>isLive(d)&&d.deadline&&d.deadline<asOf&&!["Completed","GoLive"].includes(d.status));
   const signed=ND.filter(d=>inR(d.signDate));
   H("Tổng quan luồng văn bản");
   B({t:"kpis",items:[{l:"VĂN BẢN TRONG KỲ",v:String(F.length),s:`${cnt("Contract")} HĐ · ${cnt("Appendix")} PL · ${cnt("CR (FOC)")} CR · ${dr.length} nháp`},{l:"KÝ MỚI TRONG KỲ",v:String(signed.length),s:"Giá trị "+short(signed.reduce((a,d)=>a+docValue(d),0))},{l:"ĐANG HIỆU LỰC",v:String(active.length),s:"Tại ngày "+dmy(asOf)},
@@ -176,7 +176,7 @@ async function rpModel(o){
   const ev=[];F.filter(d=>!d.draft).forEach(d=>{const a=d.accountId,c=d.code||d.name;
    if(inR(d.signDate))ev.push([d.signDate,a,c,({Contract:"Ký hợp đồng",Appendix:"Ký phụ lục","CR (FOC)":"Ký CR miễn phí"}[d.type]||"Ký"),docValue(d)?fmt(docValue(d)):"",cell(STATUS_VI[d.status]||"",{c:ST_COLOR[d.status]})]);
    const e=effectiveEnd(d)||d.endDate;if(inR(e))ev.push([e,a,c,renewMonths(d.renewal)?"Đến kỳ gia hạn":"Hết hạn","",cell(d.status==="Cancelled"?"Đã hủy":e<asOf?"Đã qua":"Sắp tới",{c:e<asOf?RC.mute:RC.amber})]);
-   if(inR(d.deadline))ev.push([d.deadline,a,c,"Deadline triển khai","",d.status==="Completed"?cell("Đã hoàn tất",{c:RC.green}):d.deadline<asOf?cell("Trễ hạn",{c:RC.red}):cell("Đang làm",{c:RC.navy})]);
+   if(inR(d.deadline))ev.push([d.deadline,a,c,"Deadline triển khai","",d.status==="Completed"?cell("Đã hoàn tất",{c:RC.green}):d.status==="GoLive"?cell("Đã go-live",{c:RC.green}):d.deadline<asOf?cell("Trễ hạn",{c:RC.red}):cell("Đang làm",{c:RC.navy})]);
    installments(d).forEach(i=>{if(!inR(i.due)||!i.amount)return;const p=paidAt(i),left=i.amount-p;ev.push([i.due,a,c,`Đến hạn thu kỳ ${i.k}`,fmt(i.amount),left<=0?cell("Đã thu đủ",{c:RC.green}):i.due<asOf?cell(`Quá hạn, còn ${short(left)}`,{c:RC.red}):cell(p?`Đã thu ${short(p)}`:"Chưa đến hạn",{c:RC.navy})])})});
   ev.sort((x,y)=>x[0].localeCompare(y[0]));
   H("Mốc thời gian trong kỳ");

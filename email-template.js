@@ -14,7 +14,7 @@ function aronEmail(db, opt) {
   function money(n) { n = Math.round(n || 0); var a = Math.abs(n); if (a >= 1e9) return (n / 1e9).toFixed(2).replace(/\.?0+$/, "").replace(".", ",") + " tỷ"; if (a >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "").replace(".", ",") + " triệu"; return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
   function terms(t) { t = String(t || "").replace(/[\s%]/g, ""); if (!t) return [100]; if (!/^\d+(\.\d+)?(-\d+(\.\d+)?)*$/.test(t)) return [100]; return t.split("-").map(Number); }
   function value(d) { return d.type === "CR (FOC)" ? 0 : (+d.value || 0); }
-  function ins(d) { var v = value(d), src = d.installments || [], ps = terms(d.terms), acc = 0; return ps.map(function (p, i) { var x = src[i] || {}, amt = Math.round(v * p / 100); if (i === ps.length - 1) amt = v - acc; acc += amt; return { k: i + 1, amount: amt, due: x.due || "", paid: +x.paid || 0 }; }); }
+  function ins(d) { var v = value(d), src = d.installments || [], acc = 0; if (d.sch === 2) { if (!src.length) return [{ k: 1, amount: v, due: "", paid: 0 }]; return src.map(function (x, i) { return { k: i + 1, amount: +x.amount || 0, due: x.due || "", paid: +x.paid || 0 }; }); } var ps = terms(d.terms); return ps.map(function (p, i) { var x = src[i] || {}, amt = Math.round(v * p / 100); if (i === ps.length - 1) amt = v - acc; acc += amt; return { k: i + 1, amount: amt, due: x.due || "", paid: +x.paid || 0 }; }); }
   function endOf(d) { if (!d.endDate) return ""; var e = d.endDate, m = +((String(d.renewal || "").match(/^(\d+)/) || [0, 0])[1]); if (m && d.status !== "Cancelled") { var g = 0; while (e < today && g++ < 400) e = addM(e, m); } return e; }
   var acc = {}; (db.accounts || []).forEach(function (a) { acc[a.id] = a; });
   var exp = [], od = [];
