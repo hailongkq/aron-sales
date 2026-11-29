@@ -1,0 +1,79 @@
+# Quyết định UI / nghiệp vụ anh đã chốt
+
+Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm khác thì hỏi anh trước.
+
+## Chung
+- Tên app: "[Sales x Account] Management". Tab trình duyệt: "∆R🅞N [Sales x Account]". Màu nhận diện ARON: navy `#221E5F`, cam `#F4811F`.
+- "Made by Khổng Long" chỉ hiện trong Dữ liệu & Cài đặt. Không hiện ở màn đăng nhập và các màn hình khác trong app.
+- Menu trái desktop:
+  - Giao diện: switch Desktop/Mobile (xám = Desktop, cam = Mobile), icon đầu dòng đổi theo lựa chọn. Mặc định Tự động.
+  - Hiển thị: switch có icon. Sáng = mặt trời cam, tối = trăng khuyết xám nhạt.
+- Nút đổi layout nhanh trên mobile: nút đang chọn màu cam, nút còn lại xám nhạt.
+- Nút "Tạo mới": mỗi mục 1 dòng, chỉ có icon + tên, không mô tả. Thứ tự:
+  1. ID Khách hàng
+  2. Hợp đồng mới
+  3. Văn bản nhánh
+  4. Lịch làm việc
+  5. Log tác vụ
+  - Đã bỏ mục Lịch họp riêng (Lịch làm việc đã có tab lịch họp).
+- Icon mọi nút cùng một kiểu nét (stroke, góc bo). Không dùng ký hiệu đơn lẻ như dấu ✓ trơn.
+
+## Đăng nhập & quản trị
+- Màn đăng nhập:
+  - 3 tab "Đăng nhập / Lần đầu sử dụng / Yêu cầu truy cập" phải nằm trên 1 dòng ở iPhone 15 Pro.
+  - Chọn giao diện giữ 3 mục: Tự động / Desktop / Mobile.
+- Quản trị truy cập (chỉ admin):
+  - thêm/sửa thành viên (role `edit` / `view`, cờ `is_admin`)
+  - duyệt yêu cầu truy cập
+  - xem phiên đăng nhập gần nhất (RPC `aron_member_logins`)
+  - "Đặt MK": admin đặt sẵn mật khẩu, không cần email kích hoạt (Edge Function `aron-set-password`). Chỉ master được đặt mật khẩu cho admin khác.
+
+## Account
+- "ID Khách hàng" = tạo Account (công ty, người liên hệ), có lựa chọn "Account sẵn có" / "Sales mới". Account Sales mới có tag xanh "Sales mới".
+
+## Hợp đồng / văn bản
+- Nền tảng (ô chọn): Oracle EBS, Oracle Cloud Infra. (OCI), Oracle Fusion Cloud, Oracle Database.
+- Hạng mục: "Oracle License" (không dùng "License").
+- Trạng thái:
+  - Đang trao đổi → Đã ký → Đang triển khai → SIT/UAT → Go-live → Hoàn tất. Ngoài ra có Tạm dừng và Hủy.
+  - Không có "Chờ nghiệm thu".
+  - Hoàn tất app tự đặt khi thu đủ các kỳ.
+- Nhắc việc có nhóm "Chưa cập nhật Đã ký?". Nhóm này gom văn bản vẫn "Đang trao đổi" hoặc là nháp nhưng đã có dấu hiệu đã ký: có ngày ký, đã tới ngày hiệu lực, đã thu tiền, hoặc đã tới hạn thu.
+- Luồng văn bản:
+  - Dưới tiêu đề "Luồng hợp đồng" có dòng chú thích chấm trạng thái. Chỉ hiện khi đang có chấm (Danh sách của 1 account, hoặc Sơ đồ).
+  - Chấm trạng thái đặt ngay trước mã hợp đồng. Icon loại văn bản là hình riêng, không phải chấm tròn, để không lẫn với chấm trạng thái.
+  - Văn bản đã hủy: cả dòng mờ, chấm đỏ không nháy.
+  - Có file đính kèm thì hiện icon nhỏ màu nhạt ngay sau mã văn bản, rê chuột thì sáng lên. 1 file: bấm là mở xem luôn. Nhiều file: hiện danh sách để chọn. Trên điện thoại, PDF mở bằng nút "Mở file".
+- File văn bản: "Bản đã ký" và "Tài liệu liên quan". Giới hạn 25 MB/file.
+- Ô ngày: dd/mm/yyyy, gõ liền được. Gõ `1/8/26` cũng hiểu. Ngày không có thật thì viền đỏ và không cho lưu.
+
+## Lịch thu tiền
+```
+Tổng tiền --> (mặc định) danh sách kỳ thu
+          --> bấm "Chia giai đoạn" khi cần --> mỗi giai đoạn (% HĐ ⇄ tiền) --> các kỳ (% GĐ ⇄ tiền)
+```
+- Mặc định chưa có giai đoạn. Xóa bớt còn 1 giai đoạn thì quay về danh sách kỳ.
+- Nhập % thì tự ra tiền, nhập tiền thì tự ra %.
+- Kỳ hoặc giai đoạn mới thêm tự nhận phần còn lại khi sửa mục phía trên (cờ `_auto`, mất khi sửa tay).
+- Dòng tổng báo khớp / còn thiếu / vượt. Không khớp thì không cho lưu.
+- "Thu khi" (điều kiện thu của từng kỳ):
+  - Ngày cố định
+  - Sau khi ký HĐ + N ngày (0 ngày = thu ngay khi ký)
+  - Sau ngày hiệu lực + N ngày
+  - Khi có biên bản xác nhận + N ngày (tải BB xác nhận lên thì tự điền ngày có biên bản)
+  - Khi go-live / nghiệm thu + N ngày
+  - Điều kiện khác (tự gõ, được nhớ cho lần sau)
+  - Chia định kỳ: tháng / quý / 6 tháng / năm, chia kỳ đó thành N kỳ có ngày cố định
+- Kỳ chưa đủ điều kiện hiện "Chờ ký" hoặc "Chờ điều kiện" và không nhắc hạn.
+- Chứng từ theo kỳ: BB xác nhận, HĐ nháp, Đề nghị TT, Khác. Chưa có file thì viền đứt, có rồi thì chuyển xanh.
+- Kỳ hoặc giai đoạn đã thu tiền hoặc có chứng từ thì không xóa được.
+- Kỳ đã thu đủ tự thu gọn thành 1 dòng.
+- Dòng mô tả chỉ 1 câu về chức năng. Không gợi ý cách chia lịch.
+
+## Xuất báo cáo
+- Excel sheet "Văn bản": cột "Lịch thu" (ví dụ "2 giai đoạn · 6 kỳ"), cột "PM".
+- Excel sheet "Kỳ thanh toán": có cột Giai đoạn, Hạn thu (hoặc điều kiện thu), Tình trạng, Chứng từ đã có.
+
+## Log tác vụ
+- Chứng từ chi phí ưu tiên lưu vào thư mục OneDrive đã liên kết trên máy anh (File System Access API, chỉ có trên Chrome/Edge desktop): `OneDrive\💼 WORK\@ARON\#APPS\Sales Management\Chung tu\yyyy\mm`.
+- Chưa liên kết thư mục thì lưu tạm Supabase. Khi đã liên kết, `syncToOneDrive` chuyển file về máy rồi xóa bản trên Supabase.

@@ -1,0 +1,114 @@
+# ∆R🅞N [Sales x Account] Management
+
+Web app quản lý Account, Hợp đồng (luồng văn bản), lịch thu tiền, Sales funnel, lịch làm việc, log chi phí. Người dùng chính và chủ dự án là anh Long, Account Manager / Sales Consultant ngành ERP tại ARON.
+
+- Bản chạy thật: https://hailongkq.github.io/aron-sales/ (GitHub Pages, nhánh `main`, thư mục gốc)
+- Repo: `hailongkq/aron-sales` (public). Database: Supabase project `gsqkwspkumilzbvdxtnf`
+- Kế hoạch sau: app iOS (hiện đã có PWA: `manifest.json` + `sw.js`)
+
+Lần đầu mở dự án này trong Claude Code: nếu thư mục chưa là git repo, làm theo `docs/first-run.md`.
+
+## Cách làm việc với anh
+- Trả lời bằng tiếng Việt, xưng "em", gọi "anh". Thuật ngữ chuyên ngành giữ tiếng Anh (go-live, SIT/UAT, CR, scope…).
+- Ngắn gọn, đưa kết quả trước. Không khen, không nịnh. Thấy yêu cầu có điểm yếu hay rủi ro thì nói thẳng và đề xuất cách sửa.
+- Luồng, quy trình thì vẽ sơ đồ text (A --> B). So sánh phương án thì dùng bảng. Còn lại dùng list.
+- Chỉ Claude sửa code, anh không sửa cùng.
+- Anh hay gửi nhiều ý liên tiếp trong lúc em đang làm. Gom lại xử lý một đợt, rồi báo ngắn: đã làm gì và những file nào thay đổi.
+- Thiếu thông tin quan trọng thì hỏi 1 câu ngắn. Không đoán bừa.
+
+## Deploy
+```
+sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> commit --> hỏi anh --> git push origin main --> Pages build ~1 phút --> anh Ctrl+Shift+R
+```
+- `git push` lên `main` là deploy production. Chỉ push khi anh bảo (deploy, đẩy lên, push…) hoặc đã đồng ý.
+- Mỗi lần đổi file tĩnh, phải đổi đủ 3 chỗ:
+  1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
+  2. `sw.js`: `const C="aron-vN"`
+  3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
+- Hiện tại: `?v=17`, `aron-v17`, `1.0.16`.
+- Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
+
+## Kiến trúc
+- Static vanilla JS, không framework, không bước build. Thư viện CDN (jsdelivr, ghim version), chỉ tải khi cần:
+  - `@supabase/supabase-js@2.45.4`
+  - `xlsx@0.18.5`, `pdfmake@0.2.20`, `docx@9.5.1`
+- Thứ tự script trong `index.html`: config → email-template → core → flows → info → cal → sales → logs → admin → report → login → `boot()`.
+  - Biến `const` top-level dùng chung giữa các file (classic script).
+  - Code chạy lúc load không được gọi hàm của file nạp sau.
+- File chính:
+  - `config.js`: Supabase URL + publishable key (công khai theo thiết kế). Để trống thì app chạy chế độ local (localStorage key `aron_sales_v2`).
+  - `core.js`: tiện ích, hằng số domain, model, normalize, Store (Supabase/local), shell/sidebar, layout, date enhancer, file đính kèm, lịch thu (`schedEditor`), `docDrawer`, `dataModal`, `boot`.
+  - `flows.js`: trang Quản lý Accounts (luồng văn bản: Danh sách / Sơ đồ / Timeline, nhắc việc, biểu đồ), `flowWizard` (Hợp đồng mới).
+  - `info.js`: Danh bạ / account (`accDrawer`). `cal.js`: lịch + công việc (`taskDrawer`). `sales.js`: funnel cơ hội (`oppDrawer`). `logs.js`: Log tác vụ + chứng từ (`logDrawer`, `evidenceURL`, `shrink`, `safeName`).
+  - `admin.js`: Quản trị truy cập (chỉ admin). `report.js`: xuất Excel / PDF / Word, `wipeModal`. `login.js`: màn hình đăng nhập.
+  - `email-template.js`: mẫu email nhắc hạn, dùng chung với `apps-script/Code.gs`.
+  - `demo.js`: dữ liệu mẫu (chỉ nạp khi preview).
+- Dữ liệu: một object `DB = {version:3, settings, accounts, docs, tasks, opps, logs}`.
+  - Chế độ Supabase: lưu nguyên khối vào `aron_store` dòng `id='main'`.
+  - `normalize()` chuyển dữ liệu cũ sang dạng mới. Mọi thay đổi model phải có nhánh chuyển đổi ở đây.
+  - Lưu bằng `commit()`.
+
+## Model văn bản (`DB.docs`)
+- `type`: `Contract` | `Appendix` | `CR (FOC)`. `draft` = nháp. `parentId` gắn Phụ lục/CR vào hợp đồng gốc (một "luồng").
+- `status`: Discussing, Signed, Processing, Testing (SIT/UAT), GoLive, Completed, Pending, Cancelled.
+  - `Completed` do `autoStatus()` tự đặt khi thu đủ. Không chọn tay khi văn bản có giá trị.
+  - Thu thiếu lại thì trả về `prevStatus`.
+- `platform`: xem `PLATFORMS` (`PLAT_FIX` đổi tên cũ). `kind` "Oracle License" (không phải "License"). Nhãn người phụ trách: "Người phụ trách (PM)".
+- Lịch thu `sch:2`, `installments[]`. Mỗi kỳ gồm:
+  - `id`, `pi` (thứ tự giai đoạn, chỉ có khi có chia giai đoạn), `phase` (tên)
+  - `pct` (% HĐ), `ppct` (% giai đoạn), `amount`
+  - `dm`: điều kiện thu, một trong:
+    - `date`: ngày cố định, lưu ở `due`
+    - `sign` / `eff`: sau ngày ký / ngày hiệu lực + `days`
+    - `bb` / `golive` / `cond`: khi có ngày hoàn thành `done` + `days`; riêng `cond` có thêm `cond` (text)
+  - `due`: luôn là hạn đã tính sẵn (`insDue`). `installments()` tính lại hạn cho `sign`/`eff` theo ngày ký/hiệu lực hiện tại.
+  - `paid`, `paidDate`
+  - `docs[]`: chứng từ thu tiền, `t`: `bb` / `hd` / `dn` / `k`
+  - Dữ liệu cũ dạng `terms: "25-50-25"` được `toSch2()` chuyển sang.
+  - Điều kiện tự gõ được nhớ trong `DB.settings.payConds`.
+- `files[]`: file văn bản, `cat`: `sign` (bản đã ký) / `rel` (tài liệu liên quan).
+  - Nằm ở Supabase Storage bucket `evidence`, đường dẫn `hd/yyyy/mm/...`.
+  - Chỉ upload được ở chế độ Supabase. Gỡ file chỉ xóa khỏi Storage khi bấm Lưu.
+- Account: `src` = `existing` | `new` (tag "Sales mới").
+
+## UI: quy ước bắt buộc
+- Thiết bị chuẩn để kiểm thử: iPhone 15 Pro (393×852) cho mobile, iPad mini 6 (744×1133) trở lên cho tablet, desktop 1440 (và 1280). Không được tràn ngang. Kiểm tra cả light và dark (`data-theme`).
+- Layout có 3 chế độ: auto / desktop / mobile (`html.lay-m` dùng lại các media rule max-width qua `buildLayM`).
+  - Trong app chỉ có switch Desktop ⇄ Mobile. Gạt về đúng layout tự nhiên của màn hình thì quay lại auto.
+  - Màn hình đăng nhập giữ 3 lựa chọn.
+- Ô ngày luôn hiển thị dd/mm/yyyy và gõ liền được (01082026 → 01/08/2026). Code vẫn đọc/ghi `value` dạng ISO qua enhancer, không cần xử lý riêng.
+- Icon vẽ bằng `S(path,size)`: viewBox 24, nét stroke cùng một kiểu.
+  - Loại văn bản dùng icon `.mk` (CSS mask): Hợp đồng = giấy có chữ ký, Phụ lục = giấy có dấu +, CR miễn phí = hộp quà, Nháp = giấy viền đứt + bút.
+  - Chấm tròn `.sdot` chỉ dùng cho trạng thái: xanh biển nháy = đã ký, xanh lá = go-live, cam = chưa ký, xám = hoàn tất, đỏ = hủy (dòng mờ). Không dùng chấm tròn cho mục đích khác.
+- Chữ trên UI: tiếng Việt, ngắn. Không đưa gợi ý áp đặt (kiểu "4 kỳ theo quý"). Mô tả chỉ nói chức năng.
+- Chi tiết các quyết định UI anh đã chốt: @docs/decisions.md
+
+## Supabase và bảo mật
+@docs/supabase.md
+
+Quy tắc cứng:
+- Không đưa secret vào repo. `service_role` chỉ nằm trong Script Properties của Apps Script hoặc env của Edge Function. Claude không tự nhập mật khẩu, API key, SMTP hay `service_role`; anh tự dán.
+- Trước mọi thay đổi có thể làm mất dữ liệu: backup `aron_store` sang `aron_store_history` (có `note`).
+- Supabase Auth giữ "Confirm email" = ON.
+- Không hard-code thông tin cá nhân vào repo; thông tin cá nhân chỉ lưu trong DB.
+- Profile chỉ master admin (`hailongkq@live.com`, hằng `MASTER` trong `core.js`) được sửa. Màn đăng nhập không hiện profile.
+
+## Kiểm thử
+- Preview local có dữ liệu mẫu: `python dev/preview.py` rồi mở http://localhost:8766/.
+  - Script chép app vào `.preview/`, để trống config, nạp `demo.js`.
+  - Muốn reset dữ liệu mẫu: xóa localStorage.
+- Smoke test: lần đầu chạy `npm install && npx playwright install chromium`, sau đó `node dev/smoke.js` (`SHOTS=1` để chụp ảnh vào `dev/out/`).
+  - Kiểm tra lỗi JS và tràn ngang trên iPhone 15 Pro / iPad mini 6 / desktop cho mọi trang.
+  - Chạy lại sau mỗi đợt sửa, kèm chụp màn hình phần vừa sửa để tự xem.
+- Upload/Storage và gọi Edge Function không chạy được ở preview local. Phải test trên bản thật với tài khoản thật.
+
+## Việc còn treo
+- SMTP riêng (Brevo) cho Supabase Auth: chờ anh.
+- Email nhắc hạn tự động: `apps-script/Code.gs`. Anh tạo Apps Script, dán code, đặt Script Properties (`SUPABASE_URL`, `SUPABASE_KEY` = service_role), chạy `testSend` rồi `installTrigger`.
+  - `Code.gs` = dòng đầu + `email-template.js` + `apps-script/tail.gs`. Sửa `email-template.js` thì build lại `Code.gs`.
+- Chưa test bằng phiên đăng nhập thật:
+  - upload chứng từ / file hợp đồng
+  - đặt mật khẩu thành viên (Edge Function `aron-set-password`)
+- Chưa có UI xóa mục trong `DB.settings.payConds` (điều kiện đã dùng).
+- Tải file lên nhưng không bấm Lưu thì file bị bỏ lại trong Storage (chấp nhận được).
+- `manifest.json` còn tên cũ "ARON Sales Management" và màu xanh lá `#1d5c41`. Cần đổi theo nhận diện mới trước khi làm bản iOS / PWA.

@@ -1,0 +1,12 @@
+{
+  "name": "aron-sales",
+  "private": true,
+  "description": "∆R🅞N [Sales x Account] Management - static web app (GitHub Pages)",
+  "scripts": {
+    "preview": "python dev/preview.py",
+    "smoke": "node dev/smoke.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}
