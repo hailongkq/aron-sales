@@ -11,12 +11,14 @@ function sysEvents(){
  return m;
 }
 const byTime=(a,b)=>(a.time||"99").localeCompare(b.time||"99")||a.title.localeCompare(b.title);
-function chip(t){return`<div class="ch ${t.type==="meet"?"meet":"task"} ${t.done?"done":""}" data-drag="${t.id}" data-task="${t.id}" title="${esc(t.title)}">${t.time?`<b>${t.time}</b>`:""}<span class="tx">${t.prio==="high"?"! ":""}${esc(t.title)}</span></div>`}
+const IC_FLAG=S('<path d="M6 21V4"/><path d="M6 4.5h11l-2.2 4 2.2 4H6"/>',12);
+const PRANK={high:0,normal:1,low:2},prioCls=t=>t.done?"":t.prio==="high"?"p-hi":t.prio==="low"?"p-lo":"";
+function chip(t){return`<div class="ch ${t.type==="meet"?"meet":"task"} ${t.done?"done":""} ${prioCls(t)}" data-drag="${t.id}" data-task="${t.id}" title="${esc(t.title)}${t.prio==="high"?" · Ưu tiên cao":t.prio==="low"?" · Ưu tiên thấp":""}">${t.time?`<b>${t.time}</b>`:""}<span class="tx">${esc(t.title)}</span></div>`}
 function monthHTML(){
  const first=CAL.cur.slice(0,8)+"01",start=mondayOf(first),tasks=scopeTasks(),sys=sysEvents(),mon=CAL.cur.slice(5,7);
  const by={};tasks.forEach(t=>{if(t.date)(by[t.date]=by[t.date]||[]).push(t)});
  let h=`<div class="cal">${WD.map(w=>`<div class="dw">${w}</div>`).join("")}`;
- for(let i=0;i<42;i++){const d=addDays(start,i),list=(by[d]||[]).sort(byTime),se=sys[d]||[],all=[...list.map(chip),...se.map(s=>`<div class="ch sys ${s.cls}" ${s.opp?`data-opp="${s.opp}"`:`data-doc="${s.doc}"`} title="${esc(s.txt)}"><span class="tx">${esc(s.txt)}</span></div>`)];
+ for(let i=0;i<42;i++){const d=addDays(start,i),list=(by[d]||[]).sort((a,b)=>(a.done-b.done)||((PRANK[a.prio]??1)-(PRANK[b.prio]??1))||byTime(a,b)),se=sys[d]||[],all=[...list.map(chip),...se.map(s=>`<div class="ch sys ${s.cls}" ${s.opp?`data-opp="${s.opp}"`:`data-doc="${s.doc}"`} title="${esc(s.txt)}"><span class="tx">${esc(s.txt)}</span></div>`)];
   h+=`<div class="day ${d.slice(5,7)!==mon?"out":""} ${d===TODAY?"today":""}" data-date="${d}"><span class="dn">${+d.slice(8)}</span>${all.slice(0,4).join("")}${all.length>4?`<div class="more">+${all.length-4} mục</div>`:""}</div>`}
  return h+"</div>";
 }
@@ -31,8 +33,8 @@ function weekHTML(){
 function checklistHTML(){
  const T=scopeTasks(),wk=addDays(TODAY,7),G=[["Quá hạn",t=>!t.done&&t.date&&t.date<TODAY],["Hôm nay",t=>!t.done&&t.date===TODAY],["7 ngày tới",t=>!t.done&&t.date>TODAY&&t.date<=wk],["Sau đó",t=>!t.done&&t.date>wk],["Chưa hẹn ngày",t=>!t.done&&!t.date]];
  const pc=t=>Math.max(0,Math.min(100,Math.round((+t.pct||0)/10)*10));
- const item=t=>`<div class="ck-i ${t.done?"done":""}"><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""} aria-label="Hoàn thành"><div class="ckb"><div class="t" data-task="${t.id}"><b>${t.prio==="high"?'<span class="pri-h">!</span> ':""}${t.type==="meet"?"Họp: ":""}${esc(t.title)}</b><span>${t.date?(t.date===TODAY?"Hôm nay":dmy(t.date)):"Chưa hẹn"}${t.time?" · "+t.time:""}${UI.acc==="ALL"&&t.accountId?" · "+esc(t.accountId):""}</span></div>${!t.done&&canEdit()?`<div class="ckp" style="--p:${pc(t)}%"><input type="range" min="0" max="100" step="10" value="${pc(t)}" data-pct="${t.id}" aria-label="Tiến độ ${esc(t.title)}"><output>${pc(t)}%</output></div>`:!t.done&&pc(t)?`<div class="ckp ro" style="--p:${pc(t)}%"><i></i><output>${pc(t)}%</output></div>`:""}</div></div>`;
- let h=G.map(([l,f])=>{const L=T.filter(f).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||byTime(a,b));return L.length?`<div class="rg"><span ${l==="Quá hạn"?'style="color:var(--red)"':""}>${l}</span><span>${L.length}</span></div>${L.map(item).join("")}`:""}).join("");
+ const item=t=>`<div class="ck-i ${t.done?"done":""} ${prioCls(t)}"><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""} aria-label="Hoàn thành"><div class="ckb"><div class="t" data-task="${t.id}"><b>${t.prio==="high"&&!t.done?`<span class="pri-tag">${IC_FLAG}Ưu tiên</span>`:""}${t.type==="meet"?"Họp: ":""}${esc(t.title)}</b><span>${t.date?(t.date===TODAY?"Hôm nay":dmy(t.date)):"Chưa hẹn"}${t.time?" · "+t.time:""}${t.prio==="low"&&!t.done?" · Ưu tiên thấp":""}${UI.acc==="ALL"&&t.accountId?" · "+esc(t.accountId):""}</span></div>${!t.done&&canEdit()?`<div class="ckp" style="--p:${pc(t)}%"><input type="range" min="0" max="100" step="10" value="${pc(t)}" data-pct="${t.id}" aria-label="Tiến độ ${esc(t.title)}"><output>${pc(t)}%</output></div>`:!t.done&&pc(t)?`<div class="ckp ro" style="--p:${pc(t)}%"><i></i><output>${pc(t)}%</output></div>`:""}</div></div>`;
+ let h=G.map(([l,f])=>{const L=T.filter(f).sort((a,b)=>(PRANK[a.prio]??1)-(PRANK[b.prio]??1)||(a.date||"").localeCompare(b.date||"")||byTime(a,b));return L.length?`<div class="rg"><span ${l==="Quá hạn"?'style="color:var(--red)"':""}>${l}</span><span>${L.length}</span></div>${L.map(item).join("")}`:""}).join("");
  const done=T.filter(t=>t.done).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
  if(done.length)h+=`<div class="rg"><span>Đã xong</span><button class="btn ghost sm" id="tgDone">${CAL.showDone?"Ẩn":"Hiện "+done.length}</button></div>${CAL.showDone?done.slice(0,30).map(item).join(""):""}`;
  return h||'<div class="empty" style="padding:24px 10px"><b>Chưa có việc nào</b>Gõ vào ô phía trên rồi bấm Enter.</div>';

@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.22. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 30/11/2026, bản 1.0.23. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -71,3 +71,4 @@ Cập nhật: 30/11/2026, bản 1.0.22. Sửa tính năng nào thì cập nhật
 - 1.0.20 (30/11): Xem lại MK admin đã đặt (Vault, tự hủy khi người dùng đổi MK), ô Tên rộng hơn, trang Quản trị 1 cột, căn nút Gỡ.
 - 1.0.21 (30/11): bỏ Apps Script, email gửi từ Supabase (cron mỗi giờ + Brevo), quy tắc gửi chỉnh trong app (giờ, ngày, loại, mốc, giới hạn), thêm loại kỳ sắp đến hạn / việc trong ngày / follow-up; thanh tiến độ % cho Checklist.
 - 1.0.22 (30/11): bỏ nút .ics trong form công việc, thêm "Xuất lịch" toàn bộ ra 1 file .ics chuẩn RFC 5545 (múi giờ VN, UID cố định).
+- 1.0.23 (30/11): việc ưu tiên cao nổi bật (nền đỏ nhạt, vạch đỏ, nhãn cờ, lên đầu nhóm), ưu tiên thấp mờ đi; áp dụng cả chip lịch; sửa thanh % mất vạch khi rê chuột.
