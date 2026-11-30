@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.20. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 30/11/2026, bản 1.0.21. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -31,7 +31,7 @@ Cập nhật: 30/11/2026, bản 1.0.20. Sửa tính năng nào thì cập nhật
 
 ## Lịch & Ghi chú (`cal.js`)
 - 4 KPI: hôm nay, quá hạn, họp 7 ngày, đã xong. Lịch Tháng / Tuần, hiện hạn HĐ + kỳ thu + follow-up, kéo thả dời lịch, bấm ngày trống để thêm.
-- Checklist + nhập nhanh tiếng Việt tự nhiên (Enter = thêm nhanh; nút + = mở form việc mới, điền sẵn theo câu đã gõ).
+- Checklist + nhập nhanh tiếng Việt tự nhiên (Enter = thêm nhanh; nút + = mở form việc mới, điền sẵn theo câu đã gõ). Thanh tiến độ kéo nhanh nấc 10% ở từng việc (`pct`), 100% = hoàn thành.
 - Ghi chú nhanh (`DB.notes`): khung "Ghi chú" dưới Checklist; bấm để sửa/xóa. Việc: Công việc / Lịch họp, giờ, thời lượng, địa điểm, thành phần, account, văn bản, ưu tiên, checklist con, dời sang mai, xuất .ics.
 
 ## Log tác vụ (`logs.js`)
@@ -43,11 +43,11 @@ Cập nhật: 30/11/2026, bản 1.0.20. Sửa tính năng nào thì cập nhật
 - Báo cáo: Luồng văn bản / Doanh số & doanh thu / Cả hai; preset thời gian; phạm vi; kèm nháp, kèm pipeline; PDF / Word, xem trước. Excel: Accounts, Văn bản, Kỳ thanh toán, Cơ hội, Chi phí.
 - Dữ liệu: file OneDrive `aron-data.json`, xuất/nhập JSON, nhắc trước + email nhận, xem trước email, nạp dữ liệu mẫu, xóa toàn bộ, About (phiên bản, tác giả).
 
-## Email thông báo (`mail.js`)
-- Công tắc tổng, bật/tắt 3 loại email (nhắc hạn, quá hạn, yêu cầu truy cập), email tài khoản luôn bật.
-- Người nhận nhắc hạn (`settings.notifyTo`), người nhận yêu cầu truy cập (`settings.mail.reqTo`), mốc nhắc (`settings.mail.miles`), lần chạy gần nhất.
-- Sắp gửi 14 ngày, Nhật ký gửi (`aron_mail_log`, chỉ admin), danh sách văn bản nhận nhắc hạn (lọc Sắp gửi / Đang bật / Đã tắt / Tất cả, bật/tắt từng văn bản, lần nhắc tới, số kỳ quá hạn).
-- Dữ liệu & Cài đặt chỉ còn "Nhắc trước (ngày)" + nút mở Email thông báo.
+## Email thông báo (`mail.js`, Edge Function `aron-mail`)
+- Gửi từ Supabase: pg_cron mỗi giờ → `aron-mail` → Brevo. Không cần Apps Script.
+- Quy tắc: công tắc tổng, giờ gửi, ngày gửi, tối đa email/ngày; loại: văn bản sắp hết hạn (mốc), kỳ thu sắp đến hạn (mốc), kỳ thu quá hạn (thứ gửi riêng), việc & lịch họp trong ngày, follow-up Sales, yêu cầu truy cập (người nhận riêng); email tài khoản luôn bật.
+- Kết nối Brevo: email người gửi, khóa API (Vault), trạng thái khóa, Gửi thử ngay.
+- Sắp gửi 14 ngày (tính bằng `aronEmail`), Nhật ký gửi (`aron_mail_log`), Văn bản nhận nhắc hạn (lọc, bật/tắt từng văn bản, lần nhắc tới).
 
 ## Đăng nhập & Quản trị (`login.js`, `admin.js`)
 - Đăng nhập (quên mật khẩu) / Lần đầu sử dụng / Yêu cầu truy cập; chọn giao diện 3 mục.
@@ -68,3 +68,4 @@ Cập nhật: 30/11/2026, bản 1.0.20. Sửa tính năng nào thì cập nhật
 - 1.0.18 (30/11): Quản trị truy cập: ô Quyền đủ rộng (không mất chữ "Xem & sửa"), bố cục 1 cột khi màn ≤1300px.
 - 1.0.19 (30/11): trang Email thông báo, Apps Script đọc công tắc + ghi nhật ký `aron_mail_log`, nháp không gửi email.
 - 1.0.20 (30/11): Xem lại MK admin đã đặt (Vault, tự hủy khi người dùng đổi MK), ô Tên rộng hơn, trang Quản trị 1 cột, căn nút Gỡ.
+- 1.0.21 (30/11): bỏ Apps Script, email gửi từ Supabase (cron mỗi giờ + Brevo), quy tắc gửi chỉnh trong app (giờ, ngày, loại, mốc, giới hạn), thêm loại kỳ sắp đến hạn / việc trong ngày / follow-up; thanh tiến độ % cho Checklist.

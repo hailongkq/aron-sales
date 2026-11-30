@@ -11,7 +11,7 @@ Claude Code làm lần lượt từng bước dưới đây, hỏi anh trước 
    git status                   # xem khác biệt so với bản trên GitHub
    ```
    - Máy cần có Git for Windows. Lần push đầu, Git Credential Manager sẽ mở trình duyệt để anh đăng nhập GitHub.
-   - Commit đầu tiên gồm: `CLAUDE.md`, `docs/`, `dev/`, `supabase/`, `apps-script/`, `.gitignore`, cùng các file app đang khác với GitHub.
+   - Commit đầu tiên gồm: `CLAUDE.md`, `docs/`, `dev/`, `supabase/`, `.gitignore`, cùng các file app đang khác với GitHub.
    - Push chỉ khi anh đồng ý.
 
 2. **Memory cá nhân của anh**: chép `..\claude-code-memory\CLAUDE.md` vào `%USERPROFILE%\.claude\CLAUDE.md`.

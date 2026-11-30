@@ -19,6 +19,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
   - Đã bỏ mục Lịch họp riêng (Lịch làm việc đã có tab lịch họp).
 - Menu "Lịch công việc" đổi tên thành "Lịch & Ghi chú" (tab mobile giữ chữ "Lịch").
 - Ghi chú nhanh: mở là nhập tiêu đề, Enter xuống nội dung, Ctrl+Enter lưu. Chỉ có tiêu đề + nội dung, không thêm trường khác. Hiện ở khung "Ghi chú" dưới Checklist, mới nhất lên đầu.
+- Checklist: mỗi việc chưa xong có thanh tiến độ kéo nhanh, nấc 10%. Kéo tới 100% = hoàn thành; tick hoàn thành = 100%, bỏ tick lúc 100% về 90%. Form công việc cũng có thanh "Tiến độ".
 - Nút + của Checklist công việc: mở form việc mới như Tạo mới → Lịch làm việc; nếu ô nhập đã có chữ thì điền sẵn theo câu đó. Enter trong ô vẫn là thêm nhanh.
 - Icon mọi nút cùng một kiểu nét (stroke, góc bo). Không dùng ký hiệu đơn lẻ như dấu ✓ trơn.
 
@@ -35,10 +36,14 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
   - Bố cục trang Quản trị: 1 cột (bảng thành viên full width). Ô Tên rộng: desktop ≥14em, tablet ≥10em, mobile 7em (bảng cuộn ngang trong khung). Ô Quyền 8.6–10em. Nút Gỡ căn lề phải.
 
 ## Email thông báo
+- Không dùng Google Apps Script. Email gửi từ Supabase (pg_cron mỗi giờ → Edge Function `aron-mail` → Brevo).
 - Trang "Email thông báo" (menu dưới, cạnh Quản trị truy cập; hoặc Dữ liệu & Cài đặt → Email thông báo). Chỉ quản trị viên được sửa (chế độ local: người có quyền sửa); người khác chỉ xem.
+- Quy tắc anh tự chỉnh: giờ gửi (giờ VN), ngày gửi trong tuần, tối đa email/ngày, từng loại email kèm mốc/thứ riêng. Mỗi ngày tối đa 1 email tổng hợp, chỉ gửi khi có mục cần nhắc.
+- Loại email: Văn bản sắp hết hạn (mốc còn N ngày), Kỳ thu sắp đến hạn (mốc), Kỳ thu quá hạn (gửi riêng vào thứ chọn, mặc định T2), Việc & lịch họp trong ngày (mặc định tắt), Follow-up Sales tới hạn (mặc định tắt), Yêu cầu truy cập mới (gửi ngay).
+- Kết nối gửi: email người gửi (xác minh trên Brevo) + khóa API (dán trong app, lưu Vault, không xem lại được) + nút "Gửi thử ngay".
 - Công tắc tổng Bật / Tạm dừng + bật/tắt từng loại: Nhắc văn bản sắp hết hạn, Kỳ thu quá hạn, Yêu cầu truy cập mới. Email tài khoản (Supabase Auth) luôn bật, chỉ hiển thị.
 - Người nhận nhiều email cách nhau dấu phẩy. Mốc nhắc chỉnh được (mặc định 45, 30, 15, 7, 3, 1, 0).
-- "Sắp gửi" 14 ngày tới tính bằng chính `aronEmail` (giống Apps Script). Bật/tắt email từng văn bản ngay trong danh sách.
+- "Sắp gửi" 14 ngày tới tính bằng chính `aronEmail` (giống Edge Function). Bật/tắt email từng văn bản ngay trong danh sách.
 - Văn bản nháp không bao giờ gửi email.
 
 ## Account

@@ -4,7 +4,7 @@
   - `aron_store`: `id` text pk (`'main'`), `data` jsonb (toàn bộ DB), `updated_at`.
   - `aron_members`: `email` pk, `role` (`edit` / `view`), `name`, `is_admin`, `created_at`.
   - `aron_requests`: yêu cầu truy cập từ màn đăng nhập, gửi qua RPC `submit_access_request` (anon được gọi, có giới hạn tần suất).
-  - `aron_mail_log`: `id`, `at`, `kind` (`remind`/`test`/`request`), `status` (`sent`/`skip`/`paused`/`error`), `recipient`, `subject`, `items`, `note`. Apps Script ghi bằng service_role, chỉ admin đọc (policy `admins read mail log`). Apps Script tự xóa log cũ hơn 1 năm.
+  - `aron_mail_log`: `id`, `at`, `kind` (`remind`/`test`/`request`), `status` (`sent`/`skip`/`paused`/`error`), `recipient`, `subject`, `items`, `note`. Edge Function `aron-mail` ghi bằng service_role, chỉ admin đọc (policy `admins read mail log`).
   - `aron_member_pw`: `email` pk, `secret_id` (Supabase Vault, mã hóa), `set_by`, `set_at`. Mật khẩu admin đặt qua "Đặt MK". Không có policy; chỉ đọc qua RPC.
   - `aron_store_history`: `hid` identity, `id`, `data`, `saved_at`, `note`. Bảng backup, không có policy, chỉ đọc/ghi được bằng SQL.
 - Hàm security definer (`search_path ''`):
@@ -18,6 +18,12 @@
   - member `edit` / `view` đọc store, `edit` ghi
   - admin đọc/ghi store, quản lý members và requests
   - Storage bucket `evidence` (private, 25 MB/file): member đọc, `edit` hoặc admin upload/xóa
+- Edge Function `aron-mail` (`verify_jwt=false`, version 3; `pg_net` + `pg_cron` ở schema extensions): email tự động.
+  - `tick`: pg_cron job `aron-mail-tick` gọi mỗi giờ (`0 * * * *`, qua `pg_net`). Tới giờ gửi trong app + đúng ngày gửi → tối đa 1 email tổng hợp/ngày; luôn kèm báo yêu cầu truy cập còn chờ.
+  - `request`: trigger `aron_requests_notify` (after insert `aron_requests`) gọi ngay.
+  - `test`: admin bấm "Gửi thử ngay" (kiểm tra JWT + `is_admin`).
+  - Gửi qua Brevo API; khóa trong Vault tên `aron_mail_key`: `aron_mail_key_set(key)` / `aron_mail_key_status()` chỉ admin, `aron_mail_key_get()` chỉ service_role.
+  - Chống gửi lặp: mốc `remind` sent/skip trong ngày; lỗi và tạm dừng chỉ ghi nhật ký 1 lần/ngày; giới hạn `max` email/ngày tính cả `request`.
 - Edge Function `aron-set-password`:
   - `verify_jwt=false`, tự kiểm tra token người gọi + `is_admin`.
   - Chỉ đặt mật khẩu cho email có trong `aron_members`. Chỉ MASTER được đặt cho admin khác.

@@ -30,7 +30,8 @@ function weekHTML(){
 }
 function checklistHTML(){
  const T=scopeTasks(),wk=addDays(TODAY,7),G=[["Quá hạn",t=>!t.done&&t.date&&t.date<TODAY],["Hôm nay",t=>!t.done&&t.date===TODAY],["7 ngày tới",t=>!t.done&&t.date>TODAY&&t.date<=wk],["Sau đó",t=>!t.done&&t.date>wk],["Chưa hẹn ngày",t=>!t.done&&!t.date]];
- const item=t=>`<div class="ck-i ${t.done?"done":""}"><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""} aria-label="Hoàn thành"><div class="t" data-task="${t.id}"><b>${t.prio==="high"?'<span class="pri-h">!</span> ':""}${t.type==="meet"?"Họp: ":""}${esc(t.title)}</b><span>${t.date?(t.date===TODAY?"Hôm nay":dmy(t.date)):"Chưa hẹn"}${t.time?" · "+t.time:""}${UI.acc==="ALL"&&t.accountId?" · "+esc(t.accountId):""}</span></div></div>`;
+ const pc=t=>Math.max(0,Math.min(100,Math.round((+t.pct||0)/10)*10));
+ const item=t=>`<div class="ck-i ${t.done?"done":""}"><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""} aria-label="Hoàn thành"><div class="ckb"><div class="t" data-task="${t.id}"><b>${t.prio==="high"?'<span class="pri-h">!</span> ':""}${t.type==="meet"?"Họp: ":""}${esc(t.title)}</b><span>${t.date?(t.date===TODAY?"Hôm nay":dmy(t.date)):"Chưa hẹn"}${t.time?" · "+t.time:""}${UI.acc==="ALL"&&t.accountId?" · "+esc(t.accountId):""}</span></div>${!t.done&&canEdit()?`<div class="ckp" style="--p:${pc(t)}%"><input type="range" min="0" max="100" step="10" value="${pc(t)}" data-pct="${t.id}" aria-label="Tiến độ ${esc(t.title)}"><output>${pc(t)}%</output></div>`:!t.done&&pc(t)?`<div class="ckp ro" style="--p:${pc(t)}%"><i></i><output>${pc(t)}%</output></div>`:""}</div></div>`;
  let h=G.map(([l,f])=>{const L=T.filter(f).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||byTime(a,b));return L.length?`<div class="rg"><span ${l==="Quá hạn"?'style="color:var(--red)"':""}>${l}</span><span>${L.length}</span></div>${L.map(item).join("")}`:""}).join("");
  const done=T.filter(t=>t.done).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
  if(done.length)h+=`<div class="rg"><span>Đã xong</span><button class="btn ghost sm" id="tgDone">${CAL.showDone?"Ẩn":"Hiện "+done.length}</button></div>${CAL.showDone?done.slice(0,30).map(item).join(""):""}`;
@@ -53,12 +54,15 @@ PAGES.cal={
   $$("#cseg button").forEach(b=>{b.classList.toggle("on",b.dataset.v===CAL.view);b.onclick=()=>{CAL.view=b.dataset.v;lsSet("aron_calv",CAL.view);this.render()}});
   $("#csys").onchange=e=>{CAL.sys=e.target.checked;lsSet("aron_calsys",CAL.sys?"1":"0");this.render()};
   const qa=$("#qadd");if(qa){const add=()=>{const v=qa.value.trim();if(!v)return;const t=parseQuick(v);DB.tasks.push(t);commit();toast(`Đã thêm: ${t.title}${t.date?" · "+dmy(t.date):""}${t.time?" "+t.time:""}`);setTimeout(()=>$("#qadd")&&$("#qadd").focus(),0)};qa.onkeydown=e=>{if(e.key==="Enter")add()};$("#qgo").onclick=()=>{const v=qa.value.trim();taskDrawer(null,v?parseQuick(v):{type:"task",accountId:UI.acc!=="ALL"?UI.acc:"",date:TODAY})}}
+  $$("[data-pct]").forEach(r=>{const box=r.parentNode,out=box.querySelector("output");
+   r.oninput=()=>{out.textContent=r.value+"%";box.style.setProperty("--p",r.value+"%")};
+   r.onchange=()=>{const k=DB.tasks.find(x=>x.id===r.dataset.pct);if(!k)return;k.pct=+r.value;if(k.pct===100&&!k.done){k.done=true;toast("Đã hoàn thành: "+k.title)}commit()}});
   $("#page").onclick=e=>{const t=e.target;
    if(DRAG.justDropped)return;
    if(t.closest("#ntAdd"))return noteModal(null);
    const nt=t.closest("[data-note]");if(nt)return noteModal(DB.notes.find(x=>x.id===nt.dataset.note));
    if(t.id==="tgDone"){CAL.showDone=!CAL.showDone;return this.render()}
-   const dn=t.closest("[data-done]");if(dn){const k=DB.tasks.find(x=>x.id===dn.dataset.done);k.done=dn.checked;commit();return toast(k.done?"Đã hoàn thành: "+k.title:"Mở lại: "+k.title)}
+   const dn=t.closest("[data-done]");if(dn){const k=DB.tasks.find(x=>x.id===dn.dataset.done);k.done=dn.checked;if(k.done)k.pct=100;else if(+k.pct===100)k.pct=90;commit();return toast(k.done?"Đã hoàn thành: "+k.title:"Mở lại: "+k.title)}
    const tk=t.closest("[data-task]");if(tk)return taskDrawer(DB.tasks.find(x=>x.id===tk.dataset.task));
    const so=t.closest(".ch.sys[data-opp]");if(so)return oppDrawer(DB.opps.find(x=>x.id===so.dataset.opp));const sd=t.closest(".ch.sys[data-doc]");if(sd)return openDoc(sd.dataset.doc);
    const dy=t.closest("[data-date]");if(dy&&canEdit()){let time="";if(dy.dataset.week){const r=dy.getBoundingClientRect(),hr=H0+(e.clientY-r.top)/HH;time=p2(Math.floor(hr))+":"+(hr%1>=.5?"30":"00")}return quickAdd(dy,dy.dataset.date,time)}
@@ -132,11 +136,13 @@ function taskDrawer(t0,preset){
   <div class="f"><label>Văn bản liên quan</label><select name="docId" ${dis}><option value="">(không)</option>${docsOf(t.accountId).map(d=>`<option value="${d.id}" ${t.docId===d.id?"selected":""}>${esc(d.code||d.name)}</option>`).join("")}</select></div>
   <div class="f"><label>Ưu tiên</label><select name="prio" ${dis}>${opts([["high","Cao"],["normal","Bình thường"],["low","Thấp"]],t.prio)}</select></div>
   <div class="f"><label class="ck" style="margin-top:22px"><input type="checkbox" name="done" ${t.done?"checked":""} ${dis}>Đã hoàn thành</label></div>
+  <div class="f w"><label>Tiến độ</label><div class="ckp big" style="--p:${t.done?100:Math.round((+t.pct||0)/10)*10}%"><input type="range" name="pct" min="0" max="100" step="10" value="${t.done?100:Math.round((+t.pct||0)/10)*10}" ${dis} aria-label="Tiến độ"><output>${t.done?100:Math.round((+t.pct||0)/10)*10}%</output></div></div>
  </div>
  <div class="sec" style="margin-top:16px"><h4>Checklist con</h4><div id="subs"></div>${ro?"":`<button class="btn sm" id="sadd" type="button">${IC.plus}Thêm mục</button>`}</div>
  <div class="sec"><h4>Ghi chú</h4><div class="f"><textarea name="notes" rows="3" ${dis}>${esc(t.notes||"")}</textarea></div></div>
  </div><div class="df">${ro?"":`<button class="btn pri" id="tsave">${isNew?"Thêm":"Lưu"}</button>${isNew?"":`<button class="btn" id="tmov">Dời sang mai</button><button class="btn" id="tics" title="Tải file .ics để thêm vào Outlook / Google Calendar">${IC.cal}<span class="lbl">.ics</span></button>`}<div class="sp"></div>${isNew?"":'<button class="btn dan" id="tdel">Xóa</button>'}`}</div>`);
  const F=$("#tf"),v=n=>F.querySelector(`[name=${n}]`);
+ {const r=v("pct"),dn=v("done");if(r){const box=r.parentNode,out=box.querySelector("output"),upd=()=>{out.textContent=r.value+"%";box.style.setProperty("--p",r.value+"%")};r.oninput=()=>{upd();if(dn)dn.checked=+r.value===100};if(dn)dn.addEventListener("change",()=>{if(dn.checked)r.value=100;else if(+r.value===100)r.value=90;upd()})}}
  const setType=k=>{t.type=k;$$("#tty button").forEach(b=>b.classList.toggle("on",b.dataset.t===k));F.querySelectorAll("[data-meet]").forEach(x=>x.hidden=k!=="meet")};setType(t.type);
  if(!ro)$$("#tty button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
  const readSub=()=>[...F.querySelectorAll("#subs .ck-i")].map(r=>({t:r.querySelector("[data-st]").value.trim(),done:r.querySelector("[data-sd]").checked})).filter(x=>x.t);
@@ -144,7 +150,7 @@ function taskDrawer(t0,preset){
  const sa=$("#sadd");if(sa)sa.onclick=()=>{t.sub=readSub();t.sub.push({t:"",done:false});drawSub();const ins=F.querySelectorAll("#subs [data-st]");ins[ins.length-1].focus()};
  $("#subs").onclick=e=>{const b=e.target.closest("[data-srm]");if(b){t.sub=readSub();t.sub.splice(+b.dataset.srm,1);drawSub()}};
  v("accountId").onchange=e=>{v("docId").innerHTML='<option value="">(không)</option>'+docsOf(e.target.value).map(d=>`<option value="${d.id}">${esc(d.code||d.name)}</option>`).join("")};
- const read=()=>({type:t.type,title:v("title").value.trim(),date:v("date").value,time:v("time").value,dur:+v("dur").value||30,location:v("location").value.trim(),attendees:v("attendees").value.trim(),accountId:v("accountId").value,docId:v("docId").value,prio:v("prio").value,done:v("done").checked,notes:v("notes").value.trim(),sub:readSub()});
+ const read=()=>({type:t.type,title:v("title").value.trim(),date:v("date").value,time:v("time").value,dur:+v("dur").value||30,location:v("location").value.trim(),attendees:v("attendees").value.trim(),accountId:v("accountId").value,docId:v("docId").value,prio:v("prio").value,done:v("done").checked||+v("pct").value===100,pct:v("done").checked?100:+v("pct").value,notes:v("notes").value.trim(),sub:readSub()});
  $("#dx").onclick=closeDrawer;
  const sv=$("#tsave");if(sv)sv.onclick=()=>{const o=read();if(!o.title)return toast("Nhập tiêu đề");Object.assign(t,o);if(isNew)DB.tasks.push(t);else Object.assign(t0,t);closeDrawer();commit();toast(isNew?"Đã thêm":"Đã lưu")};
  const mvb=$("#tmov");if(mvb)mvb.onclick=()=>{Object.assign(t0,read());t0.date=addDays(t0.date||TODAY,1);closeDrawer();commit();toast("Đã dời sang "+dmy(t0.date))};

@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=21`, `aron-v21`, `1.0.20`.
+- Hiện tại: `?v=22`, `aron-v22`, `1.0.21`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -44,10 +44,12 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   - `flows.js`: trang Quản lý Accounts (luồng văn bản: Danh sách / Sơ đồ / Timeline, nhắc việc, biểu đồ), `flowWizard` (Hợp đồng mới).
   - `info.js`: Danh bạ / account (`accDrawer`). `cal.js`: lịch + công việc (`taskDrawer`) + ghi chú nhanh (`noteModal`, `notesHTML`). `sales.js`: funnel cơ hội (`oppDrawer`). `logs.js`: Log tác vụ + chứng từ (`logDrawer`, `evidenceURL`, `shrink`, `safeName`).
   - `admin.js`: Quản trị truy cập (chỉ admin). `mail.js`: trang Email thông báo (công tắc, người nhận, mốc nhắc, lịch sắp gửi, nhật ký `aron_mail_log`; chỉ admin sửa, `canMail()`). `report.js`: xuất Excel / PDF / Word, `wipeModal`. `login.js`: màn hình đăng nhập.
-  - `email-template.js`: mẫu email nhắc hạn + `aronMailCfg(db)` (đọc `DB.settings.mail`), dùng chung với `apps-script/Code.gs`.
+  - `email-template.js`: mẫu email + quy tắc gửi `aronMailCfg(db)` (đọc `DB.settings.mail`), dùng chung với Edge Function `aron-mail`.
+    - `supabase/functions/aron-mail/tpl.js` = `email-template.js` + dòng `export { aronEmail, aronMailCfg };`. Sửa `email-template.js` thì build lại `tpl.js` và deploy lại `aron-mail`.
   - `demo.js`: dữ liệu mẫu (chỉ nạp khi preview).
 - Dữ liệu: một object `DB = {version:3, settings, accounts, docs, tasks, opps, logs, notes}`.
-  - `settings.mail`: `{on, exp, od, req, miles, reqTo}`; người nhận nhắc hạn vẫn là `settings.notifyTo`. Thiếu khóa = bật.
+  - `settings.mail`: `{on, hour, days[], max, exp, miles, due, dueMiles, od, odDays[], task, fu, req, reqTo, from}` (xem đầu `email-template.js`). Người nhận nhắc hạn là `settings.notifyTo`. Thiếu khóa = mặc định.
+  - `tasks[].pct`: tiến độ 0–100, nấc 10 (thanh kéo ở Checklist + form công việc). Kéo tới 100% = hoàn thành.
   - `notes[]`: ghi chú nhanh `{id, title, body, at}` (`at` = ISO lúc lưu), hiện ở trang Lịch & Ghi chú.
   - Chế độ Supabase: lưu nguyên khối vào `aron_store` dòng `id='main'`.
   - `normalize()` chuyển dữ liệu cũ sang dạng mới. Mọi thay đổi model phải có nhánh chuyển đổi ở đây.
@@ -92,7 +94,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
 @docs/supabase.md
 
 Quy tắc cứng:
-- Không đưa secret vào repo. `service_role` chỉ nằm trong Script Properties của Apps Script hoặc env của Edge Function. Claude không tự nhập mật khẩu, API key, SMTP hay `service_role`; anh tự dán.
+- Không đưa secret vào repo. `service_role` chỉ nằm trong env của Edge Function. Khóa API bên ngoài (Brevo) chỉ nằm trong Supabase Vault. Claude không tự nhập mật khẩu, API key, SMTP hay `service_role`; anh tự dán.
 - Trước mọi thay đổi có thể làm mất dữ liệu: backup `aron_store` sang `aron_store_history` (có `note`).
 - Supabase Auth giữ "Confirm email" = ON.
 - Không hard-code thông tin cá nhân vào repo; thông tin cá nhân chỉ lưu trong DB.
@@ -109,8 +111,7 @@ Quy tắc cứng:
 
 ## Việc còn treo
 - SMTP riêng (Brevo) cho Supabase Auth: chờ anh.
-- Email nhắc hạn tự động: `apps-script/Code.gs` (bản 1.0.19 đọc công tắc trong app + ghi `aron_mail_log`). Anh tạo Apps Script, dán code, đặt Script Properties (`SUPABASE_URL`, `SUPABASE_KEY` = service_role, `APP_URL`), chạy `testSend` rồi `installTrigger`. Đã cài bản cũ thì dán lại `Code.gs` mới.
-  - `Code.gs` = dòng đầu + `email-template.js` + `apps-script/tail.gs`. Sửa `email-template.js` thì build lại `Code.gs`.
+- Email tự động chạy trên Supabase (đã bỏ Google Apps Script). Còn chờ anh: tạo tài khoản Brevo (miễn phí), xác minh email người gửi, dán khóa API vào app (Email thông báo → Kết nối gửi), bấm "Gửi thử ngay". Cùng tài khoản Brevo dùng được cho SMTP của Supabase Auth.
 - Chưa test bằng phiên đăng nhập thật:
   - upload chứng từ / file hợp đồng
   - đặt mật khẩu thành viên (Edge Function `aron-set-password`)
