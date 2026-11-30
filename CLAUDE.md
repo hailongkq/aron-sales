@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=24`, `aron-v24`, `1.0.23`.
+- Hiện tại: `?v=25`, `aron-v25`, `1.0.24`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -110,6 +110,7 @@ Quy tắc cứng:
 - Upload/Storage và gọi Edge Function không chạy được ở preview local. Phải test trên bản thật với tài khoản thật.
 
 ## Việc còn treo
+- 30/11/2026: đã xóa dữ liệu test trên Supabase, anh bắt đầu nhập dữ liệu thật. Từ đây mọi thay đổi có thể mất dữ liệu phải backup trước (quy tắc ở trên).
 - SMTP riêng (Brevo) cho Supabase Auth: chờ anh.
 - Email tự động chạy trên Supabase (đã bỏ Google Apps Script). Còn chờ anh: tạo tài khoản Brevo (miễn phí), xác minh email người gửi, dán khóa API vào app (Email thông báo → Kết nối gửi), bấm "Gửi thử ngay". Cùng tài khoản Brevo dùng được cho SMTP của Supabase Auth.
 - Chưa test bằng phiên đăng nhập thật:

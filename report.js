@@ -33,8 +33,8 @@ async function exportExcel(){
  add("Accounts",["Mã","Tên công ty","Key account","Ngành","Mã số thuế","Địa chỉ","Website","Số liên hệ","Số văn bản","Giá trị HĐ (đ)","Đã thu (đ)","Còn phải thu (đ)","Quá hạn (đ)","Ghi chú"],
   accSorted().map(a=>{const ds=DB.docs.filter(d=>d.accountId===a.id),m=roll(ds);return[a.id,a.name,a.key?"Có":"",a.industry,a.taxCode,a.address,a.website,(a.contacts||[]).length,ds.length,m.value,m.paid,m.remain,m.overdue,a.notes]}),[9,10,11,12]);
  add("Liên hệ",["Account","Họ tên","Chức vụ","Điện thoại","Email","Liên hệ chính"],accSorted().flatMap(a=>(a.contacts||[]).map(c=>[a.id,c.name,c.title,c.phone,c.email,c.key?"Có":""])));
- add("Văn bản",["Account","Mã văn bản","Tên","Loại","Nháp","Thuộc HĐ","Nền tảng","Loại hình","Trạng thái","Ngày ký","Hiệu lực","Deadline","Kết thúc","Hết hạn thực tế","Gia hạn","Lịch thu","Giá trị (đ)","Đã thu (đ)","Còn lại (đ)","Quá hạn (đ)","PM","Ghi chú"],
-  DB.docs.map(d=>{const m=moneyOf(d);return[aname(d.accountId),d.code,d.name,TYPE_LABEL[d.type]||d.type,d.draft?"Nháp":"",dcode(d.parentId),d.platform,KIND_VI[d.kind]||d.kind,STATUS_VI[d.status]||d.status,D(d.signDate),D(d.effectiveDate),D(d.deadline),D(d.endDate),D(effectiveEnd(d)),d.renewal==="No"?"":d.renewal,(()=>{const ins=installments(d).filter(i=>i.amount>0),ph=new Set(ins.map(i=>i.pi!=null?"i"+i.pi:"n"+(i.phase||"")));return ins.length?(ph.size>1?ph.size+" giai đoạn · ":"")+ins.length+" kỳ":""})(),m.value,m.paid,m.remain,m.overdue,d.owner,d.notes]}),[16,17,18,19]);
+ add("Văn bản",["Account","Mã văn bản","Tên","Loại","Nháp","Thuộc HĐ","Nền tảng","Loại hình","Trạng thái","Ngày ký","Hiệu lực","Kết thúc","Hết hạn thực tế","Gia hạn","Lịch thu","Giá trị (đ)","Đã thu (đ)","Còn lại (đ)","Quá hạn (đ)","PM","Ghi chú"],
+  DB.docs.map(d=>{const m=moneyOf(d);return[aname(d.accountId),d.code,d.name,TYPE_LABEL[d.type]||d.type,d.draft?"Nháp":"",dcode(d.parentId),d.platform,KIND_VI[d.kind]||d.kind,STATUS_VI[d.status]||d.status,D(d.signDate),D(d.effectiveDate),D(d.endDate),D(effectiveEnd(d)),d.renewal==="No"?"":d.renewal,(()=>{const ins=installments(d).filter(i=>i.amount>0),ph=new Set(ins.map(i=>i.pi!=null?"i"+i.pi:"n"+(i.phase||"")));return ins.length?(ph.size>1?ph.size+" giai đoạn · ":"")+ins.length+" kỳ":""})(),m.value,m.paid,m.remain,m.overdue,d.owner,d.notes]}),[16,17,18,19]);
  add("Kỳ thanh toán",["Account","Mã văn bản","Kỳ","Giai đoạn","Tỷ lệ HĐ (%)","Số tiền (đ)","Hạn thu","Đã thu (đ)","Ngày thu","Còn lại (đ)","Tình trạng","Chứng từ đã có"],
   DB.docs.filter(d=>!d.draft&&docValue(d)>0).flatMap(d=>{const ins=installments(d),multi=new Set(ins.map(i=>i.pi)).size>1;return ins.map(i=>{const left=i.amount-i.paid;return[aname(d.accountId),d.code||d.name,i.k,i.phase||(multi&&i.pi!=null?"Giai đoạn "+(i.pi+1):""),i.pct,i.amount,i.due?D(i.due):i.dm&&i.dm!=="date"?condTx(i):"",i.paid,D(i.paidDate),Math.max(0,left),left<=0?"Đã thu đủ":i.due&&i.due<TODAY?"Quá hạn":i.paid>0?"Thu một phần":i.dm&&i.dm!=="date"&&!i.due?"Chờ điều kiện":i.due?"Chưa đến hạn":"Chưa có hạn",[...new Set((i.docs||[]).map(f=>CTN[f.t||"k"]))].join(", ")]})}),[5,7,9]);
  add("Cơ hội",["Khách hàng","Liên hệ","Cơ hội","Nền tảng","Loại hình","Giai đoạn","Giá trị (đ)","Xác suất (%)","Giá trị trọng số (đ)","Dự kiến chốt","Nguồn","Bước tiếp theo","Hạn bước tiếp","Phụ trách","Ngày tạo","Ghi chú"],
@@ -70,7 +70,7 @@ function loadDemo(){
 
 /* ---------- Báo cáo: thông số ---------- */
 const RP={type:"both",preset:"year",from:"",to:"",acc:"ALL",fmt:"pdf",drafts:true,pipe:true};
-function rpDates(){const out=[];DB.docs.forEach(d=>{[d.signDate,d.effectiveDate,d.deadline,d.endDate].forEach(x=>x&&out.push(x));installments(d).forEach(i=>{i.due&&out.push(i.due);i.paidDate&&out.push(i.paidDate)})});DB.opps.forEach(o=>o.closeDate&&out.push(o.closeDate));return out.sort()}
+function rpDates(){const out=[];DB.docs.forEach(d=>{[d.signDate,d.effectiveDate,d.endDate].forEach(x=>x&&out.push(x));installments(d).forEach(i=>{i.due&&out.push(i.due);i.paidDate&&out.push(i.paidDate)})});DB.opps.forEach(o=>o.closeDate&&out.push(o.closeDate));return out.sort()}
 function rpPreset(k){
  const y=+TODAY.slice(0,4),m=+TODAY.slice(5,7),m1=TODAY.slice(0,8)+"01";
  if(k==="month")return[m1,addDays(addMonths(m1,1),-1)];
@@ -83,7 +83,7 @@ function rpPreset(k){
 function reportModal(){
  if(!RP.from)[RP.from,RP.to]=rpPreset(RP.preset);
  RP.acc=UI.acc!=="ALL"&&accById(UI.acc)?UI.acc:"ALL";
- const T=[["flow","Luồng văn bản","Trạng thái từng loại HĐ, Phụ lục, CR; mốc ký, hết hạn, deadline trong kỳ"],["sales","Doanh số & doanh thu","Ký mới, đã thu, kế hoạch thu, công nợ quá hạn, pipeline"],["both","Cả hai","Báo cáo tổng hợp đầy đủ"]];
+ const T=[["flow","Luồng văn bản","Trạng thái từng loại HĐ, Phụ lục, CR; mốc ký, hết hạn trong kỳ"],["sales","Doanh số & doanh thu","Ký mới, đã thu, kế hoạch thu, công nợ quá hạn, pipeline"],["both","Cả hai","Báo cáo tổng hợp đầy đủ"]];
  const P=[["month","Tháng này"],["quarter","Quý này"],["year","Năm nay"],["12m","12 tháng gần nhất"],["last","Năm trước"],["all","Toàn bộ"]];
  openModal(`<h3>${IC_REP} Xuất báo cáo</h3><p>Chọn loại báo cáo, khoảng thời gian, phạm vi và định dạng file.</p>
  <div class="rlbl">Loại báo cáo</div><div class="rtype" id="rtype">${T.map(([k,l,d])=>`<button class="ropt" data-t="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
@@ -147,17 +147,17 @@ async function rpModel(o){
  const kv=n=>cell(fmt(n),{a:"r"}),kvR=n=>cell(n?fmt(n):"–",{a:"r",c:n?RC.red:RC.mute});
  /* ===== luồng văn bản ===== */
  if(o.type!=="sales"){
-  const span=d=>{const s=signD(d);let e=effectiveEnd(d)||d.endDate||"";if(!e){const ds=[d.deadline,...installments(d).flatMap(i=>[i.due,i.paidDate])].filter(Boolean).sort();e=["Completed","Cancelled"].includes(d.status)?(ds.pop()||s):"9999-12-31"}return[s,e]};
-  const touch=d=>{if(d.draft)return o.drafts;const[s,e]=span(d);return(s&&s<=o.to&&e>=o.from)||[d.signDate,d.effectiveDate,d.deadline,d.endDate,...installments(d).flatMap(i=>[i.due,i.paidDate])].some(inR)};
+  const span=d=>{const s=signD(d);let e=effectiveEnd(d)||d.endDate||"";if(!e){const ds=[...installments(d).flatMap(i=>[i.due,i.paidDate])].filter(Boolean).sort();e=["Completed","Cancelled"].includes(d.status)?(ds.pop()||s):"9999-12-31"}return[s,e]};
+  const touch=d=>{if(d.draft)return o.drafts;const[s,e]=span(d);return(s&&s<=o.to&&e>=o.from)||[d.signDate,d.effectiveDate,d.endDate,...installments(d).flatMap(i=>[i.due,i.paidDate])].some(inR)};
   const F=all.filter(touch),ND=F.filter(d=>!d.draft),dr=F.filter(d=>d.draft);
   const cnt=t=>ND.filter(d=>d.type===t).length;
   const active=ND.filter(d=>{if(d.status==="Cancelled")return false;const s=signD(d),e=effectiveEnd(d)||d.endDate;return s&&s<=asOf&&(e?e>=asOf:d.status!=="Completed")});
   const soon=ND.filter(d=>{if(!isLive(d))return false;const e=effectiveEnd(d);return e&&e>=asOf&&daysBetween(e,asOf)<=R});
-  const late=ND.filter(d=>isLive(d)&&d.deadline&&d.deadline<asOf&&!["Completed","GoLive"].includes(d.status));
+  const impl=ND.filter(d=>isLive(d)&&["Processing","Testing"].includes(d.status));
   const signed=ND.filter(d=>inR(d.signDate));
   H("Tổng quan luồng văn bản");
   B({t:"kpis",items:[{l:"VĂN BẢN TRONG KỲ",v:String(F.length),s:`${cnt("Contract")} HĐ · ${cnt("Appendix")} PL · ${cnt("CR (FOC)")} CR · ${dr.length} nháp`},{l:"KÝ MỚI TRONG KỲ",v:String(signed.length),s:"Giá trị "+short(signed.reduce((a,d)=>a+docValue(d),0))},{l:"ĐANG HIỆU LỰC",v:String(active.length),s:"Tại ngày "+dmy(asOf)},
-   {l:`SẮP HẾT HẠN (≤ ${R} NGÀY)`,v:String(soon.length),s:soon.length?"Cần chuẩn bị gia hạn":"Không có",tone:soon.length?RC.amber:null},{l:"TRỄ DEADLINE",v:String(late.length),s:late.length?"Chưa hoàn tất đúng hạn":"Không có",tone:late.length?RC.red:null},{l:"BẢN NHÁP",v:String(dr.length),s:"Giá trị "+short(dr.reduce((a,d)=>a+docValue(d),0))}]});
+   {l:`SẮP HẾT HẠN (≤ ${R} NGÀY)`,v:String(soon.length),s:soon.length?"Cần chuẩn bị gia hạn":"Không có",tone:soon.length?RC.amber:null},{l:"ĐANG TRIỂN KHAI",v:String(impl.length),s:impl.length?impl.filter(d=>d.status==="Testing").length+" đang SIT/UAT":"Không có"},{l:"BẢN NHÁP",v:String(dr.length),s:"Giá trị "+short(dr.reduce((a,d)=>a+docValue(d),0))}]});
   const stc=STATUSES.filter(s=>ND.some(d=>d.status===s));
   const row=(l,ds)=>[cell(l,{b:1}),...stc.map(s=>{const n=ds.filter(d=>d.status===s).length;return cell(n||"–",{a:"c",c:n?RC.ink:RC.mute})}),cell(ds.length,{a:"c",b:1}),kv(ds.reduce((a,d)=>a+docValue(d),0))];
   B({t:"sub",text:"Trạng thái theo loại văn bản"});
@@ -176,14 +176,12 @@ async function rpModel(o){
   const ev=[];F.filter(d=>!d.draft).forEach(d=>{const a=d.accountId,c=d.code||d.name;
    if(inR(d.signDate))ev.push([d.signDate,a,c,({Contract:"Ký hợp đồng",Appendix:"Ký phụ lục","CR (FOC)":"Ký CR miễn phí"}[d.type]||"Ký"),docValue(d)?fmt(docValue(d)):"",cell(STATUS_VI[d.status]||"",{c:ST_COLOR[d.status]})]);
    const e=effectiveEnd(d)||d.endDate;if(inR(e))ev.push([e,a,c,renewMonths(d.renewal)?"Đến kỳ gia hạn":"Hết hạn","",cell(d.status==="Cancelled"?"Đã hủy":e<asOf?"Đã qua":"Sắp tới",{c:e<asOf?RC.mute:RC.amber})]);
-   if(inR(d.deadline))ev.push([d.deadline,a,c,"Deadline triển khai","",d.status==="Completed"?cell("Đã hoàn tất",{c:RC.green}):d.status==="GoLive"?cell("Đã go-live",{c:RC.green}):d.deadline<asOf?cell("Trễ hạn",{c:RC.red}):cell("Đang làm",{c:RC.navy})]);
    installments(d).forEach(i=>{if(!inR(i.due)||!i.amount)return;const p=paidAt(i),left=i.amount-p;ev.push([i.due,a,c,`Đến hạn thu kỳ ${i.k}`,fmt(i.amount),left<=0?cell("Đã thu đủ",{c:RC.green}):i.due<asOf?cell(`Quá hạn, còn ${short(left)}`,{c:RC.red}):cell(p?`Đã thu ${short(p)}`:"Chưa đến hạn",{c:RC.navy})])})});
   ev.sort((x,y)=>x[0].localeCompare(y[0]));
   H("Mốc thời gian trong kỳ");
-  if(!ev.length)B({t:"p",text:"Không có mốc ký, hết hạn, deadline hay kỳ thanh toán nào trong kỳ."});
+  if(!ev.length)B({t:"p",text:"Không có mốc ký, hết hạn hay kỳ thanh toán nào trong kỳ."});
   else{B({t:"table",small:1,cols:[{h:"Ngày",w:10,a:"c"},{h:"Account",w:10,fit:1},{h:"Văn bản",w:26},{h:"Mốc",w:20},{h:"Giá trị (đ)",w:13,a:"r"},{h:"Tình trạng",w:21}],rows:ev.slice(0,160).map(x=>[cell(dmy(x[0]),{a:"c"}),cell(x[1],{b:1}),x[2],x[3],cell(x[4],{a:"r"}),x[5]])});if(ev.length>160)B({t:"note",text:`Hiển thị 160/${ev.length} mốc đầu tiên. Thu hẹp khoảng thời gian để xem đủ.`})}
   const al=[];soon.forEach(d=>al.push([d.accountId,d.code||d.name,cell("Sắp hết hạn",{c:RC.amber,b:1}),dmy(effectiveEnd(d)),`Còn ${daysBetween(effectiveEnd(d),asOf)} ngày`]));
-  late.forEach(d=>al.push([d.accountId,d.code||d.name,cell("Trễ deadline",{c:RC.red,b:1}),dmy(d.deadline),`Trễ ${daysBetween(asOf,d.deadline)} ngày · ${STATUS_VI[d.status]||d.status}`]));
   if(al.length){H("Cảnh báo cần xử lý");B({t:"table",cols:[{h:"Account",w:12,fit:1},{h:"Văn bản",w:30},{h:"Cảnh báo",w:16,fit:1},{h:"Ngày",w:12,a:"c"},{h:"Chi tiết",w:30}],rows:al.map(x=>[cell(x[0],{b:1}),x[1],x[2],cell(x[3],{a:"c"}),x[4]])})}
  }
  /* ===== doanh số & doanh thu ===== */

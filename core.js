@@ -111,7 +111,6 @@ function expiryOf(d){
  if(days<=R)return{s:d.expiryHandled===end?"handled":"soon",end,days};
  return{s:"ok",end,days};
 }
-const deadlineLate=d=>!d.draft&&d.deadline&&d.deadline<TODAY&&!["GoLive","Completed","Cancelled"].includes(d.status);
 /* Hoàn tất: tự động khi đã thu đủ tất cả các kỳ (văn bản có giá trị). Thu chưa đủ thì trả về trạng thái trước đó. */
 const paidUp=d=>!d.draft&&docValue(d)>0&&moneyOf(d).remain<=0;
 function autoStatus(d){if(d.draft||d.status==="Cancelled"||docValue(d)<=0)return;const full=paidUp(d);
@@ -239,7 +238,7 @@ function setAcc(id){UI.acc=id&&(id==="ALL"||accById(id))?id:"ALL";lsSet("aron_ac
 function go(p){UI.page=p;lsSet("aron_page",p);render();window.scrollTo({top:0})}
 function roll(docs){
  const r={value:0,paid:0,remain:0,overdue:0,soon:null,late:0,n:0,draftV:0,draftN:0};
- docs.forEach(d=>{if(d.draft){r.draftN++;r.draftV+=docValue(d);return}if(d.status==="Cancelled")return;r.n++;const m=moneyOf(d);r.value+=m.value;r.paid+=m.paid;r.remain+=m.remain;r.overdue+=m.overdue;const e=expiryOf(d);if(e.s==="soon"&&(!r.soon||e.days<r.soon.days))r.soon=e;if(deadlineLate(d))r.late++});
+ docs.forEach(d=>{if(d.draft){r.draftN++;r.draftV+=docValue(d);return}if(d.status==="Cancelled")return;r.n++;const m=moneyOf(d);r.value+=m.value;r.paid+=m.paid;r.remain+=m.remain;r.overdue+=m.overdue;const e=expiryOf(d);if(e.s==="soon"&&(!r.soon||e.days<r.soon.days))r.soon=e;});
  return r;
 }
 function reminders(docs){
@@ -248,12 +247,15 @@ function reminders(docs){
   const sh=signHint(d);if(sh)out.sign.push({d,days:daysBetween(sh.date,TODAY),date:sh.date,why:sh.why});
   if(!live(d))return;const R=+d.remindDays||+DB.settings.remindDays||45;
   const e=expiryOf(d);if(e.s==="soon")out.exp.push({d,days:e.days,date:e.end});
-  if(deadlineLate(d))out.late.push({d,days:daysBetween(d.deadline,TODAY),date:d.deadline});
   installments(d).forEach(i=>{const left=i.amount-i.paid;if(left<=0||!i.due)return;const days=daysBetween(i.due,TODAY);if(days<0)out.od.push({d,days,date:i.due,k:i.k,left});else if(days<=R)out.due.push({d,days,date:i.due,k:i.k,left})});
  });
  for(const k in out)out[k].sort((a,b)=>a.days-b.days);
  return out;
 }
+/* ô xổ chọn có sẵn danh sách + "Khác…" để tự nhập; giá trị nằm ở input[name] (ẩn khi chọn từ danh sách) */
+function pickHTML(name,list,val,dis,{ph="(chọn)",other="+ Khác…",extra=[]}={}){val=(val||"").trim();const L=[...new Set([...list,...extra.map(x=>(x||"").trim()).filter(Boolean)])];const custom=val&&!L.includes(val);
+ return`<select data-pick="${name}" ${dis||""}><option value="">${esc(ph)}</option>${L.map(x=>`<option value="${esc(x)}" ${x===val?"selected":""}>${esc(x)}</option>`).join("")}<option value="__other" ${custom?"selected":""}>${esc(other)}</option></select><input name="${name}" value="${esc(val)}" placeholder="Nhập tự do" class="pick-in" ${custom?"":"hidden"} ${dis||""}>`}
+document.addEventListener("change",e=>{const s=e.target.closest&&e.target.closest("select[data-pick]");if(!s)return;const ip=s.parentNode.querySelector(`input[name="${s.dataset.pick}"]`);if(!ip)return;const oth=s.value==="__other";ip.hidden=!oth;ip.value=oth?"":s.value;if(oth)ip.focus()});
 const opts=(arr,val,lab)=>arr.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:(lab&&lab[x]||x);return`<option value="${esc(v)}" ${String(val)===String(v)?"selected":""}>${esc(l)}</option>`}).join("");
 const accOptions=(sel,all)=>(all?`<option value="ALL">Tất cả Accounts (${DB.accounts.length})</option>`:"")+accSorted().map(a=>`<option value="${esc(a.id)}" ${sel===a.id?"selected":""}>${a.key?"★ ":""}${esc(a.id)} · ${esc(a.name)}</option>`).join("");
 function keyContact(a){return(a.contacts||[]).find(c=>c.key)||(a.contacts||[])[0]||null}
@@ -304,6 +306,7 @@ function popAway(e){if(!e.target.closest("#pop")&&!e.target.closest('[aria-haspo
 function hidePop(){const pp=$("#pop"),tg=$('[aria-haspopup][aria-expanded="true"]');if(tg&&pp.contains(document.activeElement))tg.focus();pp.hidden=true;document.removeEventListener("pointerdown",popAway);$$('[aria-haspopup][aria-expanded="true"]').forEach(x=>x.setAttribute("aria-expanded","false"))}
 function render(){
  TODAY=isoOf(new Date());
+ if(UI.acc!=="ALL"&&!accById(UI.acc))UI.acc="ALL";
  if(!$(".shell")){$("#app").innerHTML=shellHTML();
   $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   const th=()=>{const r=document.documentElement,d=!isDark();r.dataset.theme=d?"dark":"light";lsSet("aron_theme",r.dataset.theme);const b=$("#nTheme");b.setAttribute("aria-checked",d);b.querySelector(".tsw2").classList.toggle("dk",d);b.querySelector("b").textContent=d?"Tối":"Sáng";if(PAGES[UI.page].refresh)PAGES[UI.page].render()};
@@ -618,7 +621,6 @@ function docDrawer(d0,preset){
    <div class="f"><label>Ngày hiệu lực</label><input type="date" name="effectiveDate" value="${d.effectiveDate}" ${dis}></div>
    <div class="f"><label>Ngày hết hạn</label><input type="date" name="endDate" value="${d.endDate}" ${dis}></div>
    <div class="f"><label>Tự gia hạn</label><select name="renewal" ${dis}>${opts(RENEWALS,d.renewal,{No:"Không"})}</select></div>
-   <div class="f"><label>Hạn hoàn thành / nghiệm thu</label><input type="date" name="deadline" value="${d.deadline}" ${dis}></div>
    <div class="f"><label>Nhắc trước (ngày)</label><input name="remindDays" type="number" min="1" max="365" value="${esc(d.remindDays)}" placeholder="${DB.settings.remindDays} (mặc định)" ${dis}></div>
    <div class="f w"><label class="ck"><input type="checkbox" name="notify" ${d.notify!==false?"checked":""} ${dis}>Gửi email nhắc hạn cho văn bản này</label><div id="fhandled" style="margin-top:6px"></div></div>
   </div></div>
@@ -734,7 +736,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.23",date:"2026-11-30"};
+const APP={ver:"1.0.24",date:"2026-11-30"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

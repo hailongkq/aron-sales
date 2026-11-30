@@ -837,22 +837,17 @@ a.btn{text-decoration:none}
 .ckp input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--org) var(--p),var(--line) var(--p))}
 .ckp input[type=range]::-moz-range-track{background:linear-gradient(90deg,var(--org) var(--p),var(--line) var(--p))}
 .ckp.ro i{background:linear-gradient(90deg,var(--org) var(--p),var(--line) var(--p))}
-/* ===== Mức ưu tiên công việc ===== */
-.ck-i.p-hi{background:color-mix(in srgb,var(--red) 7%,transparent);box-shadow:inset 3px 0 0 var(--red)}
-.ck-i.p-hi:hover{background:color-mix(in srgb,var(--red) 12%,transparent)}
-.ck-i.p-hi .t b{font-weight:700;color:var(--ink)}
-.ck-i.p-hi .ckp input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--red) var(--p),color-mix(in srgb,var(--red) 16%,var(--line)) var(--p))}
-.ck-i.p-hi .ckp input[type=range]::-moz-range-track{background:linear-gradient(90deg,var(--red) var(--p),color-mix(in srgb,var(--red) 16%,var(--line)) var(--p))}
-.ck-i.p-hi .ckp input[type=range]::-webkit-slider-thumb{border-color:var(--red)}
-.ck-i.p-hi .ckp input[type=range]::-moz-range-thumb{border-color:var(--red)}
-.ck-i.p-hi .ckp output{color:var(--red)}
-.pri-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;line-height:1.5;color:var(--red);background:var(--reds);border-radius:99px;padding:0 7px 0 5px;margin-right:6px;vertical-align:2px}
-.pri-tag svg{flex:none}
+/* ===== Mức ưu tiên công việc (nhẹ nhàng: vạch cam mảnh + cờ nhỏ) ===== */
+.ck-i.p-hi{box-shadow:inset 2px 0 0 var(--org);border-radius:2px 10px 10px 2px}
+.ck-i.p-hi .t b{font-weight:600;color:var(--ink)}
+.ck-i .t .pri-flag{display:inline-flex;color:var(--org);margin-right:5px;vertical-align:-1px;font-size:inherit}
+.pri-tx{font-style:normal;color:var(--orgt);font-weight:500}
 .ck-i.p-lo .t b{font-weight:400;color:var(--mute)}
 .ck-i.p-lo .t span,.ck-i.p-lo .ckp output{color:var(--faint)}
 .ck-i.p-lo input[type=checkbox]{opacity:.6}
 .ck-i.p-lo .ckp{opacity:.6}
 /* chip lịch tháng / tuần */
-.ch.p-hi{box-shadow:inset 3px 0 0 var(--red);font-weight:700}
-.ch.p-hi.task{background:color-mix(in srgb,var(--red) 14%,var(--surface));color:var(--red)}
+.ch.p-hi{box-shadow:inset 2px 0 0 var(--org);font-weight:600}
 .ch.p-lo{opacity:.55}
+/* ô xổ chọn + Khác… */
+.f .pick-in{margin-top:6px}

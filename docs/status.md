@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.23. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 30/11/2026, bản 1.0.24. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -12,10 +12,10 @@ Cập nhật: 30/11/2026, bản 1.0.23. Sửa tính năng nào thì cập nhật
 - Biểu đồ: doanh số/doanh thu theo năm, tình trạng thu tiền, dòng tiền dự kiến 6 tháng.
 - Luồng hợp đồng: Danh sách / Sơ đồ / Timeline; lọc năm, tình trạng (hiệu lực, sắp hết hạn, còn phải thu, nháp), loại văn bản.
 - Chọn 1 account: thẻ account + key contact, số văn bản theo loại, biểu đồ riêng, cây HĐ gốc → PL/CR theo năm.
-- Nhắc việc: Hết hạn trong N ngày, Kỳ thu quá hạn, Kỳ thu đến hạn, Trễ hạn hoàn thành, Chưa cập nhật Đã ký?, Việc 7 ngày tới; tạo việc theo dõi từ nhắc việc.
+- Nhắc việc: Hết hạn trong N ngày, Kỳ thu quá hạn, Kỳ thu đến hạn, Chưa cập nhật Đã ký?, Việc 7 ngày tới; tạo việc theo dõi từ nhắc việc.
 
 ## Văn bản (`docDrawer`) và Hợp đồng mới (`flowWizard`, 5 bước)
-- Trường: nháp, account, loại, mã, trạng thái, tên, nền tảng, hạng mục, PM, file (Bản đã ký / Tài liệu liên quan), ngày ký / hiệu lực / hết hạn, tự gia hạn, hạn hoàn thành, nhắc trước, gửi email, ghi chú.
+- Trường: nháp, account, loại, mã, trạng thái, tên, nền tảng, hạng mục, PM, file (Bản đã ký / Tài liệu liên quan), ngày ký / hiệu lực / hết hạn, tự gia hạn, nhắc trước, gửi email, ghi chú.
 - Lịch thu: kỳ % ⇄ tiền, "Thu khi" (5 điều kiện + điều kiện khác + chia định kỳ), đã thu + ngày, chứng từ theo kỳ, chia giai đoạn, dòng tổng khớp/lệch.
 - Wizard bước 5: tự tạo việc "Chuẩn bị gia hạn".
 
@@ -27,7 +27,7 @@ Cập nhật: 30/11/2026, bản 1.0.23. Sửa tính năng nào thì cập nhật
 
 ## Danh bạ (`info.js`)
 - Lọc Tất cả / Key account; bảng: ngành, key contact, doanh số, phải thu, số văn bản.
-- Account: Sẵn có / Sales mới, Key account, ID (không đổi), ngành, tên, địa chỉ, MST, website, nhiều người liên hệ, ghi chú.
+- Account: Sẵn có / Sales mới, Key account, ID (đổi được, tự cập nhật tham chiếu), ngành (xổ chọn + Ngành khác…), tên, địa chỉ, MST, website, nhiều người liên hệ, ghi chú.
 
 ## Lịch & Ghi chú (`cal.js`)
 - 4 KPI: hôm nay, quá hạn, họp 7 ngày, đã xong. Lịch Tháng / Tuần, hiện hạn HĐ + kỳ thu + follow-up, kéo thả dời lịch, bấm ngày trống để thêm.
@@ -72,3 +72,5 @@ Cập nhật: 30/11/2026, bản 1.0.23. Sửa tính năng nào thì cập nhật
 - 1.0.21 (30/11): bỏ Apps Script, email gửi từ Supabase (cron mỗi giờ + Brevo), quy tắc gửi chỉnh trong app (giờ, ngày, loại, mốc, giới hạn), thêm loại kỳ sắp đến hạn / việc trong ngày / follow-up; thanh tiến độ % cho Checklist.
 - 1.0.22 (30/11): bỏ nút .ics trong form công việc, thêm "Xuất lịch" toàn bộ ra 1 file .ics chuẩn RFC 5545 (múi giờ VN, UID cố định).
 - 1.0.23 (30/11): việc ưu tiên cao nổi bật (nền đỏ nhạt, vạch đỏ, nhãn cờ, lên đầu nhóm), ưu tiên thấp mờ đi; áp dụng cả chip lịch; sửa thanh % mất vạch khi rê chuột.
+- 1.0.24 (30/11): Account ID đổi được (cập nhật dây chuyền), ô Ngành nghề / Nền tảng / Nguồn thành xổ chọn + "khác…", ưu tiên cao hiển thị nhẹ nhàng (vạch cam, cờ nhỏ), bỏ "Hạn hoàn thành / nghiệm thu" (form, nhắc việc, báo cáo; KPI báo cáo thay bằng "Đang triển khai").
+- 30/11: xóa dữ liệu test trên Supabase để nhập dữ liệu thật (giữ cài đặt, thành viên). Backup: `aron_store_history` bản ghi note "backup truoc khi xoa du lieu test…" (8 công việc thử).

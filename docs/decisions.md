@@ -20,7 +20,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Menu "Lịch công việc" đổi tên thành "Lịch & Ghi chú" (tab mobile giữ chữ "Lịch").
 - Ghi chú nhanh: mở là nhập tiêu đề, Enter xuống nội dung, Ctrl+Enter lưu. Chỉ có tiêu đề + nội dung, không thêm trường khác. Hiện ở khung "Ghi chú" dưới Checklist, mới nhất lên đầu.
 - Checklist: mỗi việc chưa xong có thanh tiến độ kéo nhanh, nấc 10%. Kéo tới 100% = hoàn thành; tick hoàn thành = 100%, bỏ tick lúc 100% về 90%. Form công việc cũng có thanh "Tiến độ".
-- Mức ưu tiên việc: Cao = nền đỏ nhạt + vạch đỏ bên trái + nhãn cờ "Ưu tiên" + chữ đậm, thanh % màu đỏ, xếp lên đầu mỗi nhóm; Thấp = chữ và thanh % mờ, ghi "Ưu tiên thấp". Chip lịch tháng/tuần: cao = vạch đỏ + chữ đỏ đậm, thấp = mờ; trong ô ngày xếp việc cao lên trước. Không dùng dấu "!".
+- Mức ưu tiên việc (nhẹ nhàng, không gây áp lực): Cao = vạch cam mảnh bên trái + cờ nhỏ màu cam trước tên + chữ "Ưu tiên" màu cam ở dòng phụ + tên đậm vừa, xếp lên đầu mỗi nhóm; không nền đỏ, không nhãn khung. Thấp = chữ và thanh % mờ, ghi "Ưu tiên thấp". Chip lịch tháng/tuần: cao = vạch cam mảnh + chữ đậm vừa, thấp = mờ; trong ô ngày xếp việc cao lên trước. Không dùng dấu "!".
 - Lịch: không có nút .ics trong form công việc. Nút "Xuất lịch" trên thanh lịch xuất 1 file .ics: chọn Từ hôm nay / Toàn bộ, Công việc & lịch họp, Hạn HĐ & kỳ thu tiền, Follow-up Sales, Gồm việc đã hoàn thành; theo account đang chọn. UID cố định (`task-/doc-/ins-/opp-<id>@aron-sales`).
 - Nút + của Checklist công việc: mở form việc mới như Tạo mới → Lịch làm việc; nếu ô nhập đã có chữ thì điền sẵn theo câu đó. Enter trong ô vẫn là thêm nhanh.
 - Icon mọi nút cùng một kiểu nét (stroke, góc bo). Không dùng ký hiệu đơn lẻ như dấu ✓ trơn.
@@ -50,6 +50,8 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 
 ## Account
 - "ID Khách hàng" = tạo Account (công ty, người liên hệ), có lựa chọn "Account sẵn có" / "Sales mới". Account Sales mới có tag xanh "Sales mới".
+- Account ID đổi được sau khi tạo (ví dụ ô nhập: "vd: ARON"). Đổi ID thì tự cập nhật mọi tham chiếu: văn bản, việc, cơ hội, log chi phí, account đang chọn; ID trùng bị chặn.
+- Ô có danh sách sẵn phải là ô xổ chọn (có mũi tên), kèm mục "+ … khác…" để tự nhập (`pickHTML` trong core.js): Ngành nghề, Nền tảng (cơ hội), Nguồn (cơ hội). Giá trị tự nhập được thêm vào danh sách lần sau. Không dùng `datalist` (trông như ô nhập tay).
 
 ## Hợp đồng / văn bản
 - Nền tảng (ô chọn): Oracle EBS, Oracle Cloud Infra. (OCI), Oracle Fusion Cloud, Oracle Database.
@@ -57,6 +59,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Trạng thái:
   - Đang trao đổi → Đã ký → Đang triển khai → SIT/UAT → Go-live → Hoàn tất. Ngoài ra có Tạm dừng và Hủy.
   - Không có "Chờ nghiệm thu".
+  - Không có "Hạn hoàn thành / nghiệm thu" (đã bỏ khỏi form, nhắc việc, báo cáo). Dữ liệu `deadline` cũ nếu có vẫn giữ trong DB nhưng không dùng.
   - Hoàn tất app tự đặt khi thu đủ các kỳ.
 - Nhắc việc có nhóm "Chưa cập nhật Đã ký?". Nhóm này gom văn bản vẫn "Đang trao đổi" hoặc là nháp nhưng đã có dấu hiệu đã ký: có ngày ký, đã tới ngày hiệu lực, đã thu tiền, hoặc đã tới hạn thu.
 - Luồng văn bản:

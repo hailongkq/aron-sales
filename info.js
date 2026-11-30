@@ -57,8 +57,8 @@ function accDrawer(id){
  <div class="srcrow"><span>Phân loại</span><div class="seg srcseg" role="radiogroup" aria-label="Phân loại khách hàng"><label class="${a.src!=="new"?"on":""}"><input type="radio" name="src" value="existing" ${a.src!=="new"?"checked":""} ${dis}>Account sẵn có</label><label class="${a.src==="new"?"on":""}"><input type="radio" name="src" value="new" ${a.src==="new"?"checked":""} ${dis}>Sales mới</label></div><span class="hint">Account sẵn có: khách đang có hợp đồng. Sales mới: khách tiềm năng đang chào bán.</span></div>
  <label class="togg ${a.key?"on":""}" id="akT" style="border-style:solid;${a.key?"border-color:var(--org);background:var(--orgs)":""}"><input type="checkbox" name="key" ${a.key?"checked":""} ${dis}><span><b style="color:var(--orgt)">${IC.star} Key account</b> <span class="muted" style="font-size:12.5px">Ưu tiên hiển thị đầu danh sách, đánh dấu màu cam.</span></span></label>
  <div class="sec"><h4>Thông tin công ty</h4><div class="fg">
-  <div class="f"><label>Account ID</label><input name="id" value="${esc(a.id)}" ${isNew?"":"disabled"} placeholder="vd: BGPVN"><div class="hint">Viết tắt, không dấu. Không đổi được sau khi tạo.</div></div>
-  <div class="f"><label>Ngành nghề / lĩnh vực</label><input name="industry" list="indl" value="${esc(a.industry)}" ${dis}><datalist id="indl">${INDUSTRIES.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>
+  <div class="f"><label>Account ID</label><input name="id" value="${esc(a.id)}" ${dis} placeholder="vd: ARON"><div class="hint">Viết tắt, không dấu. Đổi được sau khi tạo.</div></div>
+  <div class="f"><label>Ngành nghề / lĩnh vực</label>${pickHTML("industry",INDUSTRIES,a.industry,dis,{ph:"(chọn ngành)",other:"+ Ngành khác…",extra:DB.accounts.map(x=>x.industry)})}</div>
   <div class="f w"><label>Tên công ty</label><input name="name" value="${esc(a.name)}" ${dis}></div>
   <div class="f w"><label>Địa chỉ</label><input name="address" value="${esc(a.address)}" ${dis}></div>
   <div class="f"><label>Mã số thuế</label><input name="taxCode" value="${esc(a.taxCode)}" ${dis}></div>
@@ -82,7 +82,18 @@ function accDrawer(id){
   const bad=contacts.find(c=>c.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email));if(bad)return toast("Email chưa đúng: "+bad.email);
   const o={name:nm,src:(F.querySelector("[name=src]:checked")||{}).value==="new"?"new":"existing",key:v("key").checked,industry:v("industry").value.trim(),address:v("address").value.trim(),taxCode:v("taxCode").value.trim(),website:v("website").value.trim(),notes:v("notes").value.trim(),contacts};
   if(isNew){if(!nid)return toast("Nhập Account ID");if(accById(nid))return toast("Account ID này đã có");DB.accounts.push(blankAcc(Object.assign({id:nid},o)));UI.acc=nid;lsSet("aron_acc",nid)}
-  else Object.assign(a0,o);
+  else{
+   if(!nid)return toast("Nhập Account ID");
+   let moved="";
+   if(nid!==a0.id){if(accById(nid))return toast("Account ID này đã có");
+    /* đổi ID: cập nhật mọi chỗ tham chiếu (văn bản, việc, cơ hội, log chi phí) */
+    const old=a0.id,cnt={docs:0,tasks:0,opps:0,logs:0};
+    Object.keys(cnt).forEach(k=>(DB[k]||[]).forEach(x=>{if(x.accountId===old){x.accountId=nid;cnt[k]++}}));
+    a0.id=nid;if(UI.acc===old){UI.acc=nid;lsSet("aron_acc",nid)}
+    const n=cnt.docs+cnt.tasks+cnt.opps+cnt.logs;moved=`Đã đổi ID ${old} → ${nid}`+(n?` (cập nhật ${[cnt.docs&&cnt.docs+" văn bản",cnt.tasks&&cnt.tasks+" việc",cnt.opps&&cnt.opps+" cơ hội",cnt.logs&&cnt.logs+" log"].filter(Boolean).join(", ")})`:"")}
+   Object.assign(a0,o);
+   if(moved){closeDrawer();commit();return toast(moved,4500)}
+  }
   closeDrawer();commit();toast(isNew?"Đã tạo account "+nid:"Đã lưu account");
  };
  const dl=$("#adel");if(dl)dl.onclick=()=>{const n=DB.docs.filter(d=>d.accountId===a0.id).length;confirmBox("Xóa account "+a0.id+"?",`Toàn bộ ${n} văn bản và các việc gắn với account này cũng bị xóa. Nên xuất file sao lưu trước.`,"Xóa account",()=>{DB.accounts=DB.accounts.filter(x=>x.id!==a0.id);DB.docs=DB.docs.filter(d=>d.accountId!==a0.id);DB.tasks=DB.tasks.filter(t=>t.accountId!==a0.id);UI.acc="ALL";lsSet("aron_acc","ALL");closeModal();closeDrawer();commit();toast("Đã xóa account")},true)};
