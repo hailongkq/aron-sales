@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.18. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 30/11/2026, bản 1.0.19. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -43,6 +43,12 @@ Cập nhật: 30/11/2026, bản 1.0.18. Sửa tính năng nào thì cập nhật
 - Báo cáo: Luồng văn bản / Doanh số & doanh thu / Cả hai; preset thời gian; phạm vi; kèm nháp, kèm pipeline; PDF / Word, xem trước. Excel: Accounts, Văn bản, Kỳ thanh toán, Cơ hội, Chi phí.
 - Dữ liệu: file OneDrive `aron-data.json`, xuất/nhập JSON, nhắc trước + email nhận, xem trước email, nạp dữ liệu mẫu, xóa toàn bộ, About (phiên bản, tác giả).
 
+## Email thông báo (`mail.js`)
+- Công tắc tổng, bật/tắt 3 loại email (nhắc hạn, quá hạn, yêu cầu truy cập), email tài khoản luôn bật.
+- Người nhận nhắc hạn (`settings.notifyTo`), người nhận yêu cầu truy cập (`settings.mail.reqTo`), mốc nhắc (`settings.mail.miles`), lần chạy gần nhất.
+- Sắp gửi 14 ngày, Nhật ký gửi (`aron_mail_log`, chỉ admin), danh sách văn bản nhận nhắc hạn (lọc Sắp gửi / Đang bật / Đã tắt / Tất cả, bật/tắt từng văn bản, lần nhắc tới, số kỳ quá hạn).
+- Dữ liệu & Cài đặt chỉ còn "Nhắc trước (ngày)" + nút mở Email thông báo.
+
 ## Đăng nhập & Quản trị (`login.js`, `admin.js`)
 - Đăng nhập (quên mật khẩu) / Lần đầu sử dụng / Yêu cầu truy cập; chọn giao diện 3 mục.
 - Admin: thêm người dùng, quyền Sửa/Xem, gỡ, duyệt/từ chối yêu cầu, phiên đăng nhập, Đặt MK.
@@ -60,3 +66,4 @@ Cập nhật: 30/11/2026, bản 1.0.18. Sửa tính năng nào thì cập nhật
 - 1.0.15–1.0.16: lịch thu mới (giai đoạn, % ⇄ tiền, Thu khi, chứng từ kỳ), bỏ Chờ nghiệm thu, file văn bản, phân loại account, PM.
 - 1.0.17 (30/11): Ghi chú nhanh, nút + Checklist mở form việc mới, menu đổi tên Lịch & Ghi chú.
 - 1.0.18 (30/11): Quản trị truy cập: ô Quyền đủ rộng (không mất chữ "Xem & sửa"), bố cục 1 cột khi màn ≤1300px.
+- 1.0.19 (30/11): trang Email thông báo, Apps Script đọc công tắc + ghi nhật ký `aron_mail_log`, nháp không gửi email.

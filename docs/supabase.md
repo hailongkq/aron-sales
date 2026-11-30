@@ -4,6 +4,7 @@
   - `aron_store`: `id` text pk (`'main'`), `data` jsonb (toàn bộ DB), `updated_at`.
   - `aron_members`: `email` pk, `role` (`edit` / `view`), `name`, `is_admin`, `created_at`.
   - `aron_requests`: yêu cầu truy cập từ màn đăng nhập, gửi qua RPC `submit_access_request` (anon được gọi, có giới hạn tần suất).
+  - `aron_mail_log`: `id`, `at`, `kind` (`remind`/`test`/`request`), `status` (`sent`/`skip`/`paused`/`error`), `recipient`, `subject`, `items`, `note`. Apps Script ghi bằng service_role, chỉ admin đọc (policy `admins read mail log`). Apps Script tự xóa log cũ hơn 1 năm.
   - `aron_store_history`: `hid` identity, `id`, `data`, `saved_at`, `note`. Bảng backup, không có policy, chỉ đọc/ghi được bằng SQL.
 - Hàm security definer (`search_path ''`):
   - `aron_role()`, `aron_is_admin()`

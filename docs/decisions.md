@@ -32,6 +32,13 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
   - xem phiên đăng nhập gần nhất (RPC `aron_member_logins`)
   - "Đặt MK": admin đặt sẵn mật khẩu, không cần email kích hoạt (Edge Function `aron-set-password`). Chỉ master được đặt mật khẩu cho admin khác.
 
+## Email thông báo
+- Trang "Email thông báo" (menu dưới, cạnh Quản trị truy cập; hoặc Dữ liệu & Cài đặt → Email thông báo). Chỉ quản trị viên được sửa (chế độ local: người có quyền sửa); người khác chỉ xem.
+- Công tắc tổng Bật / Tạm dừng + bật/tắt từng loại: Nhắc văn bản sắp hết hạn, Kỳ thu quá hạn, Yêu cầu truy cập mới. Email tài khoản (Supabase Auth) luôn bật, chỉ hiển thị.
+- Người nhận nhiều email cách nhau dấu phẩy. Mốc nhắc chỉnh được (mặc định 45, 30, 15, 7, 3, 1, 0).
+- "Sắp gửi" 14 ngày tới tính bằng chính `aronEmail` (giống Apps Script). Bật/tắt email từng văn bản ngay trong danh sách.
+- Văn bản nháp không bao giờ gửi email.
+
 ## Account
 - "ID Khách hàng" = tạo Account (công ty, người liên hệ), có lựa chọn "Account sẵn có" / "Sales mới". Account Sales mới có tag xanh "Sales mới".
 

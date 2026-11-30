@@ -16,13 +16,14 @@ function aronEmail(db, opt) {
   function value(d) { return d.type === "CR (FOC)" ? 0 : (+d.value || 0); }
   function ins(d) { var v = value(d), src = d.installments || [], acc = 0; if (d.sch === 2) { if (!src.length) return [{ k: 1, amount: v, due: "", paid: 0 }]; return src.map(function (x, i) { return { k: i + 1, amount: +x.amount || 0, due: x.due || "", paid: +x.paid || 0 }; }); } var ps = terms(d.terms); return ps.map(function (p, i) { var x = src[i] || {}, amt = Math.round(v * p / 100); if (i === ps.length - 1) amt = v - acc; acc += amt; return { k: i + 1, amount: amt, due: x.due || "", paid: +x.paid || 0 }; }); }
   function endOf(d) { if (!d.endDate) return ""; var e = d.endDate, m = +((String(d.renewal || "").match(/^(\d+)/) || [0, 0])[1]); if (m && d.status !== "Cancelled") { var g = 0; while (e < today && g++ < 400) e = addM(e, m); } return e; }
+  var cfg = aronMailCfg(db);
   var acc = {}; (db.accounts || []).forEach(function (a) { acc[a.id] = a; });
   var exp = [], od = [];
   (db.docs || []).forEach(function (d) {
-    var a = acc[d.accountId]; if (!a || d.status === "Cancelled" || d.notify === false) return;
+    var a = acc[d.accountId]; if (!a || d.draft || d.status === "Cancelled" || d.notify === false) return;
     var e = endOf(d), r = +d.remindDays || R;
-    if (e && d.expiryHandled !== e) { var n = days(e, today); if (n >= 0 && n <= r && (!miles || miles.indexOf(n) >= 0 || opt.all)) exp.push({ d: d, a: a, n: n, end: e }); }
-    ins(d).forEach(function (i) { var left = i.amount - i.paid; if (left > 0 && i.due && i.due < today) od.push({ d: d, a: a, i: i, left: left, n: days(today, i.due) }); });
+    if (cfg.exp && e && d.expiryHandled !== e) { var n = days(e, today); if (n >= 0 && n <= r && (!miles || miles.indexOf(n) >= 0 || opt.all)) exp.push({ d: d, a: a, n: n, end: e }); }
+    if (cfg.od) ins(d).forEach(function (i) { var left = i.amount - i.paid; if (left > 0 && i.due && i.due < today) od.push({ d: d, a: a, i: i, left: left, n: days(today, i.due) }); });
   });
   exp.sort(function (x, y) { return x.n - y.n; }); od.sort(function (x, y) { return y.n - x.n; });
   var TYPE = { Contract: "Hợp đồng", Appendix: "Phụ lục", "CR (FOC)": "CR miễn phí" };
@@ -61,6 +62,14 @@ function aronEmail(db, opt) {
     (app ? '<tr><td align="center" style="padding:18px 24px 26px"><a href="' + app + '" style="background:' + ORANGE + ';color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-weight:700;font-size:14px;padding:12px 26px;border-radius:10px;display:inline-block">Mở ARON Sales</a></td></tr>' : "") +
     '<tr><td style="background:#F7F7FB;padding:14px 24px;font-family:Arial,sans-serif;font-size:11px;color:#8A8CA6;text-align:center">Email gửi tự động từ ARON Sales. Đánh dấu "Đã xử lý gia hạn" trong app để ngừng nhắc văn bản đó.</td></tr>' +
     "</table></td></tr></table></body></html>";
-  return { subject: subject, html: html, count: count, expiring: exp.length, overdue: od.length };
+  return { subject: subject, html: html, count: count, expiring: exp.length, overdue: od.length,
+    items: exp.map(function (x) { return { id: x.d.id, acc: x.a.id, code: x.d.code || x.d.name || "", n: x.n, end: x.end }; }),
+    odItems: od.map(function (x) { return { id: x.d.id, acc: x.a.id, code: x.d.code || x.d.name || "", k: x.i.k, left: x.left, n: x.n }; }) };
 }
-if (typeof module !== "undefined") module.exports = { aronEmail: aronEmail };
+/* Cài đặt gửi email (DB.settings.mail). on = công tắc tổng; exp / od / req = từng loại; miles = các mốc còn N ngày. */
+function aronMailCfg(db) {
+  var s = (db && db.settings) || {}, m = s.mail || {};
+  var miles = String(m.miles == null ? "45, 30, 15, 7, 3, 1, 0" : m.miles).split(/[^0-9]+/).filter(function (x) { return x !== ""; }).map(Number).filter(function (n) { return n >= 0 && n <= 365; });
+  return { on: m.on !== false, exp: m.exp !== false, od: m.od !== false, req: m.req !== false, miles: miles.length ? miles : [45, 30, 15, 7, 3, 1, 0], to: s.notifyTo || "", reqTo: m.reqTo || "" };
+}
+if (typeof module !== "undefined") module.exports = { aronEmail: aronEmail, aronMailCfg: aronMailCfg };

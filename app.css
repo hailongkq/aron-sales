@@ -771,3 +771,35 @@ a.btn{text-decoration:none}
 .lchip .mk,.card .c1 .mk,.ev .mk{width:14px;height:14px}
 .dh .mk{width:20px;height:20px}
 .row>.mk{width:18px;height:18px}
+/* ===== Email thông báo ===== */
+.mpanel{margin-bottom:16px}
+.mtop{padding:14px 16px;border-bottom:1px solid var(--line2)}
+.mmaster{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--greens);margin-bottom:12px}
+.mmaster.off{background:var(--ambs)}
+.mmaster b{display:block}.mmaster span{font-size:12.5px;color:var(--mute)}
+.mlast{padding:7px 0;font-size:13px}
+.mtypes{padding:6px 8px 10px}
+.mtype{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:10px}
+.mtype+.mtype{border-top:1px solid var(--line2)}
+.mtype.dim{opacity:.55}
+.mic{width:34px;height:34px;border-radius:10px;background:var(--sunk);display:grid;place-items:center;flex:none;color:var(--pri)}
+.mt{flex:1;min-width:0}.mt b{display:block;font-weight:600}.mt span{display:block;font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.mck{flex:none;font-weight:600;min-width:58px}
+.mck input{width:17px;height:17px;accent-color:var(--org)}
+.grid2.mgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);margin-bottom:16px}
+.mlp{padding:14px 16px;font-size:13px}
+.mplan{padding:4px 8px 10px;max-height:420px;overflow:auto}
+.mpl{display:flex;gap:12px;padding:9px 8px}.mpl+.mpl{border-top:1px solid var(--line2)}
+.mpd{flex:none;width:52px;text-align:center;border-radius:10px;background:var(--blues);color:var(--blue);padding:5px 0}
+.mpd b{display:block;font-size:14px}.mpd span{font-size:11px}
+.mpt{flex:1;min-width:0}.mpt b{display:block;font-weight:600;font-size:13px}.mpt span{display:block;font-size:12.5px;color:var(--mute)}
+.mlog td{font-size:12.5px;padding:7px 6px}.mlog th{padding:8px 6px}
+.mdocs{padding:4px 8px 10px}
+.mdoc{display:flex;align-items:center;gap:12px;padding:10px 8px}.mdoc+.mdoc{border-top:1px solid var(--line2)}
+.mdoc.dim .mdt,.mdoc.dim .mdm{opacity:.55}
+.mdt{flex:1.2;min-width:0}.mdt a{color:inherit;text-decoration:none}.mdt a:hover b{color:var(--pri)}
+.mdt span{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mdm{flex:1;min-width:0;font-size:12.5px;color:var(--mute)}.mdm>span{display:block}
+.mpt a{color:var(--ink)}
+@media (max-width:1080px){.grid2.mgrid{grid-template-columns:1fr}}
+@media (max-width:640px){.mdoc{flex-wrap:wrap}.mdt{flex:1 1 100%}.mdm{flex:1 1 auto}.mtype{align-items:flex-start}}

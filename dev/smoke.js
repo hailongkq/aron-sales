@@ -12,7 +12,7 @@ const DEVICES = [
   ["desktop1440", { viewport: { width: 1440, height: 900 } }],
   ["desktop1280", { viewport: { width: 1280, height: 800 } }],
 ];
-const PAGES = ["flows", "sales", "info", "cal", "logs"];
+const PAGES = ["flows", "sales", "info", "cal", "logs", "mail"];
 const drawerOverflow = () => { const d = document.querySelector("#drawer").getBoundingClientRect(); return [...document.querySelectorAll("#drawer *")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > d.right + 1; }).length; };
 
 (async () => {

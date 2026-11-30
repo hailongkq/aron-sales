@@ -28,14 +28,14 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=19`, `aron-v19`, `1.0.18`.
+- Hiện tại: `?v=20`, `aron-v20`, `1.0.19`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
 - Static vanilla JS, không framework, không bước build. Thư viện CDN (jsdelivr, ghim version), chỉ tải khi cần:
   - `@supabase/supabase-js@2.45.4`
   - `xlsx@0.18.5`, `pdfmake@0.2.20`, `docx@9.5.1`
-- Thứ tự script trong `index.html`: config → email-template → core → flows → info → cal → sales → logs → admin → report → login → `boot()`.
+- Thứ tự script trong `index.html`: config → email-template → core → flows → info → cal → sales → logs → admin → mail → report → login → `boot()`.
   - Biến `const` top-level dùng chung giữa các file (classic script).
   - Code chạy lúc load không được gọi hàm của file nạp sau.
 - File chính:
@@ -43,10 +43,11 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   - `core.js`: tiện ích, hằng số domain, model, normalize, Store (Supabase/local), shell/sidebar, layout, date enhancer, file đính kèm, lịch thu (`schedEditor`), `docDrawer`, `dataModal`, `boot`.
   - `flows.js`: trang Quản lý Accounts (luồng văn bản: Danh sách / Sơ đồ / Timeline, nhắc việc, biểu đồ), `flowWizard` (Hợp đồng mới).
   - `info.js`: Danh bạ / account (`accDrawer`). `cal.js`: lịch + công việc (`taskDrawer`) + ghi chú nhanh (`noteModal`, `notesHTML`). `sales.js`: funnel cơ hội (`oppDrawer`). `logs.js`: Log tác vụ + chứng từ (`logDrawer`, `evidenceURL`, `shrink`, `safeName`).
-  - `admin.js`: Quản trị truy cập (chỉ admin). `report.js`: xuất Excel / PDF / Word, `wipeModal`. `login.js`: màn hình đăng nhập.
-  - `email-template.js`: mẫu email nhắc hạn, dùng chung với `apps-script/Code.gs`.
+  - `admin.js`: Quản trị truy cập (chỉ admin). `mail.js`: trang Email thông báo (công tắc, người nhận, mốc nhắc, lịch sắp gửi, nhật ký `aron_mail_log`; chỉ admin sửa, `canMail()`). `report.js`: xuất Excel / PDF / Word, `wipeModal`. `login.js`: màn hình đăng nhập.
+  - `email-template.js`: mẫu email nhắc hạn + `aronMailCfg(db)` (đọc `DB.settings.mail`), dùng chung với `apps-script/Code.gs`.
   - `demo.js`: dữ liệu mẫu (chỉ nạp khi preview).
 - Dữ liệu: một object `DB = {version:3, settings, accounts, docs, tasks, opps, logs, notes}`.
+  - `settings.mail`: `{on, exp, od, req, miles, reqTo}`; người nhận nhắc hạn vẫn là `settings.notifyTo`. Thiếu khóa = bật.
   - `notes[]`: ghi chú nhanh `{id, title, body, at}` (`at` = ISO lúc lưu), hiện ở trang Lịch & Ghi chú.
   - Chế độ Supabase: lưu nguyên khối vào `aron_store` dòng `id='main'`.
   - `normalize()` chuyển dữ liệu cũ sang dạng mới. Mọi thay đổi model phải có nhánh chuyển đổi ở đây.
@@ -108,7 +109,7 @@ Quy tắc cứng:
 
 ## Việc còn treo
 - SMTP riêng (Brevo) cho Supabase Auth: chờ anh.
-- Email nhắc hạn tự động: `apps-script/Code.gs`. Anh tạo Apps Script, dán code, đặt Script Properties (`SUPABASE_URL`, `SUPABASE_KEY` = service_role), chạy `testSend` rồi `installTrigger`.
+- Email nhắc hạn tự động: `apps-script/Code.gs` (bản 1.0.19 đọc công tắc trong app + ghi `aron_mail_log`). Anh tạo Apps Script, dán code, đặt Script Properties (`SUPABASE_URL`, `SUPABASE_KEY` = service_role, `APP_URL`), chạy `testSend` rồi `installTrigger`. Đã cài bản cũ thì dán lại `Code.gs` mới.
   - `Code.gs` = dòng đầu + `email-template.js` + `apps-script/tail.gs`. Sửa `email-template.js` thì build lại `Code.gs`.
 - Chưa test bằng phiên đăng nhập thật:
   - upload chứng từ / file hợp đồng

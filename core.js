@@ -180,7 +180,7 @@ function normalize(db){
  db.accounts.forEach(a=>{if(a._v1){a._v1.forEach(d=>db.docs.push(blankDoc({id:d.id||uid(),accountId:a.id,type:d.type==="Appendix"?"Appendix":"Contract",code:d.code||"",name:d.name||"",platform:d.platform||"",kind:d.kind||"Implementation",status:d.status||"Signed",endDate:d.due||"",value:+d.value||0,installments:[{paid:+d.paid||0,paidDate:d.payDate||""}],notes:d.notes||""})));delete a._v1}});
  db.docs.forEach(d=>{if(d.type==="CR")d.type="Appendix";if(d.status==="Drafted"){d.status="Discussing";d.draft=true}if(!TYPE_LABEL[d.type])d.type="Contract";if(d.status==="Confirming")d.status="Testing";if(!STATUSES.includes(d.status))d.status="Signed";if(PLAT_FIX[d.platform])d.platform=PLAT_FIX[d.platform];toSch2(d);autoStatus(d)});
  db.accounts.forEach(a=>{if(a.src!=="new")a.src="existing"});
- db.tasks=Array.isArray(db.tasks)?db.tasks:[];db.opps=Array.isArray(db.opps)?db.opps:[];db.logs=Array.isArray(db.logs)?db.logs:[];db.notes=Array.isArray(db.notes)?db.notes:[];
+ db.tasks=Array.isArray(db.tasks)?db.tasks:[];db.opps=Array.isArray(db.opps)?db.opps:[];db.logs=Array.isArray(db.logs)?db.logs:[];db.notes=Array.isArray(db.notes)?db.notes:[];if(!db.settings.mail||typeof db.settings.mail!=="object")db.settings.mail={};
  db.opps.forEach(o=>{if(PLAT_FIX[o.platform])o.platform=PLAT_FIX[o.platform];if(o.stage==="demo")o.stage="contact";else if(o.stage==="lost"){o.stage="hold";if(!/\[Thua\]/.test(o.notes||""))o.notes=("[Thua] "+(o.notes||"")).trim()}else if(!["lead","contact","proposal","nego","won","hold"].includes(o.stage))o.stage="lead"});
  return db;
 }
@@ -231,6 +231,7 @@ function renderLogin(msg){
 const UI={page:lsGet("aron_page")||"flows",acc:lsGet("aron_acc")||"ALL",view:lsGet("aron_view")||"tree",year:"all",month:"all",filter:"all",q:"",open:new Set(JSON.parse(lsGet("aron_open")||"[]")),sel:null};
 const saveOpen=()=>lsSet("aron_open",JSON.stringify([...UI.open]));
 const canEdit=()=>Store.role!=="view";
+const canMail=()=>Store.mode==="supabase"?!!Store.isAdmin:canEdit();
 const accById=id=>DB.accounts.find(a=>a.id===id);
 const accSorted=()=>DB.accounts.slice().sort((a,b)=>(b.key-a.key)||a.id.localeCompare(b.id));
 const scopeDocs=()=>DB.docs.filter(d=>accById(d.accountId)&&(UI.acc==="ALL"||d.accountId===UI.acc));
@@ -269,7 +270,7 @@ function shellHTML(){
  return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
   <div class="logo"><img src="logo-white.png" alt="ARON"><span>[Sales x Account] Management</span></div>
   <div class="nav">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${l}</span>${k==="cal"?'<span class="cnt" id="navcnt" hidden></span>':""}</button>`).join("")}</div>
-  <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & Cài đặt</span></button><button id="nLay" role="switch" aria-checked="${effLay()==="mobile"}" aria-label="Giao diện Mobile" title="${layTitle()}">${layTrig()}</button><button id="nTheme" role="switch" aria-checked="${isDark()}" aria-label="Hiển thị tối">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
+  <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}${canMail()?`<button data-go="mail">${IC.mail}<span>Email thông báo</span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & Cài đặt</span></button><button id="nLay" role="switch" aria-checked="${effLay()==="mobile"}" aria-label="Giao diện Mobile" title="${layTitle()}">${layTrig()}</button><button id="nTheme" role="switch" aria-checked="${isDark()}" aria-label="Hiển thị tối">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
  </nav>
  <div class="main"><img class="wm" src="logo.png" alt="" aria-hidden="true"><div class="page" id="page"></div></div></div>
  <nav class="tabbar" aria-label="Menu">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${{flows:"Accounts",sales:"Sales",info:"Danh bạ",cal:"Lịch",logs:"Log"}[k]}</span></button>`).join("")}<button id="tData">${IC.db}<span>Dữ liệu</span></button></nav>`;
@@ -670,9 +671,9 @@ function dataModal(){
  openModal(`<h3>Dữ liệu & Cài đặt</h3><p>Đang lưu ở: ${where}</p>
  ${Store.mode!=="supabase"?`<div class="opt"><b>Lưu vào thư mục OneDrive trên máy tính</b><span>${fsOK?"Chọn file aron-data.json trong thư mục OneDrive. App tự ghi vào file, OneDrive tự đồng bộ. Dùng Chrome hoặc Edge trên máy tính.":"Trình duyệt này không ghi file trực tiếp được (Safari, iPhone). Dùng Xuất / Nhập file."}</span>${fsOK?'<div class="chips"><button class="btn sm" id="fnew">Tạo file mới</button><button class="btn sm" id="fopen">Mở file có sẵn</button><button class="btn sm ghost" id="frec">Mở lại file lần trước</button></div>':""}</div>`:""}
  <div class="opt"><b>Sao lưu thủ công</b><span>Tải toàn bộ dữ liệu về file JSON, hoặc nhập lại từ file.</span><div class="chips"><button class="btn sm" id="fexp">Xuất file JSON</button>${canEdit()?'<button class="btn sm" id="fimp">Nhập file JSON</button>':""}</div></div>
- <div class="opt"><b>Nhắc việc & email</b><span>Số ngày nhắc trước khi hết hạn, và email nhận thông báo tự động (cần database dùng chung + Google Apps Script).</span>
-  <div class="fg"><div class="f"><label>Nhắc trước (ngày)</label><input id="rdays" type="number" min="1" max="365" value="${DB.settings.remindDays}" ${canEdit()?"":"disabled"}></div><div class="f"><label>Email nhận thông báo</label><input id="ntos" value="${esc(DB.settings.notifyTo||"")}" ${canEdit()?"":"disabled"}></div></div>
-  <div class="chips" style="margin-top:10px"><button class="btn sm" id="eprev">${IC.mail}Xem trước email</button></div></div>
+ <div class="opt"><b>Nhắc việc & email</b><span>Số ngày nhắc trước khi hết hạn. Bật/tắt từng loại email, người nhận, lịch sắp gửi và nhật ký gửi nằm ở mục Email thông báo.</span>
+  <div class="fg"><div class="f"><label>Nhắc trước (ngày)</label><input id="rdays" type="number" min="1" max="365" value="${DB.settings.remindDays}" ${canEdit()?"":"disabled"}></div></div>
+  <div class="chips" style="margin-top:10px"><button class="btn sm" id="dmail">${IC.mail}Email thông báo</button><button class="btn sm ghost" id="eprev">Xem trước email</button></div></div>
  <div class="opt"><b>Xuất & dọn dữ liệu</b><span>Xuất toàn bộ dữ liệu ra Excel, xuất báo cáo PDF / Word${typeof canWipe==="function"&&canWipe()?", nạp bộ dữ liệu mẫu để thử chức năng hoặc xóa toàn bộ dữ liệu":""}.</span><div class="chips"><button class="btn sm" id="dxls">${IC_XLS}Xuất Excel</button><button class="btn sm" id="drep">${IC_REP}Xuất báo cáo</button>${typeof canWipe==="function"&&canWipe()?`<button class="btn sm" id="ddemo">${IC_DEMO}Nạp dữ liệu mẫu</button><button class="btn sm dan" id="dwipe">${IC_DEL}Xóa toàn bộ dữ liệu</button>`:""}</div></div>
  ${Store.isAdmin&&Store.sb?`<div class="opt"><b>Quản trị truy cập</b><span>Thêm / gỡ thành viên, duyệt yêu cầu truy cập, xem phiên đăng nhập gần nhất. Chỉ quản trị viên thấy mục này.</span><button class="btn sm" id="dadm">${IC.shield}Mở quản trị truy cập</button></div>`:""}
  ${Store.mode==="supabase"?'<div class="opt"><b>Tài khoản</b><span>Đăng xuất khỏi thiết bị này.</span><button class="btn sm" id="lout2">Đăng xuất</button></div>':""}
@@ -680,13 +681,13 @@ function dataModal(){
  const on=(id,f)=>{const el=$("#"+id);if(el)el.onclick=f};
  on("fnew",()=>fileLink(true));on("fopen",()=>fileLink(false));on("frec",async()=>{if(await fileReconnect())closeModal();else toast("Chưa có file nào được liên kết trước đó")});
  on("fexp",exportJSON);on("fimp",importJSON);on("lout2",async()=>{await Store.sb.auth.signOut();location.reload()});
- on("dadm",()=>{closeModal();go("admin")});on("eprev",emailPreview);on("dabout",()=>aboutModal());on("dxls",exportExcel);on("drep",reportModal);on("ddemo",loadDemo);on("dwipe",wipeModal);
- on("mclose",()=>{if(canEdit()){const v=Math.max(1,Math.min(365,+$("#rdays").value||45)),t=$("#ntos").value.trim();if(v!==+DB.settings.remindDays||t!==DB.settings.notifyTo){DB.settings.remindDays=v;DB.settings.notifyTo=t;commit()}}closeModal()});
+ on("dadm",()=>{closeModal();go("admin")});on("dmail",()=>{closeModal();go("mail")});on("eprev",emailPreview);on("dabout",()=>aboutModal());on("dxls",exportExcel);on("drep",reportModal);on("ddemo",loadDemo);on("dwipe",wipeModal);
+ on("mclose",()=>{if(canEdit()){const v=Math.max(1,Math.min(365,+$("#rdays").value||45));if(v!==+DB.settings.remindDays){DB.settings.remindDays=v;commit()}}closeModal()});
 }
 function emailPreview(){
  if(typeof aronEmail!=="function")return toast("Chưa tải được mẫu email");
  const m=aronEmail(DB,{today:TODAY,all:true,appUrl:location.href.split("#")[0],logoUrl:new URL("logo-email.png",location.href).href});
- openModal(`<h3>Xem trước email nhắc hạn</h3><p style="margin:2px 0 8px">Tới: <b>${esc(DB.settings.notifyTo)}</b><br>Tiêu đề: ${esc(m.subject)}</p><iframe title="Xem trước email" style="width:100%;height:62vh;border:1px solid var(--line2);border-radius:12px;background:#f2f3f8" id="efr"></iframe><div class="mrow"><button class="btn" id="eback">Quay lại</button></div>`,true);
+ const mc=typeof aronMailCfg==="function"?aronMailCfg(DB):{on:true};openModal(`<h3>Xem trước email nhắc hạn</h3><p style="margin:2px 0 8px">Tới: <b>${esc(DB.settings.notifyTo||"(chưa có)")}</b>${mc.on?"":' · <span class="tag soon">Đang tạm dừng gửi</span>'}<br>Tiêu đề: ${esc(m.subject)}</p><iframe title="Xem trước email" style="width:100%;height:62vh;border:1px solid var(--line2);border-radius:12px;background:#f2f3f8" id="efr"></iframe><div class="mrow"><button class="btn" id="eback">Quay lại</button></div>`,true);
  $("#efr").srcdoc=m.html;$("#eback").onclick=dataModal;
 }
 
@@ -733,7 +734,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.18",date:"2026-11-30"};
+const APP={ver:"1.0.19",date:"2026-11-30"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});
