@@ -5,11 +5,15 @@
   - `aron_members`: `email` pk, `role` (`edit` / `view`), `name`, `is_admin`, `created_at`.
   - `aron_requests`: yêu cầu truy cập từ màn đăng nhập, gửi qua RPC `submit_access_request` (anon được gọi, có giới hạn tần suất).
   - `aron_mail_log`: `id`, `at`, `kind` (`remind`/`test`/`request`), `status` (`sent`/`skip`/`paused`/`error`), `recipient`, `subject`, `items`, `note`. Apps Script ghi bằng service_role, chỉ admin đọc (policy `admins read mail log`). Apps Script tự xóa log cũ hơn 1 năm.
+  - `aron_member_pw`: `email` pk, `secret_id` (Supabase Vault, mã hóa), `set_by`, `set_at`. Mật khẩu admin đặt qua "Đặt MK". Không có policy; chỉ đọc qua RPC.
   - `aron_store_history`: `hid` identity, `id`, `data`, `saved_at`, `note`. Bảng backup, không có policy, chỉ đọc/ghi được bằng SQL.
 - Hàm security definer (`search_path ''`):
   - `aron_role()`, `aron_is_admin()`
   - `submit_access_request(name,email,phone,note)`
   - `aron_member_logins()`: chỉ admin gọi được, nếu không thì báo lỗi 42501.
+  - `aron_member_pw_put(email,pw,by)`: chỉ service_role (Edge Function gọi sau khi đặt MK thành công).
+  - `aron_member_pw_list()`, `aron_member_pw_get(email)`: chỉ admin; MK của admin khác chỉ master xem. Trước khi trả về, `aron_member_pw_purge_()` so bản lưu với `auth.users.encrypted_password` (bcrypt, `extensions.crypt`): người dùng đã tự đổi MK hoặc bị gỡ → xóa bản lưu + secret.
+  - Trigger `aron_member_pw_on_delete` trên `aron_members`: gỡ thành viên → xóa MK đã lưu.
 - Policy:
   - member `edit` / `view` đọc store, `edit` ghi
   - admin đọc/ghi store, quản lý members và requests
@@ -17,7 +21,8 @@
 - Edge Function `aron-set-password`:
   - `verify_jwt=false`, tự kiểm tra token người gọi + `is_admin`.
   - Chỉ đặt mật khẩu cho email có trong `aron_members`. Chỉ MASTER được đặt cho admin khác.
-  - Mã nguồn: `supabase/functions/aron-set-password/index.ts`.
+  - Đặt MK thành công thì gọi `aron_member_pw_put` để lưu bản mã hóa (trả `saved`).
+  - Mã nguồn: `supabase/functions/aron-set-password/index.ts` (đang chạy version 2).
 - Lịch sử migration: `supabase/migrations/`. Nâng giới hạn bucket lên 25 MB là lệnh SQL chạy tay, đã ghi lại trong file `_20261129_evidence_25mb.sql`.
 - Khi đổi schema hoặc policy:
   - dùng migration (Supabase MCP `apply_migration` hoặc SQL Editor)

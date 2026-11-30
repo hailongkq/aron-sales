@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=20`, `aron-v20`, `1.0.19`.
+- Hiện tại: `?v=21`, `aron-v21`, `1.0.20`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc

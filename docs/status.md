@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.19. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 30/11/2026, bản 1.0.20. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -51,7 +51,7 @@ Cập nhật: 30/11/2026, bản 1.0.19. Sửa tính năng nào thì cập nhật
 
 ## Đăng nhập & Quản trị (`login.js`, `admin.js`)
 - Đăng nhập (quên mật khẩu) / Lần đầu sử dụng / Yêu cầu truy cập; chọn giao diện 3 mục.
-- Admin: thêm người dùng, quyền Sửa/Xem, gỡ, duyệt/từ chối yêu cầu, phiên đăng nhập, Đặt MK.
+- Admin: thêm người dùng, quyền Sửa/Xem, gỡ, duyệt/từ chối yêu cầu, phiên đăng nhập, Đặt MK, Xem MK (chỉ MK do admin đặt, người dùng chưa tự đổi; lưu Vault).
 
 ## Vấn đề đã biết (chưa sửa)
 - Ô "Tự gia hạn" còn hiện tiếng Anh (`RENEWALS`: "3 months"…).
@@ -67,3 +67,4 @@ Cập nhật: 30/11/2026, bản 1.0.19. Sửa tính năng nào thì cập nhật
 - 1.0.17 (30/11): Ghi chú nhanh, nút + Checklist mở form việc mới, menu đổi tên Lịch & Ghi chú.
 - 1.0.18 (30/11): Quản trị truy cập: ô Quyền đủ rộng (không mất chữ "Xem & sửa"), bố cục 1 cột khi màn ≤1300px.
 - 1.0.19 (30/11): trang Email thông báo, Apps Script đọc công tắc + ghi nhật ký `aron_mail_log`, nháp không gửi email.
+- 1.0.20 (30/11): Xem lại MK admin đã đặt (Vault, tự hủy khi người dùng đổi MK), ô Tên rộng hơn, trang Quản trị 1 cột, căn nút Gỡ.

@@ -31,6 +31,8 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
   - duyệt yêu cầu truy cập
   - xem phiên đăng nhập gần nhất (RPC `aron_member_logins`)
   - "Đặt MK": admin đặt sẵn mật khẩu, không cần email kích hoạt (Edge Function `aron-set-password`). Chỉ master được đặt mật khẩu cho admin khác.
+  - "Xem MK": chỉ hiện với tài khoản có mật khẩu do admin đặt và người dùng chưa tự đổi. Tài khoản tự đặt mật khẩu (Lần đầu sử dụng / Quên mật khẩu) không xem được. MK của admin khác chỉ master xem. Mật khẩu ẩn mặc định, bấm Hiện / Sao chép.
+  - Bố cục trang Quản trị: 1 cột (bảng thành viên full width). Ô Tên rộng: desktop ≥14em, tablet ≥10em, mobile 7em (bảng cuộn ngang trong khung). Ô Quyền 8.6–10em. Nút Gỡ căn lề phải.
 
 ## Email thông báo
 - Trang "Email thông báo" (menu dưới, cạnh Quản trị truy cập; hoặc Dữ liệu & Cài đặt → Email thông báo). Chỉ quản trị viên được sửa (chế độ local: người có quyền sửa); người khác chỉ xem.

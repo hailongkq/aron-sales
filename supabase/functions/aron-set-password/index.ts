@@ -37,6 +37,13 @@ Deno.serve(async (req: Request) => {
     if (t.is_admin && em !== me && me !== MASTER)
       return j(403, { error: "Chỉ master admin mới đặt mật khẩu cho quản trị viên khác" });
 
+    // Lưu bản mã hóa (Supabase Vault) để admin xem lại; người dùng tự đổi mật khẩu thì bản lưu tự hủy
+    const keep = async (e: string, p: string, by: string) => {
+      const { error } = await admin.rpc("aron_member_pw_put", { p_email: e, p_pw: p, p_by: by });
+      if (error) console.error("aron_member_pw_put", error.message);
+      return !error;
+    };
+
     let uid: string | null = null;
     for (let page = 1; page <= 20 && !uid; page++) {
       const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
@@ -48,11 +55,11 @@ Deno.serve(async (req: Request) => {
     if (uid) {
       const { error } = await admin.auth.admin.updateUserById(uid, { password: pw, email_confirm: true });
       if (error) return j(400, { error: error.message });
-      return j(200, { ok: true, created: false });
+      return j(200, { ok: true, created: false, saved: await keep(em, pw, me) });
     }
     const { error } = await admin.auth.admin.createUser({ email: em, password: pw, email_confirm: true });
     if (error) return j(400, { error: error.message });
-    return j(200, { ok: true, created: true });
+    return j(200, { ok: true, created: true, saved: await keep(em, pw, me) });
   } catch (e) {
     return j(500, { error: String((e as Error)?.message || e) });
   }
