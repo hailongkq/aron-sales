@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.17. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 30/11/2026, bản 1.0.18. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -59,3 +59,4 @@ Cập nhật: 30/11/2026, bản 1.0.17. Sửa tính năng nào thì cập nhật
 - 1.0.10–1.0.12: switch Desktop/Mobile, admin xem phiên đăng nhập, Đặt MK.
 - 1.0.15–1.0.16: lịch thu mới (giai đoạn, % ⇄ tiền, Thu khi, chứng từ kỳ), bỏ Chờ nghiệm thu, file văn bản, phân loại account, PM.
 - 1.0.17 (30/11): Ghi chú nhanh, nút + Checklist mở form việc mới, menu đổi tên Lịch & Ghi chú.
+- 1.0.18 (30/11): Quản trị truy cập: ô Quyền đủ rộng (không mất chữ "Xem & sửa"), bố cục 1 cột khi màn ≤1300px.
