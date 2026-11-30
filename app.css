@@ -867,3 +867,15 @@ a.btn{text-decoration:none}
 .kpis.kacc{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));padding:14px 16px;border-bottom:1px solid var(--line2)}
 @media (max-width:640px){.kpis.kacc{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}}
 .kpi b{overflow:hidden;text-overflow:ellipsis}
+/* ===== Xác nhận xóa qua email ===== */
+.dcf{margin:12px 0 4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.dcf-h{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;margin-bottom:10px}
+.dcf-h svg{flex:none;margin-top:2px;color:var(--org)}
+.dcf-h b{overflow-wrap:anywhere}
+.dcf-r{display:flex;gap:8px}
+.dcf-r input{flex:1;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:16px;letter-spacing:.2em;font-variant-numeric:tabular-nums}
+.dcf-r input::placeholder{letter-spacing:0}
+.dcf-r input:disabled{opacity:.55}
+.dcf-r .btn{flex:none;white-space:nowrap}
+.dcf-m{font-size:12px;margin-top:7px;line-height:1.45}
+.dcf-m b{overflow-wrap:anywhere}

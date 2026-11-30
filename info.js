@@ -97,5 +97,5 @@ function accDrawer(id){
   }
   closeDrawer();commit();toast(isNew?"Đã tạo account "+nid:"Đã lưu account");
  };
- const dl=$("#adel");if(dl)dl.onclick=()=>{const n=DB.docs.filter(d=>d.accountId===a0.id).length;confirmBox("Xóa account "+a0.id+"?",`Toàn bộ ${n} văn bản và các việc gắn với account này cũng bị xóa. Nên xuất file sao lưu trước.`,"Xóa account",()=>{DB.accounts=DB.accounts.filter(x=>x.id!==a0.id);DB.docs=DB.docs.filter(d=>d.accountId!==a0.id);DB.tasks=DB.tasks.filter(t=>t.accountId!==a0.id);UI.acc="ALL";lsSet("aron_acc","ALL");closeModal();closeDrawer();commit();toast("Đã xóa account")},true)};
+ const dl=$("#adel");if(dl)dl.onclick=()=>{const n=DB.docs.filter(d=>d.accountId===a0.id).length;dangerBox("Xóa account "+a0.id+"?",`Toàn bộ ${n} văn bản và các việc gắn với account này cũng bị xóa.`,"Xóa account",()=>{DB.accounts=DB.accounts.filter(x=>x.id!==a0.id);DB.docs=DB.docs.filter(d=>d.accountId!==a0.id);DB.tasks=DB.tasks.filter(t=>t.accountId!==a0.id);UI.acc="ALL";lsSet("aron_acc","ALL");closeModal();closeDrawer();commit();toast("Đã xóa account")})};
 }

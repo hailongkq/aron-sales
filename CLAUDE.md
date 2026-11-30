@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=28`, `aron-v28`, `1.0.27`.
+- Hiện tại: `?v=29`, `aron-v29`, `1.0.28`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -114,6 +114,7 @@ Quy tắc cứng:
 - SMTP riêng (Brevo) cho Supabase Auth: chờ anh.
 - Email tự động chạy trên Supabase (đã bỏ Google Apps Script). Còn chờ anh: tạo tài khoản Brevo (miễn phí), xác minh email người gửi, dán khóa API vào app (Email thông báo → Kết nối gửi), bấm "Gửi thử ngay". Cùng tài khoản Brevo dùng được cho SMTP của Supabase Auth.
 - Chưa test bằng phiên đăng nhập thật:
+  - xác nhận xóa qua email (mã OTP mẫu "Reauthentication" của Supabase Auth; SMTP mặc định giới hạn vài email/giờ, nên chuyển sang Brevo)
   - upload chứng từ / file hợp đồng
   - đặt mật khẩu thành viên (Edge Function `aron-set-password`)
 - Chưa có UI xóa mục trong `DB.settings.payConds` (điều kiện đã dùng).

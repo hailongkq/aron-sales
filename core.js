@@ -191,7 +191,7 @@ function setSync(s,msg){Store.status=s;if(msg!=null)Store.msg=msg;$$(".syncdot")
 const saveLocal=()=>lsSet(LKEY,JSON.stringify(DB));
 function commit(){saveLocal();render();schedulePush()}
 function schedulePush(){clearTimeout(Store.timer);if(Store.mode==="supabase"||Store.fileHandle){setSync("busy","Đang lưu…");Store.timer=setTimeout(pushNow,700)}}
-async function pushNow(){try{if(Store.mode==="supabase")await supaPush();else if(Store.fileHandle)await filePush();setSync("ok","Đã lưu "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}))}catch(e){console.error(e);setSync("err","Lỗi lưu: "+(e.message||e));toast("Chưa lưu được: "+(e.message||e),4000)}}
+async function pushNow(){try{if(Store.mode==="supabase")await supaPush();else if(Store.fileHandle)await filePush();setSync("ok","Đã lưu "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}))}catch(e){console.error(e);if(/ARON_CONFIRM_REQUIRED/.test(e.message||"")){toast("Xóa account cần xác nhận qua email đăng nhập. Đã tải lại dữ liệu trên server.",5000);try{await supaPull();render()}catch(_){}return}setSync("err","Lỗi lưu: "+(e.message||e));toast("Chưa lưu được: "+(e.message||e),4000)}}
 const fsOK="showOpenFilePicker" in window;
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("aron",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbSet(k,v){try{const d=await idb();await new Promise((res,rej)=>{const tx=d.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}}
@@ -200,7 +200,7 @@ async function filePush(){const w=await Store.fileHandle.createWritable();await 
 async function fileLink(create){try{const T=[{description:"ARON data",accept:{"application/json":[".json"]}}];const h=create?await showSaveFilePicker({suggestedName:"aron-data.json",types:T}):(await showOpenFilePicker({types:T}))[0];Store.fileHandle=h;await idbSet("fh",h);if(create)await filePush();else{const txt=await(await h.getFile()).text();if(txt.trim()){DB=normalize(JSON.parse(txt));saveLocal()}}setSync("ok","Đang lưu vào file "+h.name);closeModal();render();toast("Đã liên kết file "+h.name)}catch(e){if(e.name!=="AbortError")toast("Không mở được file: "+e.message,4000)}}
 async function fileReconnect(){const h=await idbGet("fh");if(!h)return false;try{if(await h.requestPermission({mode:"readwrite"})!=="granted")return false;Store.fileHandle=h;const txt=await(await h.getFile()).text();if(txt.trim()){DB=normalize(JSON.parse(txt));saveLocal()}setSync("ok","Đang lưu vào file "+h.name);render();toast("Đã mở lại file "+h.name);return true}catch(e){toast("Không mở lại được file, hãy liên kết lại",4000);return false}}
 function exportJSON(){const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="aron-data-"+TODAY+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function importJSON(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=async()=>{try{const nd=normalize(JSON.parse(await i.files[0].text()));confirmBox("Nhập dữ liệu từ file?",`Dữ liệu hiện tại (${DB.accounts.length} account, ${DB.docs.length} văn bản) sẽ được thay bằng dữ liệu trong file (${nd.accounts.length} account, ${nd.docs.length} văn bản).`,"Thay dữ liệu",()=>{DB=nd;UI.acc="ALL";closeModal();commit();toast("Đã nhập dữ liệu")})}catch(e){toast("File không đúng định dạng JSON của app",4000)}};i.click()}
+function importJSON(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=async()=>{try{const nd=normalize(JSON.parse(await i.files[0].text()));dangerBox("Nhập dữ liệu từ file?",`Dữ liệu hiện tại (${DB.accounts.length} account, ${DB.docs.length} văn bản) sẽ được thay bằng dữ liệu trong file (${nd.accounts.length} account, ${nd.docs.length} văn bản).`,"Thay dữ liệu",()=>{DB=nd;UI.acc="ALL";closeModal();commit();toast("Đã nhập dữ liệu")})}catch(e){toast("File không đúng định dạng JSON của app",4000)}};i.click()}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("không tải được "+src));document.head.appendChild(s)})}
 async function supaInit(){
  await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
@@ -362,6 +362,30 @@ function closeDrawer(){const dr=$("#drawer");if(!dr.classList.contains("on"))ret
 function openModal(h,wide){$("#mbox").className="mbox"+(wide?" wide":"");$("#mbox").onkeydown=null;$("#mbox").innerHTML=h;$("#modal").classList.add("on")}
 function closeModal(){$("#modal").classList.remove("on")}
 function confirmBox(title,msg,ok,fn,danger){openModal(`<h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="mrow"><button class="btn" id="mno">Hủy</button><button class="btn ${danger?"dan":"pri"}" id="mok">${esc(ok)}</button></div>`);$("#mno").onclick=closeModal;$("#mok").onclick=fn}
+/* Xác nhận thao tác xóa / ghi đè dữ liệu. Chế độ Supabase: gửi mã tới email đăng nhập (auth.reauthenticate), kiểm tra mã trên server (rpc aron_confirm_code, cấp quyền xóa 10 phút; trigger aron_store_guard chặn xóa account khi thiếu). Chế độ local: xác nhận thường (o.typed = gõ XOA). */
+const mailErr=e=>{const m=e.message||"";return/rate limit/i.test(m)?"Hệ thống email đã chạm giới hạn gửi trong giờ. Thử lại sau.":/security purposes|after \d+ seconds/i.test(m)||e.status===429?"Vừa gửi mã. Chờ một chút rồi bấm Gửi lại.":"Không gửi được email: "+m};
+function dangerBox(title,msgHTML,okLabel,run,o){o=o||{};
+ const sb=Store.mode==="supabase"&&Store.sb&&Store.user,em=esc(Store.user?.email||"");
+ openModal(`<h3>${esc(title)}</h3><p>${msgHTML}</p>${o.extra||""}
+ ${sb?`<div class="dcf"><div class="dcf-h">${IC.mail}<span>Xác nhận qua email đăng nhập <b>${em}</b></span></div><div class="dcf-r"><input id="dcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Mã xác nhận" aria-label="Mã xác nhận" disabled><button class="btn sm" id="dsend" type="button">Gửi mã</button></div><div class="dcf-m muted" id="dmsg">Bấm Gửi mã, mở email rồi nhập mã vào đây.</div></div>`
+  :o.typed?`<div class="f" style="margin-top:12px"><label for="dcode">Gõ <b>XOA</b> để xác nhận</label><input id="dcode" autocomplete="off" placeholder="XOA"></div>`:""}
+ <div class="mrow"><button class="btn" id="mno">Hủy</button><button class="btn dan" id="mok" ${sb||o.typed?"disabled":""}>${o.icon||""}${esc(okLabel)}</button></div>`);
+ const ok=$("#mok"),ci=$("#dcode"),msg=t=>{const m=$("#dmsg");if(m)m.innerHTML=t};let tm;
+ const go=async()=>{ok.disabled=true;clearInterval(tm);try{await run()}catch(e){console.error(e);toast("Lỗi: "+(e.message||e),4000);ok.disabled=false}};
+ $("#mno").onclick=()=>{clearInterval(tm);closeModal()};
+ if(!sb){if(o.typed)ci.oninput=()=>ok.disabled=ci.value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"")!=="XOA";ok.onclick=go;return}
+ const send=$("#dsend");
+ send.onclick=async()=>{send.disabled=true;msg("Đang gửi mã…");let r;try{r=await Store.sb.auth.reauthenticate()}catch(e){r={error:e}}
+  if(r.error){send.disabled=false;msg(`<span class="err">${esc(mailErr(r.error))}</span>`);return}
+  ci.disabled=false;ci.focus();msg(`Đã gửi mã tới <b>${em}</b>. Mã dùng được trong 15 phút.`);
+  let n=60;send.textContent=`Gửi lại (${n})`;clearInterval(tm);tm=setInterval(()=>{if(!document.body.contains(send))return clearInterval(tm);if(--n<=0){clearInterval(tm);send.disabled=false;send.textContent="Gửi lại"}else send.textContent=`Gửi lại (${n})`},1000)};
+ ci.oninput=()=>{ci.value=ci.value.replace(/\D/g,"");ok.disabled=ci.value.length<6};
+ ci.onkeydown=e=>{if(e.key==="Enter"&&!ok.disabled)ok.click()};
+ ok.onclick=async()=>{ok.disabled=true;msg("Đang kiểm tra mã…");const{data,error}=await Store.sb.rpc("aron_confirm_code",{p_code:ci.value,p_action:title});
+  if(error){ok.disabled=false;msg(`<span class="err">${/LOCKED/.test(error.message)?"Nhập sai quá 5 lần. Bấm Gửi lại để nhận mã mới.":esc("Lỗi: "+error.message)}</span>`);return}
+  if(data!==true){ok.disabled=false;ci.select();msg('<span class="err">Mã không đúng hoặc đã hết hạn.</span>');return}
+  msg("Đã xác nhận.");await go()};
+}
 
 /* ===== nhập ngày dd/mm/yyyy: gõ liên tục 01082026 → 01/08/2026, vẫn có nút chọn lịch ===== */
 const NVAL=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
@@ -736,7 +760,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.27",date:"2026-11-30"};
+const APP={ver:"1.0.28",date:"2026-11-30"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

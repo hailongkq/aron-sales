@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.27. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 30/11/2026, bản 1.0.28. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -42,6 +42,7 @@ Cập nhật: 30/11/2026, bản 1.0.27. Sửa tính năng nào thì cập nhật
 
 ## Báo cáo (`report.js`) và Dữ liệu & Cài đặt (`dataModal`)
 - Báo cáo: Luồng văn bản / Doanh số & doanh thu / Cả hai; preset thời gian; phạm vi; kèm nháp, kèm pipeline; PDF / Word, xem trước. Excel: Accounts, Văn bản, Kỳ thanh toán, Cơ hội, Chi phí.
+- Xóa account / Xóa toàn bộ / Nhập JSON / Nạp dữ liệu mẫu: xác nhận bằng mã gửi tới email đăng nhập (`dangerBox`), server kiểm tra mã và chặn xóa account khi thiếu, tự backup vào `aron_store_history`.
 - Dữ liệu: file OneDrive `aron-data.json`, xuất/nhập JSON, nhắc trước + email nhận, xem trước email, nạp dữ liệu mẫu, xóa toàn bộ, About (phiên bản, tác giả).
 
 ## Email thông báo (`mail.js`, Edge Function `aron-mail`)
@@ -77,3 +78,4 @@ Cập nhật: 30/11/2026, bản 1.0.27. Sửa tính năng nào thì cập nhật
 - 1.0.25 (30/11): người liên hệ dạng thẻ (Key contact rõ ràng, Email rộng, báo email sai), số liệu trang chi tiết account không tràn chữ trên mobile.
 - 1.0.26 (30/11): sửa thẻ người liên hệ ở trang chi tiết account bị bóp trên mobile (trùng class `.cgrid` với form, lỗi từ 1.0.25); thẻ giãn kín chiều ngang, email dài xuống dòng tại @.
 - 1.0.27 (30/11): account bỏ ô Website, thay bằng "Người đại diện" (`rep`) ở form, trang chi tiết, Excel sheet Accounts. Dữ liệu `website` cũ (nếu có) vẫn giữ trong DB, không hiển thị.
+- 1.0.28 (30/11): xóa account, xóa toàn bộ, nhập JSON, nạp dữ liệu mẫu phải nhập mã gửi tới email đăng nhập; server chặn xóa account khi chưa xác nhận, tự backup trước mỗi lần xóa account/văn bản (migration `aron_confirm_delete`).
