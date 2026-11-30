@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.26. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 30/11/2026, bản 1.0.27. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -27,7 +27,7 @@ Cập nhật: 30/11/2026, bản 1.0.26. Sửa tính năng nào thì cập nhật
 
 ## Danh bạ (`info.js`)
 - Lọc Tất cả / Key account; bảng: ngành, key contact, doanh số, phải thu, số văn bản.
-- Account: Sẵn có / Sales mới, Key account, ID (đổi được, tự cập nhật tham chiếu), ngành (xổ chọn + Ngành khác…), tên, địa chỉ, MST, website, nhiều người liên hệ, ghi chú.
+- Account: Sẵn có / Sales mới, Key account, ID (đổi được, tự cập nhật tham chiếu), ngành (xổ chọn + Ngành khác…), tên, địa chỉ, MST, người đại diện, nhiều người liên hệ, ghi chú.
 
 ## Lịch & Ghi chú (`cal.js`)
 - 4 KPI: hôm nay, quá hạn, họp 7 ngày, đã xong. Lịch Tháng / Tuần, hiện hạn HĐ + kỳ thu + follow-up, kéo thả dời lịch, bấm ngày trống để thêm.
@@ -76,3 +76,4 @@ Cập nhật: 30/11/2026, bản 1.0.26. Sửa tính năng nào thì cập nhật
 - 30/11: xóa dữ liệu test trên Supabase để nhập dữ liệu thật (giữ cài đặt, thành viên). Backup: `aron_store_history` bản ghi note "backup truoc khi xoa du lieu test…" (8 công việc thử).
 - 1.0.25 (30/11): người liên hệ dạng thẻ (Key contact rõ ràng, Email rộng, báo email sai), số liệu trang chi tiết account không tràn chữ trên mobile.
 - 1.0.26 (30/11): sửa thẻ người liên hệ ở trang chi tiết account bị bóp trên mobile (trùng class `.cgrid` với form, lỗi từ 1.0.25); thẻ giãn kín chiều ngang, email dài xuống dòng tại @.
+- 1.0.27 (30/11): account bỏ ô Website, thay bằng "Người đại diện" (`rep`) ở form, trang chi tiết, Excel sheet Accounts. Dữ liệu `website` cũ (nếu có) vẫn giữ trong DB, không hiển thị.

@@ -145,7 +145,7 @@ function docInYear(d,y){if(y==="all")return true;const s=d.signDate||d.effective
 /* ===== data ===== */
 let DB=null;
 function blankDoc(o){const r=Object.assign({id:uid(),accountId:"",parentId:null,type:"Contract",draft:false,code:"",name:"",platform:"Oracle EBS",kind:"Implementation",status:"Signed",signDate:"",effectiveDate:"",deadline:"",endDate:"",renewal:"No",value:0,installments:[],expiryHandled:"",owner:"",notify:true,remindDays:"",notes:""},o||{});if(r.sch!==2)toSch2(r);return r}
-function blankAcc(o){return Object.assign({id:"",name:"",src:"existing",key:false,industry:"",address:"",taxCode:"",website:"",contacts:[],notes:""},o||{})}
+function blankAcc(o){return Object.assign({id:"",name:"",src:"existing",key:false,industry:"",address:"",taxCode:"",rep:"",contacts:[],notes:""},o||{})}
 function demoDB(){
  const t=TODAY,y=+t.slice(0,4),A="DEMO-A",B="DEMO-B";
  const D=o=>blankDoc(Object.assign({accountId:A,status:"Completed"},o));
@@ -157,7 +157,7 @@ function demoDB(){
  const dr=D({parentId:c2.id,type:"Appendix",draft:true,status:"Discussing",code:"AMS-PL02 (nháp)",name:"Gia hạn AMS năm tiếp theo",kind:"Maintenance",value:8.2e8,terms:"25-25-25-25"});
  const c3=D({accountId:B,code:"LIC-"+y,name:"Gia hạn Oracle Database Subscription",platform:"Oracle Database",kind:"Subscription",status:"Signed",signDate:addMonths(t,-10),effectiveDate:addDays(addMonths(t,-10),5),endDate:addDays(t,40),renewal:"12 months",value:3.5e8,terms:"100",installments:[{paid:3.5e8,paidDate:addMonths(t,-9)}]});
  return{version:3,settings:{remindDays:45,notifyTo:"longkqh@aron.com.vn"},
-  accounts:[blankAcc({id:A,name:"CÔNG TY MẪU A (dữ liệu giả để thử)",key:true,industry:"Năng lượng",address:"Tầng 5, 123 Nguyễn Văn Linh, Q.7, TP.HCM",taxCode:"0300000000",website:"congtymaua.vn",contacts:[{name:"Nguyễn Văn An",title:"Giám đốc Tài chính",phone:"0901 234 567",email:"an.nguyen@congtymaua.vn",key:true},{name:"Trần Thị Bình",title:"Trưởng phòng IT",phone:"0912 345 678",email:"binh.tran@congtymaua.vn",key:false}]}),
+  accounts:[blankAcc({id:A,name:"CÔNG TY MẪU A (dữ liệu giả để thử)",key:true,industry:"Năng lượng",address:"Tầng 5, 123 Nguyễn Văn Linh, Q.7, TP.HCM",taxCode:"0300000000",rep:"Nguyễn Văn Mẫu, Tổng Giám đốc",contacts:[{name:"Nguyễn Văn An",title:"Giám đốc Tài chính",phone:"0901 234 567",email:"an.nguyen@congtymaua.vn",key:true},{name:"Trần Thị Bình",title:"Trưởng phòng IT",phone:"0912 345 678",email:"binh.tran@congtymaua.vn",key:false}]}),
    blankAcc({id:B,name:"CÔNG TY MẪU B (dữ liệu giả để thử)",industry:"Sản xuất",address:"KCN Sóng Thần, Bình Dương",contacts:[{name:"Lê Minh Châu",title:"IT Manager",phone:"0987 654 321",email:"chau.le@congtymaub.vn",key:true}]})],
   docs:[c1,...k1,c2,p6,foc,dr,c3],
   tasks:[{id:uid(),type:"meet",title:"Họp gia hạn AMS",accountId:A,docId:c2.id,date:addDays(t,3),time:"09:30",dur:60,location:"Văn phòng khách hàng",done:false,prio:"high",notes:""},
@@ -736,7 +736,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.26",date:"2026-11-30"};
+const APP={ver:"1.0.27",date:"2026-11-30"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

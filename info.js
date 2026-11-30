@@ -20,7 +20,7 @@ function infoDetail(a){
   ${canEdit()?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-keytog>${a.key?IC.star:IC.staro}${a.key?"Bỏ key":"Đặt key account"}</button><button class="btn sm" data-editacc>${IC.edit}Sửa</button><button class="btn sm" data-meet>${IC.people}Đặt lịch họp</button><button class="btn sm org" data-newflow>${IC.plus}Luồng mới</button></div>`:""}</div>
  <div class="kpis num kacc">
   ${[["b",IC.sign,"Doanh số",short(r.value),`${n("Contract")} HĐ · ${n("Appendix")} PL · ${n("CR (FOC)")} CR`],["g",IC.coin,"Doanh thu",short(r.paid),pct(r.paid,r.value)+"% doanh số"],["o",IC.wallet,"Phải thu",short(r.remain),r.overdue?`Quá hạn ${short(r.overdue)}`:"Không quá hạn",r.overdue?"r":""],["a",IC.bell,"Sắp hết hạn",exp.exp.length+" văn bản",exp.exp.length?"Gần nhất "+exp.exp[0].days+" ngày":"Không có",exp.exp.length?"a":""],["n",IC.sign,"Bản nháp",r.draftN+" văn bản",short(r.draftV)+" dự kiến"]].map(([c,i,l,v,s,st])=>`<div class="kpi ${st||""}" style="border:1px solid var(--line2)"><div class="ic ${c}">${i}</div><div class="kt"><span>${l}</span><b>${v}</b><small>${s}</small></div></div>`).join("")}</div>
- <div class="facts"><div class="fact"><span>Địa chỉ</span><div>${esc(a.address||"—")}</div></div><div class="fact"><span>Mã số thuế</span><div>${esc(a.taxCode||"—")}</div></div><div class="fact"><span>Website</span><div>${a.website?`<a href="${esc(/^https?:/.test(a.website)?a.website:"https://"+a.website)}" target="_blank" rel="noopener">${esc(a.website)}</a>`:"—"}</div></div><div class="fact"><span>Ghi chú</span><div>${esc(a.notes||"—")}</div></div></div>
+ <div class="facts"><div class="fact"><span>Địa chỉ</span><div>${esc(a.address||"—")}</div></div><div class="fact"><span>Mã số thuế</span><div>${esc(a.taxCode||"—")}</div></div><div class="fact"><span>Người đại diện</span><div>${esc(a.rep||"—")}</div></div><div class="fact"><span>Ghi chú</span><div>${esc(a.notes||"—")}</div></div></div>
  <div class="sect">${IC.people} Người liên hệ <span class="muted" style="font-weight:500">(${cs.length})</span></div>
  <div class="cgrid">${cs.length?cs.map(c=>`<div class="ccard ${c.key?"key":""}"><div class="contact"><div class="avatar ${c.key?"key":""}">${esc(initials(c.name))}</div><div class="cl" style="min-width:0"><b>${esc(c.name)} ${c.key?'<span class="tag key" style="margin-left:4px">Key contact</span>':""}</b><span class="muted">${esc(c.title||"")}</span>${c.phone?`<div><a href="tel:${esc(c.phone.replace(/\s/g,""))}">${IC.phone} ${esc(c.phone)}</a></div>`:""}${c.email?`<div class="cmail"><a href="mailto:${esc(c.email)}">${IC.mail} ${esc(c.email).replace("@","<wbr>@")}</a></div>`:""}</div></div></div>`).join(""):`<div class="rnone">Chưa có người liên hệ.${canEdit()?" Bấm Sửa để thêm.":""}</div>`}</div>
  <div class="grid2" style="padding:0 16px 16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -62,7 +62,7 @@ function accDrawer(id){
   <div class="f w"><label>Tên công ty</label><input name="name" value="${esc(a.name)}" ${dis}></div>
   <div class="f w"><label>Địa chỉ</label><input name="address" value="${esc(a.address)}" ${dis}></div>
   <div class="f"><label>Mã số thuế</label><input name="taxCode" value="${esc(a.taxCode)}" ${dis}></div>
-  <div class="f"><label>Website</label><input name="website" value="${esc(a.website)}" ${dis}></div>
+  <div class="f"><label>Người đại diện</label><input name="rep" value="${esc(a.rep)}" placeholder="Họ tên, chức vụ" ${dis}></div>
  </div></div>
  <div class="sec"><h4>Người liên hệ</h4><div id="crows"></div>${ro?"":`<button class="btn sm" id="cadd" type="button">${IC.plus}Thêm người liên hệ</button>`}</div>
  <div class="sec"><h4>Ghi chú</h4><div class="f"><textarea name="notes" rows="3" ${dis}>${esc(a.notes)}</textarea></div></div>
@@ -81,7 +81,7 @@ function accDrawer(id){
   if(!nm)return toast("Nhập tên công ty");
   const contacts=readC().filter(c=>c.name||c.phone||c.email);if(contacts.length&&!contacts.some(c=>c.key))contacts[0].key=true;
   const bad=contacts.find(c=>c.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email));if(bad)return toast("Email chưa đúng: "+bad.email);
-  const o={name:nm,src:(F.querySelector("[name=src]:checked")||{}).value==="new"?"new":"existing",key:v("key").checked,industry:v("industry").value.trim(),address:v("address").value.trim(),taxCode:v("taxCode").value.trim(),website:v("website").value.trim(),notes:v("notes").value.trim(),contacts};
+  const o={name:nm,src:(F.querySelector("[name=src]:checked")||{}).value==="new"?"new":"existing",key:v("key").checked,industry:v("industry").value.trim(),address:v("address").value.trim(),taxCode:v("taxCode").value.trim(),rep:v("rep").value.trim(),notes:v("notes").value.trim(),contacts};
   if(isNew){if(!nid)return toast("Nhập Account ID");if(accById(nid))return toast("Account ID này đã có");DB.accounts.push(blankAcc(Object.assign({id:nid},o)));UI.acc=nid;lsSet("aron_acc",nid)}
   else{
    if(!nid)return toast("Nhập Account ID");
