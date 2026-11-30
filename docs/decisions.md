@@ -14,8 +14,12 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
   2. Hợp đồng mới
   3. Văn bản nhánh
   4. Lịch làm việc
-  5. Log tác vụ
+  5. Ghi chú nhanh
+  6. Log tác vụ
   - Đã bỏ mục Lịch họp riêng (Lịch làm việc đã có tab lịch họp).
+- Menu "Lịch công việc" đổi tên thành "Lịch & Ghi chú" (tab mobile giữ chữ "Lịch").
+- Ghi chú nhanh: mở là nhập tiêu đề, Enter xuống nội dung, Ctrl+Enter lưu. Chỉ có tiêu đề + nội dung, không thêm trường khác. Hiện ở khung "Ghi chú" dưới Checklist, mới nhất lên đầu.
+- Nút + của Checklist công việc: mở form việc mới như Tạo mới → Lịch làm việc; nếu ô nhập đã có chữ thì điền sẵn theo câu đó. Enter trong ô vẫn là thêm nhanh.
 - Icon mọi nút cùng một kiểu nét (stroke, góc bo). Không dùng ký hiệu đơn lẻ như dấu ✓ trơn.
 
 ## Đăng nhập & quản trị

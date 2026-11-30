@@ -40,10 +40,10 @@ function calTitle(){const[y,m]=CAL.cur.split("-");if(CAL.view==="month")return`T
 PAGES.cal={
  render(){
   const T=scopeTasks(),od=T.filter(t=>!t.done&&t.date&&t.date<TODAY).length,td=T.filter(t=>!t.done&&t.date===TODAY).length,mt=T.filter(t=>!t.done&&t.type==="meet"&&t.date>=TODAY&&t.date<=addDays(TODAY,7)).length;
-  $("#page").innerHTML=topHTML("Lịch công việc")+`<div class="kpis k4 num" style="margin-bottom:16px">${[["o",IC.check,"Việc hôm nay",td,"chưa hoàn thành"],["r",IC.alert,"Việc quá hạn",od,od?"cần xử lý ngay":"không có",od?"r":""],["n",IC.people,"Lịch họp 7 ngày tới",mt,"cuộc họp"],["g",IC.check,"Đã hoàn thành",T.filter(t=>t.done).length,"tổng số việc đã xong"]].map(([c,i,l,v,s,st])=>`<div class="kpi ${st||""}" style="border:1px solid var(--line2)"><div class="ic ${c}">${i}</div><div class="kt"><span>${l}</span><b>${v}</b><small>${s}</small></div></div>`).join("")}</div>
+  $("#page").innerHTML=topHTML("Lịch & Ghi chú")+`<div class="kpis k4 num" style="margin-bottom:16px">${[["o",IC.check,"Việc hôm nay",td,"chưa hoàn thành"],["r",IC.alert,"Việc quá hạn",od,od?"cần xử lý ngay":"không có",od?"r":""],["n",IC.people,"Lịch họp 7 ngày tới",mt,"cuộc họp"],["g",IC.check,"Đã hoàn thành",T.filter(t=>t.done).length,"tổng số việc đã xong"]].map(([c,i,l,v,s,st])=>`<div class="kpi ${st||""}" style="border:1px solid var(--line2)"><div class="ic ${c}">${i}</div><div class="kt"><span>${l}</span><b>${v}</b><small>${s}</small></div></div>`).join("")}</div>
   <div class="calw"><section class="panel" style="overflow:hidden"><div class="calh"><button class="btn icon" id="cprev" aria-label="Trước">${IC.left}</button><button class="btn sm" id="ctoday">Hôm nay</button><button class="btn icon" id="cnext" aria-label="Sau">${IC.right}</button><h2>${calTitle()}</h2><div class="sp"></div><label class="ck" style="font-size:12.5px"><input type="checkbox" id="csys" ${CAL.sys?"checked":""}>Hiện hạn hợp đồng & thu tiền</label><div class="seg" id="cseg"><button data-v="month">Tháng</button><button data-v="week">Tuần</button></div></div>
   <div id="cbody">${CAL.view==="week"?weekHTML():monthHTML()}</div><div class="legend" style="padding:10px 16px"><span><i class="ch task" style="display:inline-block;width:12px;height:10px;padding:0"></i>Công việc</span><span><i class="ch meet" style="display:inline-block;width:12px;height:10px;padding:0"></i>Lịch họp</span><span><i class="ch sys" style="display:inline-block;width:12px;height:10px;padding:0"></i>Hạn hợp đồng / thu tiền</span><span class="hide-m">Kéo thả để dời lịch. Bấm vào ngày trống để thêm nhanh.</span></div></section>
-  <aside class="panel"><div class="ph"><h2>Checklist công việc</h2></div>${canEdit()?`<div class="qadd"><input id="qadd" placeholder="vd: Họp BGPVN thứ 6 9h30" aria-label="Thêm nhanh"><button class="btn org icon" id="qgo" aria-label="Thêm">${IC.plus}</button></div><div class="muted" style="font-size:11.5px;padding:6px 14px 0">Hiểu được: hôm nay, mai, thứ 2–7, CN, 25/12, 9h, 14h30, mã account, "họp…"</div>`:""}<div class="cl-list" id="clist">${checklistHTML()}</div></aside></div>`;
+  <aside class="panel"><div class="ph"><h2>Checklist công việc</h2></div>${canEdit()?`<div class="qadd"><input id="qadd" placeholder="vd: Họp BGPVN thứ 6 9h30" aria-label="Thêm nhanh"><button class="btn org icon" id="qgo" aria-label="Thêm">${IC.plus}</button></div><div class="muted" style="font-size:11.5px;padding:6px 14px 0">Hiểu được: hôm nay, mai, thứ 2–7, CN, 25/12, 9h, 14h30, mã account, "họp…"</div>`:""}<div class="cl-list" id="clist">${checklistHTML()}</div><div class="ph nt-h"><h2>Ghi chú</h2><span class="muted">${DB.notes.length||""}</span><div class="sp"></div>${canEdit()?`<button class="btn org icon" id="ntAdd" aria-label="Ghi chú mới">${IC.plus}</button>`:""}</div><div class="nt-list">${notesHTML()}</div></aside></div>`;
   bindTop();this.bind();
  },
  refresh(){this.render()},
@@ -52,9 +52,11 @@ PAGES.cal={
   $("#cprev").onclick=()=>mv(-1);$("#cnext").onclick=()=>mv(1);$("#ctoday").onclick=()=>{CAL.cur=TODAY;this.render()};
   $$("#cseg button").forEach(b=>{b.classList.toggle("on",b.dataset.v===CAL.view);b.onclick=()=>{CAL.view=b.dataset.v;lsSet("aron_calv",CAL.view);this.render()}});
   $("#csys").onchange=e=>{CAL.sys=e.target.checked;lsSet("aron_calsys",CAL.sys?"1":"0");this.render()};
-  const qa=$("#qadd");if(qa){const add=()=>{const v=qa.value.trim();if(!v)return;const t=parseQuick(v);DB.tasks.push(t);commit();toast(`Đã thêm: ${t.title}${t.date?" · "+dmy(t.date):""}${t.time?" "+t.time:""}`);setTimeout(()=>$("#qadd")&&$("#qadd").focus(),0)};qa.onkeydown=e=>{if(e.key==="Enter")add()};$("#qgo").onclick=add}
+  const qa=$("#qadd");if(qa){const add=()=>{const v=qa.value.trim();if(!v)return;const t=parseQuick(v);DB.tasks.push(t);commit();toast(`Đã thêm: ${t.title}${t.date?" · "+dmy(t.date):""}${t.time?" "+t.time:""}`);setTimeout(()=>$("#qadd")&&$("#qadd").focus(),0)};qa.onkeydown=e=>{if(e.key==="Enter")add()};$("#qgo").onclick=()=>{const v=qa.value.trim();taskDrawer(null,v?parseQuick(v):{type:"task",accountId:UI.acc!=="ALL"?UI.acc:"",date:TODAY})}}
   $("#page").onclick=e=>{const t=e.target;
    if(DRAG.justDropped)return;
+   if(t.closest("#ntAdd"))return noteModal(null);
+   const nt=t.closest("[data-note]");if(nt)return noteModal(DB.notes.find(x=>x.id===nt.dataset.note));
    if(t.id==="tgDone"){CAL.showDone=!CAL.showDone;return this.render()}
    const dn=t.closest("[data-done]");if(dn){const k=DB.tasks.find(x=>x.id===dn.dataset.done);k.done=dn.checked;commit();return toast(k.done?"Đã hoàn thành: "+k.title:"Mở lại: "+k.title)}
    const tk=t.closest("[data-task]");if(tk)return taskDrawer(DB.tasks.find(x=>x.id===tk.dataset.task));
@@ -64,6 +66,26 @@ PAGES.cal={
   initDrag();
  }
 };
+/* ===== Ghi chú nhanh: tiêu đề + nội dung, hiện ở trang Lịch & Ghi chú ===== */
+function notesHTML(){
+ const N=[...DB.notes].sort((a,b)=>(b.at||"").localeCompare(a.at||""));
+ if(!N.length)return`<div class="muted" style="font-size:12.5px;padding:10px 16px 14px">Chưa có ghi chú.</div>`;
+ return N.map(n=>`<div class="nt-i" data-note="${n.id}" role="button" tabindex="0"><b>${esc(n.title)}</b>${n.body?`<p>${esc(n.body)}</p>`:""}<span>${n.at?dmy(n.at.slice(0,10)):""}</span></div>`).join("");
+}
+function noteModal(n0){
+ const isNew=!n0,ro=!canEdit(),dis=ro?"disabled":"";
+ openModal(`<div class="nt-m"><input id="ntT" placeholder="Tiêu đề" value="${esc(n0?n0.title:"")}" ${dis} aria-label="Tiêu đề"><textarea id="ntB" placeholder="Ghi chú…" rows="8" ${dis} aria-label="Nội dung">${esc(n0?n0.body:"")}</textarea>
+ <div class="mrow">${!isNew&&!ro?`<button class="btn dan" id="ntDel" style="margin-right:auto">Xóa</button>`:""}<button class="btn" id="ntX">${ro?"Đóng":"Hủy"}</button>${ro?"":`<button class="btn pri" id="ntOk">Lưu</button>`}</div></div>`);
+ const T=$("#ntT"),B=$("#ntB");$("#ntX").onclick=closeModal;
+ if(ro)return;
+ const save=()=>{let title=T.value.trim();const body=B.value.replace(/\s+$/,"");if(!title&&!body.trim())return toast("Nhập tiêu đề hoặc nội dung");if(!title)title=body.trim().split("\n")[0].slice(0,80);
+  const at=new Date().toISOString();if(isNew)DB.notes.push({id:uid(),title,body,at});else Object.assign(n0,{title,body,at});closeModal();commit();toast(isNew?"Đã lưu ghi chú":"Đã cập nhật ghi chú")};
+ $("#ntOk").onclick=save;
+ T.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();B.focus()}};
+ $("#mbox").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();save()}else if(e.key==="Escape")closeModal()};
+ if(!isNew)$("#ntDel").onclick=()=>confirmBox("Xóa ghi chú?",n0.title,"Xóa",()=>{DB.notes=DB.notes.filter(x=>x.id!==n0.id);closeModal();commit();toast("Đã xóa ghi chú")},true);
+ setTimeout(()=>(isNew?T:B).focus(),50);
+}
 function parseQuick(s){
  let title=s,date=TODAY,time="",type=/^\s*(họp|meeting|gặp)\b/i.test(s)?"meet":"task",acc=UI.acc!=="ALL"?UI.acc:"";
  const rm=re=>{title=title.replace(re," ")};

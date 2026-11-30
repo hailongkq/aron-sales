@@ -180,7 +180,7 @@ function normalize(db){
  db.accounts.forEach(a=>{if(a._v1){a._v1.forEach(d=>db.docs.push(blankDoc({id:d.id||uid(),accountId:a.id,type:d.type==="Appendix"?"Appendix":"Contract",code:d.code||"",name:d.name||"",platform:d.platform||"",kind:d.kind||"Implementation",status:d.status||"Signed",endDate:d.due||"",value:+d.value||0,installments:[{paid:+d.paid||0,paidDate:d.payDate||""}],notes:d.notes||""})));delete a._v1}});
  db.docs.forEach(d=>{if(d.type==="CR")d.type="Appendix";if(d.status==="Drafted"){d.status="Discussing";d.draft=true}if(!TYPE_LABEL[d.type])d.type="Contract";if(d.status==="Confirming")d.status="Testing";if(!STATUSES.includes(d.status))d.status="Signed";if(PLAT_FIX[d.platform])d.platform=PLAT_FIX[d.platform];toSch2(d);autoStatus(d)});
  db.accounts.forEach(a=>{if(a.src!=="new")a.src="existing"});
- db.tasks=Array.isArray(db.tasks)?db.tasks:[];db.opps=Array.isArray(db.opps)?db.opps:[];db.logs=Array.isArray(db.logs)?db.logs:[];
+ db.tasks=Array.isArray(db.tasks)?db.tasks:[];db.opps=Array.isArray(db.opps)?db.opps:[];db.logs=Array.isArray(db.logs)?db.logs:[];db.notes=Array.isArray(db.notes)?db.notes:[];
  db.opps.forEach(o=>{if(PLAT_FIX[o.platform])o.platform=PLAT_FIX[o.platform];if(o.stage==="demo")o.stage="contact";else if(o.stage==="lost"){o.stage="hold";if(!/\[Thua\]/.test(o.notes||""))o.notes=("[Thua] "+(o.notes||"")).trim()}else if(!["lead","contact","proposal","nego","won","hold"].includes(o.stage))o.stage="lead"});
  return db;
 }
@@ -264,7 +264,7 @@ const KSUN='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="
  KMOON='<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>',
  IC_CTR=S('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',16);
 const themeBtn=()=>{const d=isDark();return`${IC_CTR}<span>Hiển thị: <b>${d?"Tối":"Sáng"}</b></span><span class="tsw2 ${d?"dk":""}" aria-hidden="true"><s class="g1">${KSUN}</s><s class="g2">${KMOON}</s><i><u class="ks">${KSUN}</u><u class="km">${KMOON}</u></i></span>`};
-const NAV=[["flows","Quản lý Accounts",IC.flow],["sales","Quản lý Sales",IC.funnel],["info","Danh bạ",IC.info],["cal","Lịch công việc",IC.cal],["logs","Log tác vụ",IC.receipt]];
+const NAV=[["flows","Quản lý Accounts",IC.flow],["sales","Quản lý Sales",IC.funnel],["info","Danh bạ",IC.info],["cal","Lịch & Ghi chú",IC.cal],["logs","Log tác vụ",IC.receipt]];
 function shellHTML(){
  return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
   <div class="logo"><img src="logo-white.png" alt="ARON"><span>[Sales x Account] Management</span></div>
@@ -285,14 +285,16 @@ function bindTop(){
  const rp=$("#btnRep");if(rp)rp.onclick=()=>typeof reportModal==="function"?reportModal():toast("Chưa tải được mô-đun báo cáo");
 }
 const P_HD='<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 9.5h3"/><path d="M8.3 17.3c1-1.7 1.9-2.5 2.6-2.5.9 0 .6 2.1 1.4 2.1.6 0 1-.9 1.7-.9.5 0 .8.5 1.6.5"/>',P_PL='<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11.2v6.2M8.9 14.3h6.2"/>',P_CR='<rect x="3.5" y="8" width="17" height="4.5" rx="1.2"/><path d="M5.2 12.5v6.3a1.7 1.7 0 0 0 1.7 1.7h10.2a1.7 1.7 0 0 0 1.7-1.7v-6.3M12 8v12.5"/><path d="M12 8c-1-2.6-2.4-4.3-4-4.3a2.15 2.15 0 1 0 0 4.3zM12 8c1-2.6 2.4-4.3 4-4.3a2.15 2.15 0 1 1 0 4.3z"/>';
+const IC_NOTE='<path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5V14l-6 6H5.5A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4z"/><path d="M14 20v-4.5a1.5 1.5 0 0 1 1.5-1.5H20"/><path d="M8 9h8M8 12.5h4.5"/>';
 const IC_CALCHK='<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m9 14.6 2.2 2.2 4.1-4.3"/>';
 function newMenu(anchor){
  const a=UI.acc!=="ALL"?UI.acc:"";
- showPop(anchor,`<div class="nmenu" role="menu">${[["acc",IC.bld,"ID Khách hàng"],["flow",S(P_HD,18),"Hợp đồng mới"],["kid",S(P_PL,18),"Văn bản nhánh"],["task",S(IC_CALCHK,18),"Lịch làm việc"],["log",IC.receipt,"Log tác vụ"]].map(([k,ic,l])=>`<button class="mi" role="menuitem" data-n="${k}">${ic}<b>${l}</b></button>`).join("")}</div>`,"pop-new");
+ showPop(anchor,`<div class="nmenu" role="menu">${[["acc",IC.bld,"ID Khách hàng"],["flow",S(P_HD,18),"Hợp đồng mới"],["kid",S(P_PL,18),"Văn bản nhánh"],["task",S(IC_CALCHK,18),"Lịch làm việc"],["note",S(IC_NOTE,18),"Ghi chú nhanh"],["log",IC.receipt,"Log tác vụ"]].map(([k,ic,l])=>`<button class="mi" role="menuitem" data-n="${k}">${ic}<b>${l}</b></button>`).join("")}</div>`,"pop-new");
  $("#pop").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;hidePop();const k=b.dataset.n;
   if(k==="flow")flowWizard({accountId:a});
   else if(k==="kid"){const cs=DB.docs.filter(d=>d.type==="Contract"&&(!a||d.accountId===a));if(!cs.length)return toast(a?"Account này chưa có hợp đồng gốc. Tạo mới → Hợp đồng mới trước.":"Chưa có hợp đồng gốc nào. Tạo mới → Hợp đồng mới trước.",4000);const p=UI.sel&&cs.find(x=>x.id===UI.sel)||cs.filter(x=>!x.draft).sort((x,y)=>(y.signDate||"").localeCompare(x.signDate||""))[0]||cs[0];docDrawer(null,{accountId:p.accountId,parentId:p.id,type:"Appendix",platform:p.platform,kind:p.kind,owner:p.owner,status:"Signed",sch:2})}
   else if(k==="acc")accDrawer(null);
+  else if(k==="note")noteModal(null);
   else if(k==="log"){if(typeof logDrawer==="function")logDrawer(null);else toast("Chưa tải được mô-đun Log")}
   else taskDrawer(null,{type:"task",accountId:a,date:TODAY})};
 }
@@ -353,7 +355,7 @@ function roundTop(x,y,w,h){const r=Math.min(4,w/2,h);return`M${x},${y+h}V${y+r}Q
 /* ===== drawer & modal basics ===== */
 function showDrawer(html,wide){const dr=$("#drawer");dr.className="drawer on"+(wide?" wide":"");dr.innerHTML=html;dr.setAttribute("aria-hidden","false");$("#scrim").classList.add("on");dr.querySelector(".db")?.scrollTo(0,0)}
 function closeDrawer(){const dr=$("#drawer");if(!dr.classList.contains("on"))return;dr.classList.remove("on");dr.setAttribute("aria-hidden","true");$("#scrim").classList.remove("on");if(UI.sel){UI.sel=null;PAGES[UI.page].refresh?PAGES[UI.page].refresh():render()}}
-function openModal(h,wide){$("#mbox").className="mbox"+(wide?" wide":"");$("#mbox").innerHTML=h;$("#modal").classList.add("on")}
+function openModal(h,wide){$("#mbox").className="mbox"+(wide?" wide":"");$("#mbox").onkeydown=null;$("#mbox").innerHTML=h;$("#modal").classList.add("on")}
 function closeModal(){$("#modal").classList.remove("on")}
 function confirmBox(title,msg,ok,fn,danger){openModal(`<h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="mrow"><button class="btn" id="mno">Hủy</button><button class="btn ${danger?"dan":"pri"}" id="mok">${esc(ok)}</button></div>`);$("#mno").onclick=closeModal;$("#mok").onclick=fn}
 
@@ -731,7 +733,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.16",date:"2026-11-29"};
+const APP={ver:"1.0.17",date:"2026-11-30"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

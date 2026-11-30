@@ -1,11 +1,11 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.16. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 30/11/2026, bản 1.0.17. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
-- Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch công việc (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
+- Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
 - Mobile: tab bar đáy (Accounts · Sales · Danh bạ · Lịch · Log · Dữ liệu) + nút đổi layout ở góc trên.
-- Top bar mọi trang: chọn Account (lọc toàn app), tìm kiếm, Xuất báo cáo, Tạo mới (ID Khách hàng → Hợp đồng mới → Văn bản nhánh → Lịch làm việc → Log tác vụ).
+- Top bar mọi trang: chọn Account (lọc toàn app), tìm kiếm, Xuất báo cáo, Tạo mới (ID Khách hàng → Hợp đồng mới → Văn bản nhánh → Lịch làm việc → Ghi chú nhanh → Log tác vụ).
 
 ## Quản lý Accounts (`flows.js`)
 - 6 KPI: Tổng Accounts, Doanh số, Doanh thu, Còn phải thu, Quá hạn thu, Sắp hết hạn.
@@ -29,9 +29,10 @@ Cập nhật: 30/11/2026, bản 1.0.16. Sửa tính năng nào thì cập nhật
 - Lọc Tất cả / Key account; bảng: ngành, key contact, doanh số, phải thu, số văn bản.
 - Account: Sẵn có / Sales mới, Key account, ID (không đổi), ngành, tên, địa chỉ, MST, website, nhiều người liên hệ, ghi chú.
 
-## Lịch công việc (`cal.js`)
+## Lịch & Ghi chú (`cal.js`)
 - 4 KPI: hôm nay, quá hạn, họp 7 ngày, đã xong. Lịch Tháng / Tuần, hiện hạn HĐ + kỳ thu + follow-up, kéo thả dời lịch, bấm ngày trống để thêm.
-- Checklist + nhập nhanh tiếng Việt tự nhiên. Việc: Công việc / Lịch họp, giờ, thời lượng, địa điểm, thành phần, account, văn bản, ưu tiên, checklist con, dời sang mai, xuất .ics.
+- Checklist + nhập nhanh tiếng Việt tự nhiên (Enter = thêm nhanh; nút + = mở form việc mới, điền sẵn theo câu đã gõ).
+- Ghi chú nhanh (`DB.notes`): khung "Ghi chú" dưới Checklist; bấm để sửa/xóa. Việc: Công việc / Lịch họp, giờ, thời lượng, địa điểm, thành phần, account, văn bản, ưu tiên, checklist con, dời sang mai, xuất .ics.
 
 ## Log tác vụ (`logs.js`)
 - 4 KPI: tổng năm, tháng này, chờ hoàn ứng, chứng từ. Liên kết thư mục OneDrive (Chrome/Edge desktop).
@@ -51,3 +52,10 @@ Cập nhật: 30/11/2026, bản 1.0.16. Sửa tính năng nào thì cập nhật
 - `OD_HINT` trong `logs.js` và `docs/decisions.md` còn đường dẫn cũ `#APPS\Sales Management`; thư mục thật: `💼 WORK\@ARON\🛠️ APPS\ARON-SAM Tool\sales-management`.
 - Sales chưa có trạng thái "Thua" riêng; cơ hội thua đang nằm ở "Hoãn lại" + ghi chú "[Thua]" → lẫn số liệu.
 - Xem thêm mục "Việc còn treo" trong `CLAUDE.md`.
+
+## Lịch sử phiên bản (tóm tắt)
+- 1.0.0–1.0.7 (28/11): dựng app, đăng nhập, quản trị, Sales, Log tác vụ, báo cáo PDF/Word, trang tác giả.
+- 1.0.8 (29/11): bố cục Tự động/Máy tính/Di động, zoom Sơ đồ, đổi giai đoạn Sales (Lead mới → … → Triển khai + Hoãn lại).
+- 1.0.10–1.0.12: switch Desktop/Mobile, admin xem phiên đăng nhập, Đặt MK.
+- 1.0.15–1.0.16: lịch thu mới (giai đoạn, % ⇄ tiền, Thu khi, chứng từ kỳ), bỏ Chờ nghiệm thu, file văn bản, phân loại account, PM.
+- 1.0.17 (30/11): Ghi chú nhanh, nút + Checklist mở form việc mới, menu đổi tên Lịch & Ghi chú.

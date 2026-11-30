@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=17`, `aron-v17`, `1.0.16`.
+- Hiện tại: `?v=18`, `aron-v18`, `1.0.17`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -42,11 +42,12 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   - `config.js`: Supabase URL + publishable key (công khai theo thiết kế). Để trống thì app chạy chế độ local (localStorage key `aron_sales_v2`).
   - `core.js`: tiện ích, hằng số domain, model, normalize, Store (Supabase/local), shell/sidebar, layout, date enhancer, file đính kèm, lịch thu (`schedEditor`), `docDrawer`, `dataModal`, `boot`.
   - `flows.js`: trang Quản lý Accounts (luồng văn bản: Danh sách / Sơ đồ / Timeline, nhắc việc, biểu đồ), `flowWizard` (Hợp đồng mới).
-  - `info.js`: Danh bạ / account (`accDrawer`). `cal.js`: lịch + công việc (`taskDrawer`). `sales.js`: funnel cơ hội (`oppDrawer`). `logs.js`: Log tác vụ + chứng từ (`logDrawer`, `evidenceURL`, `shrink`, `safeName`).
+  - `info.js`: Danh bạ / account (`accDrawer`). `cal.js`: lịch + công việc (`taskDrawer`) + ghi chú nhanh (`noteModal`, `notesHTML`). `sales.js`: funnel cơ hội (`oppDrawer`). `logs.js`: Log tác vụ + chứng từ (`logDrawer`, `evidenceURL`, `shrink`, `safeName`).
   - `admin.js`: Quản trị truy cập (chỉ admin). `report.js`: xuất Excel / PDF / Word, `wipeModal`. `login.js`: màn hình đăng nhập.
   - `email-template.js`: mẫu email nhắc hạn, dùng chung với `apps-script/Code.gs`.
   - `demo.js`: dữ liệu mẫu (chỉ nạp khi preview).
-- Dữ liệu: một object `DB = {version:3, settings, accounts, docs, tasks, opps, logs}`.
+- Dữ liệu: một object `DB = {version:3, settings, accounts, docs, tasks, opps, logs, notes}`.
+  - `notes[]`: ghi chú nhanh `{id, title, body, at}` (`at` = ISO lúc lưu), hiện ở trang Lịch & Ghi chú.
   - Chế độ Supabase: lưu nguyên khối vào `aron_store` dòng `id='main'`.
   - `normalize()` chuyển dữ liệu cũ sang dạng mới. Mọi thay đổi model phải có nhánh chuyển đổi ở đây.
   - Lưu bằng `commit()`.
