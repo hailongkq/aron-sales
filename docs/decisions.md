@@ -52,6 +52,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - "ID Khách hàng" = tạo Account (công ty, người liên hệ), có lựa chọn "Account sẵn có" / "Sales mới". Account Sales mới có tag xanh "Sales mới".
 - Account ID đổi được sau khi tạo (ví dụ ô nhập: "vd: ARON"). Đổi ID thì tự cập nhật mọi tham chiếu: văn bản, việc, cơ hội, log chi phí, account đang chọn; ID trùng bị chặn.
 - Người liên hệ trong form account: mỗi người 1 thẻ ("Người liên hệ N"), nút chọn "Key contact" có chữ nằm ở đầu thẻ, tách khỏi nút ✕ xóa. Ô có nhãn riêng: Họ tên | Chức vụ, Điện thoại | Email (Email rộng). Mobile: Họ tên và Email chiếm cả dòng. Email sai định dạng viền đỏ ngay khi gõ.
+- Người liên hệ ở trang chi tiết account: thẻ tự giãn kín chiều ngang (không chừa khoảng trống bên phải), thẻ lẻ cuối hàng chiếm cả dòng; email dài xuống dòng tại @.
 - Ô có danh sách sẵn phải là ô xổ chọn (có mũi tên), kèm mục "+ … khác…" để tự nhập (`pickHTML` trong core.js): Ngành nghề, Nền tảng (cơ hội), Nguồn (cơ hội). Giá trị tự nhập được thêm vào danh sách lần sau. Không dùng `datalist` (trông như ô nhập tay).
 
 ## Hợp đồng / văn bản

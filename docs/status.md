@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.25. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 30/11/2026, bản 1.0.26. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -75,3 +75,4 @@ Cập nhật: 30/11/2026, bản 1.0.25. Sửa tính năng nào thì cập nhật
 - 1.0.24 (30/11): Account ID đổi được (cập nhật dây chuyền), ô Ngành nghề / Nền tảng / Nguồn thành xổ chọn + "khác…", ưu tiên cao hiển thị nhẹ nhàng (vạch cam, cờ nhỏ), bỏ "Hạn hoàn thành / nghiệm thu" (form, nhắc việc, báo cáo; KPI báo cáo thay bằng "Đang triển khai").
 - 30/11: xóa dữ liệu test trên Supabase để nhập dữ liệu thật (giữ cài đặt, thành viên). Backup: `aron_store_history` bản ghi note "backup truoc khi xoa du lieu test…" (8 công việc thử).
 - 1.0.25 (30/11): người liên hệ dạng thẻ (Key contact rõ ràng, Email rộng, báo email sai), số liệu trang chi tiết account không tràn chữ trên mobile.
+- 1.0.26 (30/11): sửa thẻ người liên hệ ở trang chi tiết account bị bóp trên mobile (trùng class `.cgrid` với form, lỗi từ 1.0.25); thẻ giãn kín chiều ngang, email dài xuống dòng tại @.
