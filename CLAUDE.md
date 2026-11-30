@@ -18,9 +18,12 @@ Lần đầu mở dự án này trong Claude Code: nếu thư mục chưa là gi
 
 ## Deploy
 ```
-sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> commit --> hỏi anh --> git push origin main --> Pages build ~1 phút --> anh Ctrl+Shift+R
+sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> commit --> git push origin main --> báo anh --> Pages build ~1 phút --> anh Ctrl+Shift+R
 ```
-- `git push` lên `main` là deploy production. Chỉ push khi anh bảo (deploy, đẩy lên, push…) hoặc đã đồng ý.
+- `git push` lên `main` là deploy production.
+- Anh đã cho phép (30/11/2026): anh yêu cầu sửa → em sửa, tự kiểm thử, **tự push lên `main`**, rồi báo anh ngắn gọn (đã sửa gì, file nào, version mới). Không cần hỏi lại trước khi push. Smoke test fail thì không push, báo anh.
+- Phiên cloud: làm trên nhánh `claude/...` của phiên, xong thì merge vào `main` và push cả hai.
+- Trạng thái từng chức năng hiện tại: `docs/status.md` (đọc khi cần, cập nhật khi sửa tính năng).
 - Mỗi lần đổi file tĩnh, phải đổi đủ 3 chỗ:
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`

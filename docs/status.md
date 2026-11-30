@@ -1,0 +1,53 @@
+# Trạng thái chức năng hiện tại
+
+Cập nhật: 30/11/2026, bản 1.0.16. Sửa tính năng nào thì cập nhật mục đó.
+
+## Khung chung
+- Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch công việc (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
+- Mobile: tab bar đáy (Accounts · Sales · Danh bạ · Lịch · Log · Dữ liệu) + nút đổi layout ở góc trên.
+- Top bar mọi trang: chọn Account (lọc toàn app), tìm kiếm, Xuất báo cáo, Tạo mới (ID Khách hàng → Hợp đồng mới → Văn bản nhánh → Lịch làm việc → Log tác vụ).
+
+## Quản lý Accounts (`flows.js`)
+- 6 KPI: Tổng Accounts, Doanh số, Doanh thu, Còn phải thu, Quá hạn thu, Sắp hết hạn.
+- Biểu đồ: doanh số/doanh thu theo năm, tình trạng thu tiền, dòng tiền dự kiến 6 tháng.
+- Luồng hợp đồng: Danh sách / Sơ đồ / Timeline; lọc năm, tình trạng (hiệu lực, sắp hết hạn, còn phải thu, nháp), loại văn bản.
+- Chọn 1 account: thẻ account + key contact, số văn bản theo loại, biểu đồ riêng, cây HĐ gốc → PL/CR theo năm.
+- Nhắc việc: Hết hạn trong N ngày, Kỳ thu quá hạn, Kỳ thu đến hạn, Trễ hạn hoàn thành, Chưa cập nhật Đã ký?, Việc 7 ngày tới; tạo việc theo dõi từ nhắc việc.
+
+## Văn bản (`docDrawer`) và Hợp đồng mới (`flowWizard`, 5 bước)
+- Trường: nháp, account, loại, mã, trạng thái, tên, nền tảng, hạng mục, PM, file (Bản đã ký / Tài liệu liên quan), ngày ký / hiệu lực / hết hạn, tự gia hạn, hạn hoàn thành, nhắc trước, gửi email, ghi chú.
+- Lịch thu: kỳ % ⇄ tiền, "Thu khi" (5 điều kiện + điều kiện khác + chia định kỳ), đã thu + ngày, chứng từ theo kỳ, chia giai đoạn, dòng tổng khớp/lệch.
+- Wizard bước 5: tự tạo việc "Chuẩn bị gia hạn".
+
+## Quản lý Sales (`sales.js`)
+- 6 KPI: Cơ hội mở, Giá trị pipeline, Giá trị kỳ vọng, Đã chốt, Dự kiến chốt tháng này, Follow-up trễ.
+- Phễu theo giai đoạn, Follow-up sắp tới, Kanban kéo thả: Lead mới → Thuyết phục → Báo giá → Hợp đồng → Triển khai, + Hoãn lại.
+- Cơ hội: account hoặc khách tiềm năng, liên hệ, giai đoạn, xác suất, giá trị, dự kiến chốt, nền tảng, hạng mục, nguồn, bước tiếp theo + hạn, log tiếp cận (7 kênh).
+- Thắng → mở Hợp đồng mới điền sẵn (`wonToFlow`, cần có account).
+
+## Danh bạ (`info.js`)
+- Lọc Tất cả / Key account; bảng: ngành, key contact, doanh số, phải thu, số văn bản.
+- Account: Sẵn có / Sales mới, Key account, ID (không đổi), ngành, tên, địa chỉ, MST, website, nhiều người liên hệ, ghi chú.
+
+## Lịch công việc (`cal.js`)
+- 4 KPI: hôm nay, quá hạn, họp 7 ngày, đã xong. Lịch Tháng / Tuần, hiện hạn HĐ + kỳ thu + follow-up, kéo thả dời lịch, bấm ngày trống để thêm.
+- Checklist + nhập nhanh tiếng Việt tự nhiên. Việc: Công việc / Lịch họp, giờ, thời lượng, địa điểm, thành phần, account, văn bản, ưu tiên, checklist con, dời sang mai, xuất .ics.
+
+## Log tác vụ (`logs.js`)
+- 4 KPI: tổng năm, tháng này, chờ hoàn ứng, chứng từ. Liên kết thư mục OneDrive (Chrome/Edge desktop).
+- Biểu đồ theo tháng, theo loại; nhật ký theo tháng, lọc năm + 6 loại.
+- Log: ngày, loại, số tiền, account, nội dung, thanh toán bằng, hoàn ứng, chứng từ ảnh/PDF (nén ~1800px).
+
+## Báo cáo (`report.js`) và Dữ liệu & Cài đặt (`dataModal`)
+- Báo cáo: Luồng văn bản / Doanh số & doanh thu / Cả hai; preset thời gian; phạm vi; kèm nháp, kèm pipeline; PDF / Word, xem trước. Excel: Accounts, Văn bản, Kỳ thanh toán, Cơ hội, Chi phí.
+- Dữ liệu: file OneDrive `aron-data.json`, xuất/nhập JSON, nhắc trước + email nhận, xem trước email, nạp dữ liệu mẫu, xóa toàn bộ, About (phiên bản, tác giả).
+
+## Đăng nhập & Quản trị (`login.js`, `admin.js`)
+- Đăng nhập (quên mật khẩu) / Lần đầu sử dụng / Yêu cầu truy cập; chọn giao diện 3 mục.
+- Admin: thêm người dùng, quyền Sửa/Xem, gỡ, duyệt/từ chối yêu cầu, phiên đăng nhập, Đặt MK.
+
+## Vấn đề đã biết (chưa sửa)
+- Ô "Tự gia hạn" còn hiện tiếng Anh (`RENEWALS`: "3 months"…).
+- `OD_HINT` trong `logs.js` và `docs/decisions.md` còn đường dẫn cũ `#APPS\Sales Management`; thư mục thật: `💼 WORK\@ARON\🛠️ APPS\ARON-SAM Tool\sales-management`.
+- Sales chưa có trạng thái "Thua" riêng; cơ hội thua đang nằm ở "Hoãn lại" + ghi chú "[Thua]" → lẫn số liệu.
+- Xem thêm mục "Việc còn treo" trong `CLAUDE.md`.
