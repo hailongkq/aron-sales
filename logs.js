@@ -41,7 +41,7 @@ function viewEvidence(f){
  $("#evx").onclick=closeModal;
  evidenceURL(f).then(u=>{$("#evb").outerHTML=/^image\//.test(f.type)?`<img src="${u}" alt="${esc(f.name)}" style="max-width:100%;max-height:68vh;display:block;margin:auto;border-radius:10px">`:`<iframe src="${u}" title="${esc(f.name)}" style="width:100%;height:68vh;border:1px solid var(--line2);border-radius:10px"></iframe>`;const a=$("#evdl");a.href=u;a.hidden=false}).catch(e=>{$("#evb").textContent=e.message});
 }
-const scopeLogs=()=>DB.logs.filter(l=>(UI.acc==="ALL"||l.accountId===UI.acc)&&(!UI.q||[l.desc,l.accountId,LCAT[l.cat]].join(" ").toLowerCase().includes(UI.q.toLowerCase())));
+const scopeLogs=()=>DB.logs.filter(l=>(UI.acc==="ALL"||l.accountId===UI.acc)&&qHit([l.desc,l.accountId,LCAT[l.cat]].join(" ")));
 PAGES.logs={
  async render(){
   const all=scopeLogs(),years=[...new Set([TODAY.slice(0,4),...all.map(l=>(l.date||"").slice(0,4)).filter(Boolean)])].sort().reverse();

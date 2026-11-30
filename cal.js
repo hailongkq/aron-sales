@@ -2,7 +2,7 @@
 /* ===== Lịch & công việc ===== */
 const CAL={view:lsGet("aron_calv")||"month",cur:TODAY,sys:lsGet("aron_calsys")!=="0",showDone:false};
 const H0=7,H1=21,HH=44;
-const scopeTasks=()=>DB.tasks.filter(t=>UI.acc==="ALL"||t.accountId===UI.acc).filter(t=>!UI.q||(t.title+" "+(t.location||"")+" "+(t.notes||"")+" "+(t.accountId||"")).toLowerCase().includes(UI.q.toLowerCase()));
+const scopeTasks=()=>DB.tasks.filter(t=>UI.acc==="ALL"||t.accountId===UI.acc).filter(t=>qHit(t.title+" "+(t.location||"")+" "+(t.notes||"")+" "+(t.accountId||"")));
 function mondayOf(s){const d=new Date(toUTC(s)),w=(d.getUTCDay()+6)%7;return addDays(s,-w)}
 function sysEvents(){
  if(!CAL.sys)return{};const m={};const add=(date,o)=>{(m[date]=m[date]||[]).push(o)};

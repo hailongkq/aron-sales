@@ -880,3 +880,4 @@ a.btn{text-decoration:none}
 .dcf-m{font-size:12px;margin-top:7px;line-height:1.45}
 .dcf-m b{overflow-wrap:anywhere}
 .dcf-r .btn[hidden]{display:none}
+.f .hint.err{color:var(--red)}

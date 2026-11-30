@@ -6,7 +6,7 @@ function groupsOf(accId,docs){
  const contracts=docs.filter(d=>d.type==="Contract").sort(byDate),ids=new Set(contracts.map(c=>c.id));
  return{groups:contracts.map(c=>({c,kids:docs.filter(d=>d.parentId===c.id&&d.type!=="Contract").sort(byDate)})),orphans:docs.filter(d=>d.type!=="Contract"&&!ids.has(d.parentId)).sort(byDate),docs};
 }
-const matchQ=d=>{if(!UI.q)return true;const q=UI.q.toLowerCase();return(d.code+" "+d.name+" "+d.platform+" "+d.owner+" "+(d.notes||"")).toLowerCase().includes(q)};
+const matchQ=d=>qHit(d.code+" "+d.name+" "+d.platform+" "+d.owner+" "+(d.notes||""));
 function matchF(d){const e=expiryOf(d);switch(UI.filter){case"active":return live(d)&&(e.s==="ok"||e.s==="soon"||e.s==="handled"||(!d.endDate&&d.status!=="Completed"));case"soon":return e.s==="soon";case"debt":return live(d)&&moneyOf(d).remain>0;case"draft":return d.draft;default:return true}}
 const docOK=d=>matchQ(d)&&matchF(d)&&docInYear(d,UI.year);
 const matchT=d=>!UI.tf||(UI.tf==="draft"?d.draft:UI.tf==="FOC"?d.type==="CR (FOC)":d.type===UI.tf&&!d.draft);
@@ -80,7 +80,7 @@ function flowsBody(docs){
  if(!DB.accounts.length)return`<div class="empty"><b>Chưa có account nào</b>${canEdit()?"Bấm Tạo mới → ID Khách hàng, hoặc vào Dữ liệu để nhập file.":""}</div>`;
  if(UI.view==="time")return timelineHTML(docs);
  if(UI.acc==="ALL"&&UI.view==="tree"){
-  const rows=accSorted().map(a=>{const ad=docs.filter(d=>d.accountId===a.id),vis=ad.filter(docOK);const hit=!UI.q||(a.id+" "+a.name+" "+a.industry).toLowerCase().includes(UI.q.toLowerCase());if((UI.filter!=="all"||UI.year!=="all")&&!vis.length)return"";if(!hit&&!vis.length)return"";
+  const rows=accSorted().map(a=>{const ad=docs.filter(d=>d.accountId===a.id),vis=ad.filter(docOK);const hit=qHit(a.id+" "+a.name+" "+a.industry);if((UI.filter!=="all"||UI.year!=="all")&&!vis.length)return"";if(!hit&&!vis.length)return"";
    const r=roll(ad),tags=[];if(r.overdue>0)tags.push('<span class="tag bad">Quá hạn thu '+short(r.overdue)+"</span>");if(r.soon)tags.push(`<span class="tag soon">Hết hạn sau ${r.soon.days} ngày</span>`);if(r.draftN)tags.push(`<span class="tag draft">${r.draftN} nháp</span>`);
    return`<div class="br"><div class="row accrow ${a.key?"key":""}" data-pick="${esc(a.id)}" tabindex="0"><span class="chev">${IC.chev}</span><div class="ttl"><div class="l1">${a.key?`<span style="color:var(--org)">${IC.star}</span>`:""}<span class="code">${esc(a.id)}</span><span class="nm">${esc(a.name)}</span></div><div class="l2"><span>${ad.filter(d=>d.type==="Contract"&&!d.draft).length} hợp đồng</span><span>${ad.filter(d=>d.type!=="Contract"&&!d.draft).length} PL/CR</span>${a.industry?`<span class="hide-m">${esc(a.industry)}</span>`:""}</div></div><div class="tags">${tags.join("")}</div>${moneyCell(r.value,r.paid,"Đã thu "+pct(r.paid,r.value)+"%")}</div></div>`}).join("");
   return`<div class="tree">${rows||'<div class="empty"><b>Không có kết quả</b>Thử bỏ bộ lọc hoặc đổi từ khóa.</div>'}</div>`;
@@ -203,7 +203,7 @@ function flowWizard(preset){
  $("#dx").onclick=$("#wcancel").onclick=closeDrawer;
  $("#wgo").onclick=()=>{
   sync();let accId=v("acc").value;
-  if(accId==="__new"){const id=accIdNorm(v("nid").value),nm=v("nname").value.trim();if(!id||!nm)return toast("Nhập Account ID và tên công ty");if(accById(id))return toast("Account ID này đã có");DB.accounts.push(blankAcc({id,name:nm}));accId=id}
+  if(accId==="__new"){const id=accIdNorm(v("nid").value),nm=v("nname").value.trim();if(!id||!nm)return toast("Nhập Account ID và tên công ty");const cl=accClash(id);if(cl)return toast(cl.id===id?"Account ID này đã có":"Trùng với account "+cl.id+" (chỉ khác dấu)",4000);DB.accounts.push(blankAcc({id,name:nm}));accId=id}
   if(!v("code").value.trim()&&!v("name").value.trim())return toast("Nhập mã hoặc tên hợp đồng");
   const bad=W.querySelector(".dti.bad");if(bad){bad.focus();return toast("Có ô ngày chưa đúng. Nhập dạng dd/mm/yyyy, ví dụ 01082026")}
   const se=ED.check();if(se)return toast(se,5500);

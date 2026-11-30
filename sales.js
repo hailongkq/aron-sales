@@ -9,7 +9,7 @@ const oppProb=o=>o.prob!==""&&o.prob!=null?+o.prob:(ST[o.stage]||ST.lead).p;
 const oppName=o=>{const a=accById(o.accountId);return a?a.id:(o.prospect||"(chưa có tên)")};
 const lastAct=o=>(o.acts||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
 function blankOpp(p){return Object.assign({id:uid(),accountId:"",prospect:"",contact:"",title:"",platform:"Oracle EBS",kind:"Implementation",value:0,prob:"",stage:"lead",closeDate:"",owner:Store.name||"",source:"",nextStep:"",nextDue:"",notes:"",acts:[],createdAt:TODAY,docId:""},p||{})}
-const scopeOpps=()=>DB.opps.filter(o=>(UI.acc==="ALL"||o.accountId===UI.acc)&&(!UI.q||[o.title,o.prospect,o.accountId,o.contact,o.notes].join(" ").toLowerCase().includes(UI.q.toLowerCase())));
+const scopeOpps=()=>DB.opps.filter(o=>(UI.acc==="ALL"||o.accountId===UI.acc)&&qHit([o.title,o.prospect,o.accountId,o.contact,o.notes].join(" ")));
 function funnelSVG(opps){
  const W=Math.max(300,(isMob()?Math.min(innerWidth,1100)-60:innerWidth>1200?(Math.min(innerWidth,1500)-280)*.58:innerWidth-60)-34),stages=[...OPEN,"won"],rows=stages.map(k=>{const L=opps.filter(o=>o.stage===k);return{k,n:L.length,v:L.reduce((s,o)=>s+(+o.value||0),0)}});
  const H=36,G=6,maxN=Math.max(1,...rows.map(r=>r.n)),cx=W/2,minW=W*(W<560?.52:.26),maxW=W*.94;

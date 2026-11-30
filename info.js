@@ -1,7 +1,7 @@
 "use strict";
 /* ===== Thông tin account ===== */
 let INFO_KEY=false;
-function accMatch(a){if(INFO_KEY&&!a.key)return false;if(!UI.q)return true;const q=UI.q.toLowerCase();return[a.id,a.name,a.industry,a.address,...(a.contacts||[]).flatMap(c=>[c.name,c.email,c.phone])].join(" ").toLowerCase().includes(q)}
+function accMatch(a){if(INFO_KEY&&!a.key)return false;return qHit([a.id,a.name,a.industry,a.address,a.rep,...(a.contacts||[]).flatMap(c=>[c.name,c.email,c.phone])].join(" "))}
 function infoList(){
  const L=accSorted().filter(accMatch);
  return`<div class="ph" style="padding:10px 12px"><div class="chips"><button class="chip ${!INFO_KEY?"on":""}" data-kf="0">Tất cả (${DB.accounts.length})</button><button class="chip ${INFO_KEY?"on":""}" data-kf="1">${IC.star} Key account (${DB.accounts.filter(a=>a.key).length})</button></div></div>
@@ -57,7 +57,7 @@ function accDrawer(id){
  <div class="srcrow"><span>Phân loại</span><div class="seg srcseg" role="radiogroup" aria-label="Phân loại khách hàng"><label class="${a.src!=="new"?"on":""}"><input type="radio" name="src" value="existing" ${a.src!=="new"?"checked":""} ${dis}>Account sẵn có</label><label class="${a.src==="new"?"on":""}"><input type="radio" name="src" value="new" ${a.src==="new"?"checked":""} ${dis}>Sales mới</label></div><span class="hint">Account sẵn có: khách đang có hợp đồng. Sales mới: khách tiềm năng đang chào bán.</span></div>
  <label class="togg ${a.key?"on":""}" id="akT" style="border-style:solid;${a.key?"border-color:var(--org);background:var(--orgs)":""}"><input type="checkbox" name="key" ${a.key?"checked":""} ${dis}><span><b style="color:var(--orgt)">${IC.star} Key account</b> <span class="muted" style="font-size:12.5px">Ưu tiên hiển thị đầu danh sách, đánh dấu màu cam.</span></span></label>
  <div class="sec"><h4>Thông tin công ty</h4><div class="fg">
-  <div class="f"><label>Account ID</label><input name="id" value="${esc(a.id)}" ${dis} placeholder="vd: ARON"><div class="hint" id="idh">Viết tắt, không dấu. Đổi được sau khi tạo.</div></div>
+  <div class="f"><label>Account ID</label><input name="id" value="${esc(a.id)}" ${dis} placeholder="vd: ARON"><div class="hint" id="idh">Viết tắt, gõ có dấu được. Đổi được sau khi tạo.</div></div>
   <div class="f"><label>Ngành nghề / lĩnh vực</label>${pickHTML("industry",INDUSTRIES,a.industry,dis,{ph:"(chọn ngành)",other:"+ Ngành khác…",extra:DB.accounts.map(x=>x.industry)})}</div>
   <div class="f w"><label>Tên công ty</label><input name="name" value="${esc(a.name)}" ${dis}></div>
   <div class="f w"><label>Địa chỉ</label><input name="address" value="${esc(a.address)}" ${dis}></div>
@@ -73,7 +73,7 @@ function accDrawer(id){
   <div class="cfgrid"><label class="cf c-name"><span>Họ tên</span><input data-c="name" value="${esc(c.name)}" autocomplete="off" ${dis}></label><label class="cf c-title"><span>Chức vụ</span><input data-c="title" value="${esc(c.title)}" ${dis}></label><label class="cf c-phone"><span>Điện thoại</span><input data-c="phone" inputmode="tel" value="${esc(c.phone)}" ${dis}></label><label class="cf c-mail"><span>Email</span><input data-c="email" type="email" placeholder="ten@congty.com" value="${esc(c.email)}" autocomplete="off" ${dis}></label></div></div>`).join(""):'<div class="muted" style="font-size:12.5px;margin:0 0 8px">Chưa có người liên hệ.</div>'};
  drawC();
  const idIn=F.querySelector("[name=id]"),idH=$("#idh"),idHint=idH.innerHTML;
- if(idIn&&!ro){idIn.oninput=()=>{const n=accIdNorm(idIn.value);idH.innerHTML=idIn.value.trim()&&n!==idIn.value.trim()?`Sẽ lưu là <b>${esc(n||"(trống)")}</b>`:idHint};idIn.onblur=()=>{idIn.value=accIdNorm(idIn.value);idIn.oninput()}}
+ if(idIn&&!ro){idIn.oninput=()=>{const n=accIdNorm(idIn.value),cl=n&&accClash(n,isNew?undefined:a0.id);idH.classList.toggle("err",!!cl);idH.innerHTML=cl?`Trùng với account <b>${esc(cl.id)}</b>`:idIn.value.trim()&&n!==idIn.value.trim()?`Sẽ lưu là <b>${esc(n||"(trống)")}</b>`:idHint};idIn.onblur=()=>{idIn.value=accIdNorm(idIn.value);idIn.oninput()}}
  F.addEventListener("change",e=>{if(e.target.name==="src")F.querySelectorAll(".srcseg label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));if(e.target.name==="key"){const on=e.target.checked,t=$("#akT");t.classList.toggle("on",on);t.style.borderColor=on?"var(--org)":"";t.style.background=on?"var(--orgs)":""}});
  const ca=$("#cadd");if(ca)ca.onclick=()=>{a.contacts=readC();a.contacts.push({name:"",title:"",phone:"",email:"",key:!a.contacts.some(c=>c.key)});drawC();F.querySelector("#crows .crow:last-child input").focus()};
  $("#crows").onclick=e=>{const b=e.target.closest("[data-crm]");if(b){a.contacts=readC();a.contacts.splice(+b.dataset.crm,1);drawC()}};
@@ -84,11 +84,12 @@ function accDrawer(id){
   const contacts=readC().filter(c=>c.name||c.phone||c.email);if(contacts.length&&!contacts.some(c=>c.key))contacts[0].key=true;
   const bad=contacts.find(c=>c.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email));if(bad)return toast("Email chưa đúng: "+bad.email);
   const o={name:nm,src:(F.querySelector("[name=src]:checked")||{}).value==="new"?"new":"existing",key:v("key").checked,industry:v("industry").value.trim(),address:v("address").value.trim(),taxCode:v("taxCode").value.trim(),rep:v("rep").value.trim(),notes:v("notes").value.trim(),contacts};
-  if(isNew){if(!nid)return toast("Nhập Account ID");if(accById(nid))return toast("Account ID này đã có");DB.accounts.push(blankAcc(Object.assign({id:nid},o)));UI.acc=nid;lsSet("aron_acc",nid)}
+  const clash=x=>x.id===nid?"Account ID này đã có":"Trùng với account "+x.id+" (chỉ khác dấu)";
+  if(isNew){if(!nid)return toast("Nhập Account ID");const cl=accClash(nid);if(cl)return toast(clash(cl),4000);DB.accounts.push(blankAcc(Object.assign({id:nid},o)));UI.acc=nid;lsSet("aron_acc",nid)}
   else{
    if(!nid)return toast("Nhập Account ID");
    let moved="";
-   if(nid!==a0.id){if(accById(nid))return toast("Account ID này đã có");
+   if(nid!==a0.id){const cl=accClash(nid,a0.id);if(cl)return toast(clash(cl),4000);
     /* đổi ID: cập nhật mọi chỗ tham chiếu (văn bản, việc, cơ hội, log chi phí) */
     const old=a0.id,cnt={docs:0,tasks:0,opps:0,logs:0};
     Object.keys(cnt).forEach(k=>(DB[k]||[]).forEach(x=>{if(x.accountId===old){x.accountId=nid;cnt[k]++}}));
