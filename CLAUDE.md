@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=29`, `aron-v29`, `1.0.28`.
+- Hiện tại: `?v=30`, `aron-v30`, `1.0.29`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -111,10 +111,9 @@ Quy tắc cứng:
 
 ## Việc còn treo
 - 30/11/2026: đã xóa dữ liệu test trên Supabase, anh bắt đầu nhập dữ liệu thật. Từ đây mọi thay đổi có thể mất dữ liệu phải backup trước (quy tắc ở trên).
-- SMTP riêng (Brevo) cho Supabase Auth: chờ anh.
-- Email tự động chạy trên Supabase (đã bỏ Google Apps Script). Còn chờ anh: tạo tài khoản Brevo (miễn phí), xác minh email người gửi, dán khóa API vào app (Email thông báo → Kết nối gửi), bấm "Gửi thử ngay". Cùng tài khoản Brevo dùng được cho SMTP của Supabase Auth.
+- 30/11/2026 anh chốt KHÔNG dùng Brevo: chỉ dùng email mặc định của Supabase (2 email/giờ, chỉ gửi tới email thuộc team tổ chức Supabase). Email nhắc hạn tự động (`aron-mail`) vì vậy chưa gửi được; không nhắc lại Brevo trừ khi anh hỏi.
 - Chưa test bằng phiên đăng nhập thật:
-  - xác nhận xóa qua email (mã OTP mẫu "Reauthentication" của Supabase Auth; SMTP mặc định giới hạn vài email/giờ, nên chuyển sang Brevo)
+  - xác nhận xóa qua email (mã OTP mẫu "Reauthentication" của Supabase Auth). Thành viên ngoài team Supabase có thể không nhận được mã.
   - upload chứng từ / file hợp đồng
   - đặt mật khẩu thành viên (Edge Function `aron-set-password`)
 - Chưa có UI xóa mục trong `DB.settings.payConds` (điều kiện đã dùng).

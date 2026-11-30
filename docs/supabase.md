@@ -2,13 +2,14 @@
 - URL `https://gsqkwspkumilzbvdxtnf.supabase.co`. Publishable key nằm trong `config.js`, được phép công khai.
 - Bảng (đều bật RLS):
   - `aron_store`: `id` text pk (`'main'`), `data` jsonb (toàn bộ DB), `updated_at`.
-  - `aron_members`: `email` pk, `role` (`edit` / `view`), `name`, `is_admin`, `created_at`.
+  - `aron_members`: `email` pk, `role` (`edit` / `view`), `name`, `is_admin`, `created_at`, `locked_at`, `locked_note`. `locked_at` khác null = bị khóa: `aron_role()` / `aron_is_admin()` trả null/false nên mất mọi quyền.
   - `aron_requests`: yêu cầu truy cập từ màn đăng nhập, gửi qua RPC `submit_access_request` (anon được gọi, có giới hạn tần suất).
   - `aron_mail_log`: `id`, `at`, `kind` (`remind`/`test`/`request`), `status` (`sent`/`skip`/`paused`/`error`), `recipient`, `subject`, `items`, `note`. Edge Function `aron-mail` ghi bằng service_role, chỉ admin đọc (policy `admins read mail log`).
   - `aron_member_pw`: `email` pk, `secret_id` (Supabase Vault, mã hóa), `set_by`, `set_at`. Mật khẩu admin đặt qua "Đặt MK". Không có policy; chỉ đọc qua RPC.
   - `aron_store_history`: `hid` identity, `id`, `data`, `saved_at`, `note`. Bảng backup, không có policy, chỉ đọc/ghi được bằng SQL.
     - Trigger `aron_store_guard` (before update `aron_store`) tự chép bản cũ vào đây khi có account hoặc văn bản bị xóa (note `auto: truoc khi xoa …`).
-  - `aron_confirm`: `uid` pk, `sent_at`, `fails`, `used_hash`, `ok_until`, `action`, `ok_at`. Quyền xóa sau khi xác nhận email. Không có policy.
+  - `aron_confirm`: `uid` pk, `sent_at`, `fails` (cộng dồn), `used_hash`, `ok_until`, `action` (`del`/`wipe`), `ok_at`, `cool_until` (admin chờ 24 giờ). Không có policy.
+  - `aron_wipe_req`: yêu cầu xóa toàn bộ của admin chờ 1 thành viên đồng ý (`pending`/`approved`/`rejected`/`cancelled`/`used`, hiệu lực 24 giờ). Không có policy.
 - Hàm security definer (`search_path ''`):
   - `aron_role()`, `aron_is_admin()`
   - `submit_access_request(name,email,phone,note)`
@@ -16,8 +17,13 @@
   - `aron_member_pw_put(email,pw,by)`: chỉ service_role (Edge Function gọi sau khi đặt MK thành công).
   - `aron_member_pw_list()`, `aron_member_pw_get(email)`: chỉ admin; MK của admin khác chỉ master xem. Trước khi trả về, `aron_member_pw_purge_()` so bản lưu với `auth.users.encrypted_password` (bcrypt, `extensions.crypt`): người dùng đã tự đổi MK hoặc bị gỡ → xóa bản lưu + secret.
   - Trigger `aron_member_pw_on_delete` trên `aron_members`: gỡ thành viên → xóa MK đã lưu.
-  - `aron_confirm_code(code, action)`: member `edit`/admin. So mã với `auth.users.reauthentication_token` (GoTrue lưu `hex(sha224(email||otp))`, mã gửi bằng `supabase.auth.reauthenticate()`), mã còn hạn 15 phút, mỗi mã dùng 1 lần, sai 5 lần phải gửi mã mới. Đúng → `ok_until` = 10 phút.
-  - `aron_store_guard()`: người dùng đăng nhập làm giảm số account mà không có `ok_until` còn hạn → lỗi `ARON_CONFIRM_REQUIRED` (app tải lại bản trên server). SQL quản trị / service_role không bị chặn. Có xóa account/văn bản thì dùng hết quyền xóa và tự backup.
+  - Luật xác nhận xóa (migration `aron_confirm_rules`):
+    - Mã do Supabase Auth gửi (`supabase.auth.reauthenticate()`), so với `auth.users.reauthentication_token` (= `hex(sha224(email||otp))`). Mỗi lần 1 mã, dùng được 24 giờ, dùng xong hết hiệu lực.
+    - Sai cộng dồn: lần 1–3 báo sai; lần 4: thành viên bị khóa tài khoản, admin chờ 24 giờ.
+    - `aron_confirm_state()`: trạng thái mã của mình. `aron_confirm_code(code, 'del'|'wipe')` → jsonb `{status: ok|wrong|locked|cooldown|nocode|expired|need_approval|denied}`; đúng → quyền 10 phút.
+    - `aron_wipe_state/request/close()` (admin), `aron_wipe_pending()`, `aron_wipe_approve(id, code)`, `aron_wipe_reject(id)` (thành viên khác). `aron_member_unlock(email)` (admin).
+    - "Thành viên đang sử dụng" (`aron_active_others_`): chưa khóa, có đăng nhập hoặc làm mới phiên trong 30 ngày, khác người gọi. Có người như vậy thì xóa toàn bộ cần 1 người đồng ý; không có thì admin tự xác nhận.
+  - `aron_store_guard()`: người dùng đăng nhập làm giảm 1 account cần quyền `del`/`wipe`; giảm từ 2 account cần quyền `wipe` hoặc yêu cầu đã được đồng ý; thiếu → lỗi `ARON_CONFIRM_REQUIRED` (app tải lại bản trên server). SQL quản trị / service_role không bị chặn. Có xóa account/văn bản thì tự backup.
 - Policy:
   - member `edit` / `view` đọc store, `edit` ghi
   - admin đọc/ghi store, quản lý members và requests

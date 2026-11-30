@@ -191,7 +191,7 @@ function setSync(s,msg){Store.status=s;if(msg!=null)Store.msg=msg;$$(".syncdot")
 const saveLocal=()=>lsSet(LKEY,JSON.stringify(DB));
 function commit(){saveLocal();render();schedulePush()}
 function schedulePush(){clearTimeout(Store.timer);if(Store.mode==="supabase"||Store.fileHandle){setSync("busy","Đang lưu…");Store.timer=setTimeout(pushNow,700)}}
-async function pushNow(){try{if(Store.mode==="supabase")await supaPush();else if(Store.fileHandle)await filePush();setSync("ok","Đã lưu "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}))}catch(e){console.error(e);if(/ARON_CONFIRM_REQUIRED/.test(e.message||"")){toast("Xóa account cần xác nhận qua email đăng nhập. Đã tải lại dữ liệu trên server.",5000);try{await supaPull();render()}catch(_){}return}setSync("err","Lỗi lưu: "+(e.message||e));toast("Chưa lưu được: "+(e.message||e),4000)}}
+async function pushNow(){try{if(Store.mode==="supabase")await supaPush();else if(Store.fileHandle)await filePush();setSync("ok","Đã lưu "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}));return true}catch(e){console.error(e);if(/ARON_CONFIRM_REQUIRED/.test(e.message||"")){toast("Xóa account cần xác nhận qua email đăng nhập. Đã tải lại dữ liệu trên server.",5000);try{await supaPull();render()}catch(_){}return false}setSync("err","Lỗi lưu: "+(e.message||e));toast("Chưa lưu được: "+(e.message||e),4000);return false}}
 const fsOK="showOpenFilePicker" in window;
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("aron",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbSet(k,v){try{const d=await idb();await new Promise((res,rej)=>{const tx=d.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}}
@@ -200,14 +200,15 @@ async function filePush(){const w=await Store.fileHandle.createWritable();await 
 async function fileLink(create){try{const T=[{description:"ARON data",accept:{"application/json":[".json"]}}];const h=create?await showSaveFilePicker({suggestedName:"aron-data.json",types:T}):(await showOpenFilePicker({types:T}))[0];Store.fileHandle=h;await idbSet("fh",h);if(create)await filePush();else{const txt=await(await h.getFile()).text();if(txt.trim()){DB=normalize(JSON.parse(txt));saveLocal()}}setSync("ok","Đang lưu vào file "+h.name);closeModal();render();toast("Đã liên kết file "+h.name)}catch(e){if(e.name!=="AbortError")toast("Không mở được file: "+e.message,4000)}}
 async function fileReconnect(){const h=await idbGet("fh");if(!h)return false;try{if(await h.requestPermission({mode:"readwrite"})!=="granted")return false;Store.fileHandle=h;const txt=await(await h.getFile()).text();if(txt.trim()){DB=normalize(JSON.parse(txt));saveLocal()}setSync("ok","Đang lưu vào file "+h.name);render();toast("Đã mở lại file "+h.name);return true}catch(e){toast("Không mở lại được file, hãy liên kết lại",4000);return false}}
 function exportJSON(){const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="aron-data-"+TODAY+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function importJSON(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=async()=>{try{const nd=normalize(JSON.parse(await i.files[0].text()));dangerBox("Nhập dữ liệu từ file?",`Dữ liệu hiện tại (${DB.accounts.length} account, ${DB.docs.length} văn bản) sẽ được thay bằng dữ liệu trong file (${nd.accounts.length} account, ${nd.docs.length} văn bản).`,"Thay dữ liệu",()=>{DB=nd;UI.acc="ALL";closeModal();commit();toast("Đã nhập dữ liệu")})}catch(e){toast("File không đúng định dạng JSON của app",4000)}};i.click()}
+function importJSON(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=async()=>{try{const nd=normalize(JSON.parse(await i.files[0].text()));const has=DB.accounts.length||DB.docs.length,run=()=>{DB=nd;UI.acc="ALL";closeModal();commit();toast("Đã nhập dữ liệu")},m=`Dữ liệu hiện tại (${DB.accounts.length} account, ${DB.docs.length} văn bản) sẽ được thay bằng dữ liệu trong file (${nd.accounts.length} account, ${nd.docs.length} văn bản).`;if(has)wipeFlow("Nhập dữ liệu từ file?",m,"Thay dữ liệu",run);else confirmBox("Nhập dữ liệu từ file?",m,"Thay dữ liệu",run)}catch(e){toast("File không đúng định dạng JSON của app",4000)}};i.click()}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("không tải được "+src));document.head.appendChild(s)})}
 async function supaInit(){
  await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
  Store.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,detectSessionInUrl:true}});
  const{data:{session}}=await Store.sb.auth.getSession();if(!session){renderLogin();return false}
  Store.user=session.user;
- const{data:m}=await Store.sb.from("aron_members").select("role,is_admin,name").eq("email",(session.user.email||"").toLowerCase()).maybeSingle();
+ const{data:m}=await Store.sb.from("aron_members").select("role,is_admin,name,locked_at").eq("email",(session.user.email||"").toLowerCase()).maybeSingle();
+ if(m&&m.locked_at){renderLogin("Tài khoản "+session.user.email+" đang bị khóa do nhập sai mã xác nhận quá 3 lần. Liên hệ quản trị viên để mở lại.");return false}
  if(!m){renderLogin("Email "+session.user.email+" chưa được cấp quyền. Nhờ chủ tài khoản thêm email này vào danh sách thành viên.");return false}
  Store.role=m.role==="view"?"view":"edit";Store.isAdmin=!!m.is_admin;Store.name=m.name||"";await supaPull();return true;
 }
@@ -362,29 +363,75 @@ function closeDrawer(){const dr=$("#drawer");if(!dr.classList.contains("on"))ret
 function openModal(h,wide){$("#mbox").className="mbox"+(wide?" wide":"");$("#mbox").onkeydown=null;$("#mbox").innerHTML=h;$("#modal").classList.add("on")}
 function closeModal(){$("#modal").classList.remove("on")}
 function confirmBox(title,msg,ok,fn,danger){openModal(`<h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="mrow"><button class="btn" id="mno">Hủy</button><button class="btn ${danger?"dan":"pri"}" id="mok">${esc(ok)}</button></div>`);$("#mno").onclick=closeModal;$("#mok").onclick=fn}
-/* Xác nhận thao tác xóa / ghi đè dữ liệu. Chế độ Supabase: gửi mã tới email đăng nhập (auth.reauthenticate), kiểm tra mã trên server (rpc aron_confirm_code, cấp quyền xóa 10 phút; trigger aron_store_guard chặn xóa account khi thiếu). Chế độ local: xác nhận thường (o.typed = gõ XOA). */
-const mailErr=e=>{const m=e.message||"";return/rate limit/i.test(m)?"Hệ thống email đã chạm giới hạn gửi trong giờ. Thử lại sau.":/security purposes|after \d+ seconds/i.test(m)||e.status===429?"Vừa gửi mã. Chờ một chút rồi bấm Gửi lại.":"Không gửi được email: "+m};
-function dangerBox(title,msgHTML,okLabel,run,o){o=o||{};
- const sb=Store.mode==="supabase"&&Store.sb&&Store.user,em=esc(Store.user?.email||"");
- openModal(`<h3>${esc(title)}</h3><p>${msgHTML}</p>${o.extra||""}
- ${sb?`<div class="dcf"><div class="dcf-h">${IC.mail}<span>Xác nhận qua email đăng nhập <b>${em}</b></span></div><div class="dcf-r"><input id="dcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Mã xác nhận" aria-label="Mã xác nhận" disabled><button class="btn sm" id="dsend" type="button">Gửi mã</button></div><div class="dcf-m muted" id="dmsg">Bấm Gửi mã, mở email rồi nhập mã vào đây.</div></div>`
-  :o.typed?`<div class="f" style="margin-top:12px"><label for="dcode">Gõ <b>XOA</b> để xác nhận</label><input id="dcode" autocomplete="off" placeholder="XOA"></div>`:""}
- <div class="mrow"><button class="btn" id="mno">Hủy</button><button class="btn dan" id="mok" ${sb||o.typed?"disabled":""}>${o.icon||""}${esc(okLabel)}</button></div>`);
- const ok=$("#mok"),ci=$("#dcode"),msg=t=>{const m=$("#dmsg");if(m)m.innerHTML=t};let tm;
- const go=async()=>{ok.disabled=true;clearInterval(tm);try{await run()}catch(e){console.error(e);toast("Lỗi: "+(e.message||e),4000);ok.disabled=false}};
- $("#mno").onclick=()=>{clearInterval(tm);closeModal()};
- if(!sb){if(o.typed)ci.oninput=()=>ok.disabled=ci.value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"")!=="XOA";ok.onclick=go;return}
- const send=$("#dsend");
+/* Xác nhận xóa / ghi đè dữ liệu (chế độ Supabase). Luật nằm trên server (migration aron_confirm_rules):
+   mỗi lần 1 mã (supabase.auth.reauthenticate), mã dùng được 24 giờ, dùng xong hết hiệu lực;
+   sai quá 3 lần: thành viên bị khóa tài khoản (admin mở lại), quản trị viên chờ 24 giờ.
+   Xóa / thay toàn bộ (admin): có thành viên khác đang dùng thì cần 1 người đồng ý (wipeFlow, wipeCheck). Chế độ local: xác nhận thường. */
+const mailErr=e=>{const m=e.message||"";return/not.authorized/i.test(m)?"Email mặc định của Supabase chưa gửi được tới địa chỉ này (chỉ gửi cho thành viên tổ chức Supabase).":/rate limit/i.test(m)?"Hệ thống email đã chạm giới hạn gửi trong giờ. Thử lại sau.":/security purposes|after \d+ seconds/i.test(m)||e.status===429?"Vừa gửi mã. Chờ một chút rồi thử lại.":"Không gửi được email: "+m};
+const dtm=s=>{if(!s)return"";const d=new Date(s),z=x=>String(x).padStart(2,"0");return`${z(d.getHours())}:${z(d.getMinutes())} ${z(d.getDate())}/${z(d.getMonth()+1)}`};
+const SBON=()=>Store.mode==="supabase"&&Store.sb&&Store.user;
+const codeHTML=()=>`<div class="dcf"><div class="dcf-h">${IC.mail}<span>Xác nhận qua email đăng nhập <b>${esc(Store.user?.email||"")}</b></span></div><div class="dcf-r"><input id="dcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Mã xác nhận" aria-label="Mã xác nhận" disabled><button class="btn sm" id="dsend" type="button" hidden>Gửi mã</button></div><div class="dcf-m muted" id="dmsg">Đang kiểm tra…</div></div>`;
+async function codeBind(ok,verify,done){
+ const ci=$("#dcode"),send=$("#dsend"),em=esc(Store.user?.email||""),msg=t=>{const m=$("#dmsg");if(m)m.innerHTML=t};let st={},adm=false;
+ const warn=f=>f?` Đã nhập sai ${f} lần${f>=3?`, sai thêm 1 lần nữa ${adm?"phải chờ 24 giờ mới thử lại":"tài khoản sẽ bị khóa"}`:""}.`:"";
+ const active=(sent,exp,f)=>{ci.disabled=false;send.hidden=true;msg(`Mã đã gửi tới <b>${em}</b> lúc ${dtm(sent)}, dùng được đến ${dtm(exp)}.${warn(f)}`);ci.focus()};
+ const cool=u=>{ci.disabled=true;send.hidden=true;ok.disabled=true;msg(`<span class="err">Nhập sai quá 3 lần. Thử lại sau ${dtm(u)}.</span>`)};
+ const none=t=>{ci.disabled=true;ok.disabled=true;send.hidden=false;send.disabled=false;msg(t||"Bấm Gửi mã để nhận 1 mã qua email. Mã dùng được 24 giờ.")};
+ try{const{data,error}=await Store.sb.rpc("aron_confirm_state");if(error)throw error;st=data||{}}catch(e){msg(`<span class="err">${esc("Lỗi: "+(e.message||e))}</span>`);return}
+ adm=!!st.admin;
+ if(st.cool_until)cool(st.cool_until);else if(st.active)active(st.sent_at,st.expires_at,st.fails);else none(st.fails?"Bấm Gửi mã để nhận 1 mã qua email."+warn(st.fails):"");
  send.onclick=async()=>{send.disabled=true;msg("Đang gửi mã…");let r;try{r=await Store.sb.auth.reauthenticate()}catch(e){r={error:e}}
   if(r.error){send.disabled=false;msg(`<span class="err">${esc(mailErr(r.error))}</span>`);return}
-  ci.disabled=false;ci.focus();msg(`Đã gửi mã tới <b>${em}</b>. Mã dùng được trong 15 phút.`);
-  let n=60;send.textContent=`Gửi lại (${n})`;clearInterval(tm);tm=setInterval(()=>{if(!document.body.contains(send))return clearInterval(tm);if(--n<=0){clearInterval(tm);send.disabled=false;send.textContent="Gửi lại"}else send.textContent=`Gửi lại (${n})`},1000)};
+  const t=Date.now();active(t,t+864e5,st.fails)};
  ci.oninput=()=>{ci.value=ci.value.replace(/\D/g,"");ok.disabled=ci.value.length<6};
  ci.onkeydown=e=>{if(e.key==="Enter"&&!ok.disabled)ok.click()};
- ok.onclick=async()=>{ok.disabled=true;msg("Đang kiểm tra mã…");const{data,error}=await Store.sb.rpc("aron_confirm_code",{p_code:ci.value,p_action:title});
-  if(error){ok.disabled=false;msg(`<span class="err">${/LOCKED/.test(error.message)?"Nhập sai quá 5 lần. Bấm Gửi lại để nhận mã mới.":esc("Lỗi: "+error.message)}</span>`);return}
-  if(data!==true){ok.disabled=false;ci.select();msg('<span class="err">Mã không đúng hoặc đã hết hạn.</span>');return}
-  msg("Đã xác nhận.");await go()};
+ ok.onclick=async()=>{ok.disabled=true;msg("Đang kiểm tra mã…");let res;try{const{data,error}=await verify(ci.value);if(error)throw error;res=data||{}}catch(e){ok.disabled=false;msg(`<span class="err">${esc("Lỗi: "+(e.message||e))}</span>`);return}
+  const s=res.status;
+  if(s==="ok"){msg("Đã xác nhận.");return done()}
+  if(s==="wrong"){st.fails=res.fails;ok.disabled=false;ci.select();msg(`<span class="err">Mã không đúng.${warn(res.fails)}</span>`);return}
+  if(s==="cooldown")return cool(res.until);
+  if(s==="locked"){ci.disabled=true;msg('<span class="err">Nhập sai quá 3 lần. Tài khoản đã bị khóa, liên hệ quản trị viên để mở lại.</span>');setTimeout(async()=>{try{await Store.sb.auth.signOut()}catch(e){}location.reload()},3500);return}
+  if(s==="nocode"||s==="expired"){ci.value="";return none("Mã đã dùng hoặc đã hết hạn. Bấm Gửi mã để nhận mã mới.")}
+  if(s==="need_approval")return msg('<span class="err">Đang có thành viên khác sử dụng app, cần 1 người đồng ý. Đóng hộp này và mở lại.</span>');
+  if(s==="gone")return msg('<span class="err">Yêu cầu đã hết hạn hoặc đã được xử lý.</span>');
+  msg('<span class="err">Tài khoản không có quyền thực hiện thao tác này.</span>')};
+}
+function dangerBox(title,msgHTML,okLabel,run,o){o=o||{};const sb=SBON();
+ openModal(`<h3>${esc(title)}</h3><p>${msgHTML}</p>${o.extra||""}${sb?codeHTML():o.typed?`<div class="f" style="margin-top:12px"><label for="dcode">Gõ <b>XOA</b> để xác nhận</label><input id="dcode" autocomplete="off" placeholder="XOA"></div>`:""}
+ <div class="mrow"><button class="btn" id="mno">Hủy</button><button class="btn dan" id="mok" ${sb||o.typed?"disabled":""}>${o.icon||""}${esc(okLabel)}</button></div>`);
+ const ok=$("#mok"),ci=$("#dcode");$("#mno").onclick=closeModal;
+ const go=async()=>{ok.disabled=true;try{await run()}catch(e){console.error(e);toast("Lỗi: "+(e.message||e),4000);ok.disabled=false}};
+ if(!sb){if(o.typed)ci.oninput=()=>ok.disabled=ci.value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"")!=="XOA";ok.onclick=go;return}
+ codeBind(ok,c=>Store.sb.rpc("aron_confirm_code",{p_code:c,p_action:o.act||"del"}),go);
+}
+/* Xóa / thay toàn bộ dữ liệu (chỉ admin). Có thành viên khác đang dùng (phiên trong 30 ngày): gửi yêu cầu, 1 người đồng ý bằng mã email của họ, admin xóa trong 24 giờ. Không có ai: admin tự xác nhận bằng mã. */
+async function wipeFlow(title,msgHTML,okLabel,run,o){o=o||{};
+ if(!SBON())return dangerBox(title,msgHTML,okLabel,run,o);
+ const runS=async()=>{await run();clearTimeout(Store.timer);if(await pushNow())try{await Store.sb.rpc("aron_wipe_close")}catch(e){}};
+ let w;try{const{data,error}=await Store.sb.rpc("aron_wipe_state");if(error)throw error;w=data||{}}catch(e){return toast("Lỗi: "+(e.message||e),4000)}
+ if(!w.need)return dangerBox(title,msgHTML,okLabel,runS,Object.assign({},o,{act:"wipe"}));
+ const r=w.req,ap=r&&r.status==="approved",pend=r&&r.status==="pending",rej=r&&r.status==="rejected",who=x=>esc(x.ap_name||x.ap_email||"");
+ const names=(w.members||[]).map(m=>esc(m.name||m.email)).join(", ");
+ openModal(`<h3>${esc(title)}</h3><p>${msgHTML}</p>${ap?o.extra||"":""}
+ <div class="dcf"><div class="dcf-h">${IC.mail}<span>${ap?`<b>${who(r)}</b> đã đồng ý lúc ${dtm(r.ap_at)}. Thực hiện được đến ${dtm(+new Date(r.ap_at)+864e5)}.`:pend?`Đã gửi yêu cầu lúc ${dtm(r.at)}. Đang chờ 1 thành viên đồng ý qua email.`:rej?`<b>${who(r)}</b> không đồng ý (${dtm(r.ap_at)}).`:"Đang có thành viên khác sử dụng app, cần ít nhất 1 người đồng ý qua email."}</span></div>
+ <div class="dcf-m muted">Thành viên đang sử dụng: ${names}.${pend?" Yêu cầu hiện ra khi họ mở app.":""}</div></div>
+ <div class="mrow"><button class="btn" id="mno">Đóng</button>${pend||ap?'<button class="btn" id="wcan">Hủy yêu cầu</button>':""}${ap?`<button class="btn dan" id="mok">${o.icon||""}${esc(okLabel)}</button>`:pend?"":`<button class="btn pri" id="wreq">Gửi yêu cầu đồng ý</button>`}</div>`);
+ $("#mno").onclick=closeModal;const on=(id,f)=>{const b=$("#"+id);if(b)b.onclick=f};
+ on("wreq",async()=>{const{error}=await Store.sb.rpc("aron_wipe_request");if(error)return toast("Lỗi: "+error.message,4000);toast("Đã gửi yêu cầu. Báo thành viên mở app để đồng ý.",4500);wipeFlow(title,msgHTML,okLabel,run,o)});
+ on("wcan",async()=>{try{await Store.sb.rpc("aron_wipe_close")}catch(e){}closeModal();toast("Đã hủy yêu cầu")});
+ on("mok",async()=>{const b=$("#mok");b.disabled=true;try{await runS()}catch(e){console.error(e);toast("Lỗi: "+(e.message||e),4000);b.disabled=false}});
+}
+/* thành viên: có yêu cầu xóa toàn bộ đang chờ đồng ý thì hiện hộp đồng ý / không đồng ý */
+let WCK=0;
+async function wipeCheck(){
+ if(!SBON()||Date.now()-WCK<120000||$("#modal.on")||$(".drawer.on"))return;WCK=Date.now();
+ let L=[];try{const{data,error}=await Store.sb.rpc("aron_wipe_pending");if(error)throw error;L=data||[]}catch(e){return}
+ if(!L.length||$("#modal.on"))return;const r=L[0];
+ openModal(`<h3>Yêu cầu xóa toàn bộ dữ liệu</h3><p><b>${esc(r.by_name||r.by_email)}</b> (quản trị viên) muốn xóa hoặc thay toàn bộ dữ liệu, gửi lúc ${dtm(r.at)}. Cần 1 thành viên đồng ý.</p>${codeHTML()}
+ <div class="mrow"><button class="btn" id="mno">Để sau</button><button class="btn" id="wrej">Không đồng ý</button><button class="btn dan" id="mok" disabled>Đồng ý</button></div>`);
+ $("#mno").onclick=closeModal;
+ $("#wrej").onclick=async()=>{try{await Store.sb.rpc("aron_wipe_reject",{p_id:r.id})}catch(e){}closeModal();toast("Đã từ chối yêu cầu")};
+ codeBind($("#mok"),c=>Store.sb.rpc("aron_wipe_approve",{p_id:r.id,p_code:c}),()=>{closeModal();toast("Đã đồng ý. Quản trị viên có 24 giờ để thực hiện.",4500)});
 }
 
 /* ===== nhập ngày dd/mm/yyyy: gõ liên tục 01082026 → 01/08/2026, vẫn có nút chọn lịch ===== */
@@ -696,7 +743,7 @@ function dataModal(){
  const where=Store.mode==="supabase"?`Database dùng chung (Supabase). Đăng nhập: ${esc(Store.user?.email||"")}, quyền ${Store.role==="view"?"chỉ xem":"sửa"}.`:Store.fileHandle?`File <b>${esc(Store.fileHandle.name)}</b> trên máy tính.`:"Chỉ trong trình duyệt này. Nên liên kết file hoặc xuất sao lưu định kỳ.";
  openModal(`<h3>Dữ liệu & Cài đặt</h3><p>Đang lưu ở: ${where}</p>
  ${Store.mode!=="supabase"?`<div class="opt"><b>Lưu vào thư mục OneDrive trên máy tính</b><span>${fsOK?"Chọn file aron-data.json trong thư mục OneDrive. App tự ghi vào file, OneDrive tự đồng bộ. Dùng Chrome hoặc Edge trên máy tính.":"Trình duyệt này không ghi file trực tiếp được (Safari, iPhone). Dùng Xuất / Nhập file."}</span>${fsOK?'<div class="chips"><button class="btn sm" id="fnew">Tạo file mới</button><button class="btn sm" id="fopen">Mở file có sẵn</button><button class="btn sm ghost" id="frec">Mở lại file lần trước</button></div>':""}</div>`:""}
- <div class="opt"><b>Sao lưu thủ công</b><span>Tải toàn bộ dữ liệu về file JSON, hoặc nhập lại từ file.</span><div class="chips"><button class="btn sm" id="fexp">Xuất file JSON</button>${canEdit()?'<button class="btn sm" id="fimp">Nhập file JSON</button>':""}</div></div>
+ <div class="opt"><b>Sao lưu thủ công</b><span>Tải toàn bộ dữ liệu về file JSON, hoặc nhập lại từ file.</span><div class="chips"><button class="btn sm" id="fexp">Xuất file JSON</button>${(typeof canWipe==="function"?canWipe():canEdit())?'<button class="btn sm" id="fimp">Nhập file JSON</button>':""}</div></div>
  <div class="opt"><b>Nhắc việc & email</b><span>Số ngày nhắc trước khi hết hạn. Bật/tắt từng loại email, người nhận, lịch sắp gửi và nhật ký gửi nằm ở mục Email thông báo.</span>
   <div class="fg"><div class="f"><label>Nhắc trước (ngày)</label><input id="rdays" type="number" min="1" max="365" value="${DB.settings.remindDays}" ${canEdit()?"":"disabled"}></div></div>
   <div class="chips" style="margin-top:10px"><button class="btn sm" id="dmail">${IC.mail}Email thông báo</button><button class="btn sm ghost" id="eprev">Xem trước email</button></div></div>
@@ -760,7 +807,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.28",date:"2026-11-30"};
+const APP={ver:"1.0.29",date:"2026-11-30"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});
@@ -819,6 +866,7 @@ async function boot(){
  addEventListener("resize",()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{if(["flows","sales","logs"].includes(UI.page)&&!$(".drawer.on"))PAGES[UI.page].render()},300)});
  render();
  if(Store.isAdmin&&typeof admBadge==="function")admBadge();
+ if(SUPA){wipeCheck();addEventListener("focus",()=>setTimeout(wipeCheck,800))}
  if(!SUPA&&fsOK&&await idbGet("fh"))setSync("","Có file dữ liệu đã liên kết, vào Dữ liệu để mở lại");
  if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }

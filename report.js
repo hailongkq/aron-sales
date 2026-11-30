@@ -50,14 +50,14 @@ async function exportExcel(){
 /* ---------- Xóa toàn bộ / nạp dữ liệu mẫu ---------- */
 function wipeModal(){
  if(!canWipe())return toast("Chỉ quản trị viên mới xóa được toàn bộ dữ liệu",3500);
- dangerBox("Xóa toàn bộ dữ liệu?",`Sẽ xóa <b>${DB.accounts.length}</b> account, <b>${DB.docs.length}</b> văn bản, <b>${DB.opps.length}</b> cơ hội, <b>${DB.tasks.length}</b> công việc và <b>${DB.logs.length}</b> chi phí. Cài đặt nhắc việc được giữ lại.${Store.mode==="supabase"?" Mọi người dùng chung database sẽ thấy dữ liệu trống.":""}`,"Xóa toàn bộ",async()=>{
+ wipeFlow("Xóa toàn bộ dữ liệu?",`Sẽ xóa <b>${DB.accounts.length}</b> account, <b>${DB.docs.length}</b> văn bản, <b>${DB.opps.length}</b> cơ hội, <b>${DB.tasks.length}</b> công việc và <b>${DB.logs.length}</b> chi phí. Cài đặt nhắc việc được giữ lại.${Store.mode==="supabase"?" Mọi người dùng chung database sẽ thấy dữ liệu trống.":""}`,"Xóa toàn bộ",async()=>{
   if($("#wbk").checked){exportJSON();try{await exportExcel()}catch(e){}}
   DB=normalize({settings:DB.settings});UI.acc="ALL";lsSet("aron_acc","ALL");closeModal();commit();toast("Đã xóa toàn bộ dữ liệu",3000)},
   {typed:true,icon:IC_DEL,extra:'<label class="rck1"><input type="checkbox" id="wbk" checked> Tải file sao lưu (JSON + Excel) về máy trước khi xóa</label>'});
 }
 function loadDemo(){
  if(!canWipe())return toast("Chỉ quản trị viên mới nạp được dữ liệu mẫu",3500);
- dangerBox("Nạp dữ liệu mẫu?",`Dữ liệu hiện tại (${DB.accounts.length} account, ${DB.docs.length} văn bản) sẽ được thay bằng bộ dữ liệu mẫu để thử chức năng. App tải file sao lưu JSON về máy trước khi thay.`,"Nạp dữ liệu mẫu",async()=>{
+ (DB.accounts.length||DB.docs.length?wipeFlow:confirmBox)("Nạp dữ liệu mẫu?",`Dữ liệu hiện tại (${DB.accounts.length} account, ${DB.docs.length} văn bản) sẽ được thay bằng bộ dữ liệu mẫu để thử chức năng. App tải file sao lưu JSON về máy trước khi thay.`,"Nạp dữ liệu mẫu",async()=>{
   try{if(!window.DEMO_DATA)await loadScript("demo.js?v=9")}catch(e){return toast("Không tải được dữ liệu mẫu")}
   if(DB.accounts.length||DB.docs.length)exportJSON();
   DB=normalize(Object.assign(JSON.parse(JSON.stringify(window.DEMO_DATA)),{settings:Object.assign({},DB.settings,{notifyTo:DB.settings.notifyTo||window.DEMO_DATA.settings.notifyTo})}));

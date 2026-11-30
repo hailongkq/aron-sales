@@ -879,3 +879,4 @@ a.btn{text-decoration:none}
 .dcf-r .btn{flex:none;white-space:nowrap}
 .dcf-m{font-size:12px;margin-top:7px;line-height:1.45}
 .dcf-m b{overflow-wrap:anywhere}
+.dcf-r .btn[hidden]{display:none}
