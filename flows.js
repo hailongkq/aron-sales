@@ -203,7 +203,7 @@ function flowWizard(preset){
  $("#dx").onclick=$("#wcancel").onclick=closeDrawer;
  $("#wgo").onclick=()=>{
   sync();let accId=v("acc").value;
-  if(accId==="__new"){const id=(v("nid").value||"").toUpperCase().replace(/[^A-Z0-9_.-]/g,""),nm=v("nname").value.trim();if(!id||!nm)return toast("Nhập Account ID và tên công ty");if(accById(id))return toast("Account ID này đã có");DB.accounts.push(blankAcc({id,name:nm}));accId=id}
+  if(accId==="__new"){const id=accIdNorm(v("nid").value),nm=v("nname").value.trim();if(!id||!nm)return toast("Nhập Account ID và tên công ty");if(accById(id))return toast("Account ID này đã có");DB.accounts.push(blankAcc({id,name:nm}));accId=id}
   if(!v("code").value.trim()&&!v("name").value.trim())return toast("Nhập mã hoặc tên hợp đồng");
   const bad=W.querySelector(".dti.bad");if(bad){bad.focus();return toast("Có ô ngày chưa đúng. Nhập dạng dd/mm/yyyy, ví dụ 01082026")}
   const se=ED.check();if(se)return toast(se,5500);

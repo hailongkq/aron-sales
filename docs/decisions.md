@@ -50,7 +50,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 
 ## Account
 - "ID Khách hàng" = tạo Account (công ty, người liên hệ), có lựa chọn "Account sẵn có" / "Sales mới". Account Sales mới có tag xanh "Sales mới".
-- Account ID đổi được sau khi tạo (ví dụ ô nhập: "vd: ARON"). Đổi ID thì tự cập nhật mọi tham chiếu: văn bản, việc, cơ hội, log chi phí, account đang chọn; ID trùng bị chặn.
+- Account ID đổi được sau khi tạo (ví dụ ô nhập: "vd: ARON"). Gõ có dấu thì tự bỏ dấu (Đ → D), viết hoa, chỉ giữ chữ, số, `_ . -`; ô báo trước "Sẽ lưu là …". Đổi ID thì tự cập nhật mọi tham chiếu: văn bản, việc, cơ hội, log chi phí, account đang chọn; ID trùng bị chặn.
 - Thông tin công ty: không nhập Website; ô đó là "Người đại diện" (`rep`, họ tên + chức vụ), hiện ở trang chi tiết và Excel.
 - Người liên hệ trong form account: mỗi người 1 thẻ ("Người liên hệ N"), nút chọn "Key contact" có chữ nằm ở đầu thẻ, tách khỏi nút ✕ xóa. Ô có nhãn riêng: Họ tên | Chức vụ, Điện thoại | Email (Email rộng). Mobile: Họ tên và Email chiếm cả dòng. Email sai định dạng viền đỏ ngay khi gõ.
 - Người liên hệ ở trang chi tiết account: thẻ tự giãn kín chiều ngang (không chừa khoảng trống bên phải), thẻ lẻ cuối hàng chiếm cả dòng; email dài xuống dòng tại @.

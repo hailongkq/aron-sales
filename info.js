@@ -57,7 +57,7 @@ function accDrawer(id){
  <div class="srcrow"><span>Phân loại</span><div class="seg srcseg" role="radiogroup" aria-label="Phân loại khách hàng"><label class="${a.src!=="new"?"on":""}"><input type="radio" name="src" value="existing" ${a.src!=="new"?"checked":""} ${dis}>Account sẵn có</label><label class="${a.src==="new"?"on":""}"><input type="radio" name="src" value="new" ${a.src==="new"?"checked":""} ${dis}>Sales mới</label></div><span class="hint">Account sẵn có: khách đang có hợp đồng. Sales mới: khách tiềm năng đang chào bán.</span></div>
  <label class="togg ${a.key?"on":""}" id="akT" style="border-style:solid;${a.key?"border-color:var(--org);background:var(--orgs)":""}"><input type="checkbox" name="key" ${a.key?"checked":""} ${dis}><span><b style="color:var(--orgt)">${IC.star} Key account</b> <span class="muted" style="font-size:12.5px">Ưu tiên hiển thị đầu danh sách, đánh dấu màu cam.</span></span></label>
  <div class="sec"><h4>Thông tin công ty</h4><div class="fg">
-  <div class="f"><label>Account ID</label><input name="id" value="${esc(a.id)}" ${dis} placeholder="vd: ARON"><div class="hint">Viết tắt, không dấu. Đổi được sau khi tạo.</div></div>
+  <div class="f"><label>Account ID</label><input name="id" value="${esc(a.id)}" ${dis} placeholder="vd: ARON"><div class="hint" id="idh">Viết tắt, không dấu. Đổi được sau khi tạo.</div></div>
   <div class="f"><label>Ngành nghề / lĩnh vực</label>${pickHTML("industry",INDUSTRIES,a.industry,dis,{ph:"(chọn ngành)",other:"+ Ngành khác…",extra:DB.accounts.map(x=>x.industry)})}</div>
   <div class="f w"><label>Tên công ty</label><input name="name" value="${esc(a.name)}" ${dis}></div>
   <div class="f w"><label>Địa chỉ</label><input name="address" value="${esc(a.address)}" ${dis}></div>
@@ -72,12 +72,14 @@ function accDrawer(id){
  const drawC=()=>{$("#crows").innerHTML=a.contacts.length?a.contacts.map((c,i)=>`<div class="crow"><div class="chd"><b>Người liên hệ ${i+1}</b><label class="kc" title="Người liên hệ chính của account"><input type="radio" name="kc" data-c="key" ${c.key?"checked":""} ${dis}><span>Key contact</span></label>${ro?"":`<button class="btn ghost sm icon" data-crm="${i}" type="button" aria-label="Xóa người liên hệ ${i+1}" title="Xóa người liên hệ">${IC.x}</button>`}</div>
   <div class="cfgrid"><label class="cf c-name"><span>Họ tên</span><input data-c="name" value="${esc(c.name)}" autocomplete="off" ${dis}></label><label class="cf c-title"><span>Chức vụ</span><input data-c="title" value="${esc(c.title)}" ${dis}></label><label class="cf c-phone"><span>Điện thoại</span><input data-c="phone" inputmode="tel" value="${esc(c.phone)}" ${dis}></label><label class="cf c-mail"><span>Email</span><input data-c="email" type="email" placeholder="ten@congty.com" value="${esc(c.email)}" autocomplete="off" ${dis}></label></div></div>`).join(""):'<div class="muted" style="font-size:12.5px;margin:0 0 8px">Chưa có người liên hệ.</div>'};
  drawC();
+ const idIn=F.querySelector("[name=id]"),idH=$("#idh"),idHint=idH.innerHTML;
+ if(idIn&&!ro){idIn.oninput=()=>{const n=accIdNorm(idIn.value);idH.innerHTML=idIn.value.trim()&&n!==idIn.value.trim()?`Sẽ lưu là <b>${esc(n||"(trống)")}</b>`:idHint};idIn.onblur=()=>{idIn.value=accIdNorm(idIn.value);idIn.oninput()}}
  F.addEventListener("change",e=>{if(e.target.name==="src")F.querySelectorAll(".srcseg label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));if(e.target.name==="key"){const on=e.target.checked,t=$("#akT");t.classList.toggle("on",on);t.style.borderColor=on?"var(--org)":"";t.style.background=on?"var(--orgs)":""}});
  const ca=$("#cadd");if(ca)ca.onclick=()=>{a.contacts=readC();a.contacts.push({name:"",title:"",phone:"",email:"",key:!a.contacts.some(c=>c.key)});drawC();F.querySelector("#crows .crow:last-child input").focus()};
  $("#crows").onclick=e=>{const b=e.target.closest("[data-crm]");if(b){a.contacts=readC();a.contacts.splice(+b.dataset.crm,1);drawC()}};
  $("#dx").onclick=closeDrawer;
  const sv=$("#asave");if(sv)sv.onclick=()=>{
-  const v=n=>F.querySelector(`[name=${n}]`),nid=(v("id").value||"").toUpperCase().replace(/[^A-Z0-9_.-]/g,""),nm=v("name").value.trim();
+  const v=n=>F.querySelector(`[name=${n}]`),nid=accIdNorm(v("id").value),nm=v("name").value.trim();
   if(!nm)return toast("Nhập tên công ty");
   const contacts=readC().filter(c=>c.name||c.phone||c.email);if(contacts.length&&!contacts.some(c=>c.key))contacts[0].key=true;
   const bad=contacts.find(c=>c.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email));if(bad)return toast("Email chưa đúng: "+bad.email);

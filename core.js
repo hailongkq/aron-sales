@@ -233,6 +233,8 @@ const saveOpen=()=>lsSet("aron_open",JSON.stringify([...UI.open]));
 const canEdit=()=>Store.role!=="view";
 const canMail=()=>Store.mode==="supabase"?!!Store.isAdmin:canEdit();
 const accById=id=>DB.accounts.find(a=>a.id===id);
+/* Account ID: bỏ dấu (Đ → D, Ạ → A…), viết hoa, chỉ giữ A-Z 0-9 _ . - */
+const accIdNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"D").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");
 const accSorted=()=>DB.accounts.slice().sort((a,b)=>(b.key-a.key)||a.id.localeCompare(b.id));
 const scopeDocs=()=>DB.docs.filter(d=>accById(d.accountId)&&(UI.acc==="ALL"||d.accountId===UI.acc));
 function setAcc(id){UI.acc=id&&(id==="ALL"||accById(id))?id:"ALL";lsSet("aron_acc",UI.acc);UI.year="all";render()}
@@ -807,7 +809,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.29",date:"2026-11-30"};
+const APP={ver:"1.0.30",date:"2026-11-30"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});
