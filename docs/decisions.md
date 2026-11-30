@@ -20,6 +20,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Menu "Lịch công việc" đổi tên thành "Lịch & Ghi chú" (tab mobile giữ chữ "Lịch").
 - Ghi chú nhanh: mở là nhập tiêu đề, Enter xuống nội dung, Ctrl+Enter lưu. Chỉ có tiêu đề + nội dung, không thêm trường khác. Hiện ở khung "Ghi chú" dưới Checklist, mới nhất lên đầu.
 - Checklist: mỗi việc chưa xong có thanh tiến độ kéo nhanh, nấc 10%. Kéo tới 100% = hoàn thành; tick hoàn thành = 100%, bỏ tick lúc 100% về 90%. Form công việc cũng có thanh "Tiến độ".
+- Lịch: không có nút .ics trong form công việc. Nút "Xuất lịch" trên thanh lịch xuất 1 file .ics: chọn Từ hôm nay / Toàn bộ, Công việc & lịch họp, Hạn HĐ & kỳ thu tiền, Follow-up Sales, Gồm việc đã hoàn thành; theo account đang chọn. UID cố định (`task-/doc-/ins-/opp-<id>@aron-sales`).
 - Nút + của Checklist công việc: mở form việc mới như Tạo mới → Lịch làm việc; nếu ô nhập đã có chữ thì điền sẵn theo câu đó. Enter trong ô vẫn là thêm nhanh.
 - Icon mọi nút cùng một kiểu nét (stroke, góc bo). Không dùng ký hiệu đơn lẻ như dấu ✓ trơn.
 

@@ -42,7 +42,7 @@ PAGES.cal={
  render(){
   const T=scopeTasks(),od=T.filter(t=>!t.done&&t.date&&t.date<TODAY).length,td=T.filter(t=>!t.done&&t.date===TODAY).length,mt=T.filter(t=>!t.done&&t.type==="meet"&&t.date>=TODAY&&t.date<=addDays(TODAY,7)).length;
   $("#page").innerHTML=topHTML("Lịch & Ghi chú")+`<div class="kpis k4 num" style="margin-bottom:16px">${[["o",IC.check,"Việc hôm nay",td,"chưa hoàn thành"],["r",IC.alert,"Việc quá hạn",od,od?"cần xử lý ngay":"không có",od?"r":""],["n",IC.people,"Lịch họp 7 ngày tới",mt,"cuộc họp"],["g",IC.check,"Đã hoàn thành",T.filter(t=>t.done).length,"tổng số việc đã xong"]].map(([c,i,l,v,s,st])=>`<div class="kpi ${st||""}" style="border:1px solid var(--line2)"><div class="ic ${c}">${i}</div><div class="kt"><span>${l}</span><b>${v}</b><small>${s}</small></div></div>`).join("")}</div>
-  <div class="calw"><section class="panel" style="overflow:hidden"><div class="calh"><button class="btn icon" id="cprev" aria-label="Trước">${IC.left}</button><button class="btn sm" id="ctoday">Hôm nay</button><button class="btn icon" id="cnext" aria-label="Sau">${IC.right}</button><h2>${calTitle()}</h2><div class="sp"></div><label class="ck" style="font-size:12.5px"><input type="checkbox" id="csys" ${CAL.sys?"checked":""}>Hiện hạn hợp đồng & thu tiền</label><div class="seg" id="cseg"><button data-v="month">Tháng</button><button data-v="week">Tuần</button></div></div>
+  <div class="calw"><section class="panel" style="overflow:hidden"><div class="calh"><button class="btn icon" id="cprev" aria-label="Trước">${IC.left}</button><button class="btn sm" id="ctoday">Hôm nay</button><button class="btn icon" id="cnext" aria-label="Sau">${IC.right}</button><h2>${calTitle()}</h2><div class="sp"></div><label class="ck" style="font-size:12.5px"><input type="checkbox" id="csys" ${CAL.sys?"checked":""}>Hiện hạn HĐ & thu tiền</label><div class="seg" id="cseg"><button data-v="month">Tháng</button><button data-v="week">Tuần</button></div><button class="btn sm" id="cexp" title="Xuất lịch ra file .ics để nhập vào Outlook, Google Calendar, Apple Calendar">${IC_DL}<span class="lbl">Xuất lịch</span></button></div>
   <div id="cbody">${CAL.view==="week"?weekHTML():monthHTML()}</div><div class="legend" style="padding:10px 16px"><span><i class="ch task" style="display:inline-block;width:12px;height:10px;padding:0"></i>Công việc</span><span><i class="ch meet" style="display:inline-block;width:12px;height:10px;padding:0"></i>Lịch họp</span><span><i class="ch sys" style="display:inline-block;width:12px;height:10px;padding:0"></i>Hạn hợp đồng / thu tiền</span><span class="hide-m">Kéo thả để dời lịch. Bấm vào ngày trống để thêm nhanh.</span></div></section>
   <aside class="panel"><div class="ph"><h2>Checklist công việc</h2></div>${canEdit()?`<div class="qadd"><input id="qadd" placeholder="vd: Họp BGPVN thứ 6 9h30" aria-label="Thêm nhanh"><button class="btn org icon" id="qgo" aria-label="Thêm">${IC.plus}</button></div><div class="muted" style="font-size:11.5px;padding:6px 14px 0">Hiểu được: hôm nay, mai, thứ 2–7, CN, 25/12, 9h, 14h30, mã account, "họp…"</div>`:""}<div class="cl-list" id="clist">${checklistHTML()}</div><div class="ph nt-h"><h2>Ghi chú</h2><span class="muted">${DB.notes.length||""}</span><div class="sp"></div>${canEdit()?`<button class="btn org icon" id="ntAdd" aria-label="Ghi chú mới">${IC.plus}</button>`:""}</div><div class="nt-list">${notesHTML()}</div></aside></div>`;
   bindTop();this.bind();
@@ -52,6 +52,7 @@ PAGES.cal={
   const mv=n=>{CAL.cur=CAL.view==="month"?addMonths(CAL.cur.slice(0,8)+"01",n):addDays(CAL.cur,7*n);this.render()};
   $("#cprev").onclick=()=>mv(-1);$("#cnext").onclick=()=>mv(1);$("#ctoday").onclick=()=>{CAL.cur=TODAY;this.render()};
   $$("#cseg button").forEach(b=>{b.classList.toggle("on",b.dataset.v===CAL.view);b.onclick=()=>{CAL.view=b.dataset.v;lsSet("aron_calv",CAL.view);this.render()}});
+  $("#cexp").onclick=icsModal;
   $("#csys").onchange=e=>{CAL.sys=e.target.checked;lsSet("aron_calsys",CAL.sys?"1":"0");this.render()};
   const qa=$("#qadd");if(qa){const add=()=>{const v=qa.value.trim();if(!v)return;const t=parseQuick(v);DB.tasks.push(t);commit();toast(`Đã thêm: ${t.title}${t.date?" · "+dmy(t.date):""}${t.time?" "+t.time:""}`);setTimeout(()=>$("#qadd")&&$("#qadd").focus(),0)};qa.onkeydown=e=>{if(e.key==="Enter")add()};$("#qgo").onclick=()=>{const v=qa.value.trim();taskDrawer(null,v?parseQuick(v):{type:"task",accountId:UI.acc!=="ALL"?UI.acc:"",date:TODAY})}}
   $$("[data-pct]").forEach(r=>{const box=r.parentNode,out=box.querySelector("output");
@@ -140,7 +141,7 @@ function taskDrawer(t0,preset){
  </div>
  <div class="sec" style="margin-top:16px"><h4>Checklist con</h4><div id="subs"></div>${ro?"":`<button class="btn sm" id="sadd" type="button">${IC.plus}Thêm mục</button>`}</div>
  <div class="sec"><h4>Ghi chú</h4><div class="f"><textarea name="notes" rows="3" ${dis}>${esc(t.notes||"")}</textarea></div></div>
- </div><div class="df">${ro?"":`<button class="btn pri" id="tsave">${isNew?"Thêm":"Lưu"}</button>${isNew?"":`<button class="btn" id="tmov">Dời sang mai</button><button class="btn" id="tics" title="Tải file .ics để thêm vào Outlook / Google Calendar">${IC.cal}<span class="lbl">.ics</span></button>`}<div class="sp"></div>${isNew?"":'<button class="btn dan" id="tdel">Xóa</button>'}`}</div>`);
+ </div><div class="df">${ro?"":`<button class="btn pri" id="tsave">${isNew?"Thêm":"Lưu"}</button>${isNew?"":`<button class="btn" id="tmov">Dời sang mai</button>`}<div class="sp"></div>${isNew?"":'<button class="btn dan" id="tdel">Xóa</button>'}`}</div>`);
  const F=$("#tf"),v=n=>F.querySelector(`[name=${n}]`);
  {const r=v("pct"),dn=v("done");if(r){const box=r.parentNode,out=box.querySelector("output"),upd=()=>{out.textContent=r.value+"%";box.style.setProperty("--p",r.value+"%")};r.oninput=()=>{upd();if(dn)dn.checked=+r.value===100};if(dn)dn.addEventListener("change",()=>{if(dn.checked)r.value=100;else if(+r.value===100)r.value=90;upd()})}}
  const setType=k=>{t.type=k;$$("#tty button").forEach(b=>b.classList.toggle("on",b.dataset.t===k));F.querySelectorAll("[data-meet]").forEach(x=>x.hidden=k!=="meet")};setType(t.type);
@@ -154,12 +155,46 @@ function taskDrawer(t0,preset){
  $("#dx").onclick=closeDrawer;
  const sv=$("#tsave");if(sv)sv.onclick=()=>{const o=read();if(!o.title)return toast("Nhập tiêu đề");Object.assign(t,o);if(isNew)DB.tasks.push(t);else Object.assign(t0,t);closeDrawer();commit();toast(isNew?"Đã thêm":"Đã lưu")};
  const mvb=$("#tmov");if(mvb)mvb.onclick=()=>{Object.assign(t0,read());t0.date=addDays(t0.date||TODAY,1);closeDrawer();commit();toast("Đã dời sang "+dmy(t0.date))};
- const ic=$("#tics");if(ic)ic.onclick=()=>downloadICS(Object.assign({},t,read()));
  const dl=$("#tdel");if(dl)dl.onclick=()=>confirmBox("Xóa "+(t.type==="meet"?"lịch họp":"công việc")+"?",t.title,"Xóa",()=>{DB.tasks=DB.tasks.filter(x=>x.id!==t.id);closeModal();closeDrawer();commit();toast("Đã xóa")},true);
 }
-function downloadICS(t){
- if(!t.date)return toast("Chọn ngày trước");
- const d=t.date.replace(/-/g,""),st=t.time?d+"T"+t.time.replace(":","")+"00":d,en=t.time?(()=>{const[h,m]=t.time.split(":").map(Number),x=h*60+m+(+t.dur||30);return d+"T"+p2(Math.floor(x/60)%24)+p2(x%60)+"00"})():addDays(t.date,1).replace(/-/g,"");
- const a=accById(t.accountId),body=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ARON//Sales Management//VI","BEGIN:VEVENT","UID:"+t.id+"@aron-sales","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",(t.time?"DTSTART;TZID=Asia/Ho_Chi_Minh:":"DTSTART;VALUE=DATE:")+st,(t.time?"DTEND;TZID=Asia/Ho_Chi_Minh:":"DTEND;VALUE=DATE:")+en,"SUMMARY:"+(t.title+(a?" · "+a.id:"")).replace(/[,;]/g,"\\$&"),"LOCATION:"+(t.location||"").replace(/[,;]/g,"\\$&"),"DESCRIPTION:"+((t.attendees?"Tham dự: "+t.attendees+"\\n":"")+(t.notes||"")).replace(/\n/g,"\\n").replace(/[,;]/g,"\\$&"),"END:VEVENT","END:VCALENDAR"].join("\r\n");
- const b=new Blob([body],{type:"text/calendar"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download=(t.title||"lich-hop").replace(/[^\w\-]+/g,"-").slice(0,40)+".ics";document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},500);
+/* ===== Xuất lịch .ics (RFC 5545) cho Outlook / Google / Apple ===== */
+const IC_DL=S('<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>',16);
+const ICS_UI={from:"today",task:true,sys:true,fu:true,done:false};
+function icsText(s){return String(s==null?"":s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
+function icsFold(line){const enc=new TextEncoder();if(enc.encode(line).length<=75)return line;const out=[];let cur="",n=0;for(const ch of line){const b=enc.encode(ch).length;if(n+b>(out.length?74:75)){out.push(cur);cur="";n=0}cur+=ch;n+=b}out.push(cur);return out.join("\r\n ")}
+function icsEvents(o){
+ const ev=[],from=o.from==="today"?TODAY:"";
+ const dt=d=>d.replace(/-/g,""),allday=(d)=>({s:"DTSTART;VALUE=DATE:"+dt(d),e:"DTEND;VALUE=DATE:"+dt(addDays(d,1))});
+ const inAcc=x=>UI.acc==="ALL"||x.accountId===UI.acc;
+ if(o.task)DB.tasks.filter(inAcc).forEach(t=>{if(!t.date||(t.done&&!o.done)||(from&&t.date<from))return;const a=accById(t.accountId);let s,e;
+  if(t.time){const[h,m]=t.time.split(":").map(Number),x=h*60+m+(+t.dur||30),ed=x>=1440?addDays(t.date,1):t.date;s="DTSTART;TZID=Asia/Ho_Chi_Minh:"+dt(t.date)+"T"+p2(h)+p2(m)+"00";e="DTEND;TZID=Asia/Ho_Chi_Minh:"+dt(ed)+"T"+p2(Math.floor(x/60)%24)+p2(x%60)+"00"}else({s,e}=allday(t.date));
+  ev.push({uid:"task-"+t.id,s,e,sum:(t.type==="meet"?"Họp: ":"")+t.title+(a?" · "+a.id:"")+(t.done?" (đã xong)":""),loc:t.location||"",desc:[t.attendees?"Thành phần: "+t.attendees:"",+t.pct&&!t.done?"Tiến độ: "+t.pct+"%":"",t.notes||""].filter(Boolean).join("\n")})});
+ if(o.sys)DB.docs.filter(inAcc).forEach(d=>{if(!live(d))return;const a=accById(d.accountId),nm=(d.code||d.name)+(a?" · "+a.id:""),end=effectiveEnd(d);
+  if(end&&(!from||end>=from))ev.push({uid:"doc-"+d.id+"-end",...allday(end),sum:"Hết hạn: "+nm,loc:"",desc:d.name||""});
+  installments(d).forEach(i=>{const left=i.amount-i.paid;if(left>0&&i.due&&(!from||i.due>=from))ev.push({uid:"ins-"+d.id+"-"+i.k,...allday(i.due),sum:"Thu kỳ "+i.k+": "+nm+" · "+short(left),loc:"",desc:"Còn phải thu "+fmt(left)+" đ"})})});
+ if(o.fu)(DB.opps||[]).forEach(p=>{if(!p.nextDue||!["lead","contact","proposal","nego"].includes(p.stage)||(UI.acc!=="ALL"&&p.accountId!==UI.acc)||(from&&p.nextDue<from))return;
+  ev.push({uid:"opp-"+p.id,...allday(p.nextDue),sum:"Follow-up: "+(p.title||p.prospect||"")+(p.accountId?" · "+p.accountId:""),loc:"",desc:p.nextStep||""})});
+ return ev;
+}
+function icsBuild(ev){
+ const now=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ARON//Sales x Account//VI","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:ARON Sales","X-WR-TIMEZONE:Asia/Ho_Chi_Minh",
+  "BEGIN:VTIMEZONE","TZID:Asia/Ho_Chi_Minh","BEGIN:STANDARD","DTSTART:19700101T000000","TZOFFSETFROM:+0700","TZOFFSETTO:+0700","TZNAME:ICT","END:STANDARD","END:VTIMEZONE"];
+ ev.forEach(x=>{L.push("BEGIN:VEVENT","UID:"+x.uid+"@aron-sales","DTSTAMP:"+now,x.s,x.e,"SUMMARY:"+icsText(x.sum));if(x.loc)L.push("LOCATION:"+icsText(x.loc));if(x.desc)L.push("DESCRIPTION:"+icsText(x.desc));L.push("TRANSP:"+(x.uid.startsWith("task-")?"OPAQUE":"TRANSPARENT"),"END:VEVENT")});
+ L.push("END:VCALENDAR");return L.map(icsFold).join("\r\n")+"\r\n";
+}
+function icsModal(){
+ const o=ICS_UI,acc=UI.acc!=="ALL"?accById(UI.acc):null;
+ const cnt=()=>icsEvents(o).length;
+ const draw=()=>{openModal(`<h3>${IC_DL} Xuất lịch</h3><p>File .ics nhập được vào Outlook, Google Calendar, Apple Calendar.${acc?` Chỉ account <b>${esc(acc.id)}</b> (đang chọn).`:""}</p>
+  <div class="f" style="margin:10px 0"><label>Khoảng thời gian</label><div class="seg" id="icsf"><button data-v="today" class="${o.from==="today"?"on":""}">Từ hôm nay</button><button data-v="all" class="${o.from==="all"?"on":""}">Toàn bộ</button></div></div>
+  <div class="icsck">${[["task","Công việc & lịch họp"],["sys","Hạn hợp đồng & kỳ thu tiền"],["fu","Follow-up Sales"],["done","Gồm việc đã hoàn thành"]].map(([k,l])=>`<label class="ck"><input type="checkbox" data-ik="${k}" ${o[k]?"checked":""} ${k==="done"&&!o.task?"disabled":""}>${l}</label>`).join("")}</div>
+  <p class="muted" style="font-size:12px;margin:10px 0 0">Outlook / Apple: mở file vừa tải. Google Calendar: Cài đặt → Nhập và xuất → Nhập. Nên nhập vào một lịch riêng để lần sau xóa lịch cũ rồi nhập lại.</p>
+  <div class="mrow"><button class="btn" id="icsx">Hủy</button><button class="btn org" id="icsok">${IC_DL}Xuất ${cnt()} sự kiện</button></div>`);
+  $$("#icsf button").forEach(b=>b.onclick=()=>{o.from=b.dataset.v;draw()});
+  $$("[data-ik]").forEach(c=>c.onchange=()=>{o[c.dataset.ik]=c.checked;draw()});
+  $("#icsx").onclick=closeModal;
+  $("#icsok").onclick=()=>{const ev=icsEvents(o);if(!ev.length)return toast("Không có sự kiện nào để xuất");
+   const b=new Blob([icsBuild(ev)],{type:"text/calendar;charset=utf-8"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="aron-lich"+(acc?"-"+acc.id:"")+"-"+TODAY.replace(/-/g,"")+".ics";document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},800);closeModal();toast("Đã xuất "+ev.length+" sự kiện")}};
+ draw();
 }

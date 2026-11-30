@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.21. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 30/11/2026, bản 1.0.22. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -32,7 +32,8 @@ Cập nhật: 30/11/2026, bản 1.0.21. Sửa tính năng nào thì cập nhật
 ## Lịch & Ghi chú (`cal.js`)
 - 4 KPI: hôm nay, quá hạn, họp 7 ngày, đã xong. Lịch Tháng / Tuần, hiện hạn HĐ + kỳ thu + follow-up, kéo thả dời lịch, bấm ngày trống để thêm.
 - Checklist + nhập nhanh tiếng Việt tự nhiên (Enter = thêm nhanh; nút + = mở form việc mới, điền sẵn theo câu đã gõ). Thanh tiến độ kéo nhanh nấc 10% ở từng việc (`pct`), 100% = hoàn thành.
-- Ghi chú nhanh (`DB.notes`): khung "Ghi chú" dưới Checklist; bấm để sửa/xóa. Việc: Công việc / Lịch họp, giờ, thời lượng, địa điểm, thành phần, account, văn bản, ưu tiên, checklist con, dời sang mai, xuất .ics.
+- Ghi chú nhanh (`DB.notes`): khung "Ghi chú" dưới Checklist; bấm để sửa/xóa. Việc: Công việc / Lịch họp, giờ, thời lượng, địa điểm, thành phần, account, văn bản, ưu tiên, checklist con, dời sang mai.
+- Nút "Xuất lịch" trên thanh lịch: 1 file .ics (công việc & lịch họp, hạn HĐ & kỳ thu, follow-up; từ hôm nay / toàn bộ; theo account đang chọn) cho Outlook / Google / Apple.
 
 ## Log tác vụ (`logs.js`)
 - 4 KPI: tổng năm, tháng này, chờ hoàn ứng, chứng từ. Liên kết thư mục OneDrive (Chrome/Edge desktop).
@@ -69,3 +70,4 @@ Cập nhật: 30/11/2026, bản 1.0.21. Sửa tính năng nào thì cập nhật
 - 1.0.19 (30/11): trang Email thông báo, Apps Script đọc công tắc + ghi nhật ký `aron_mail_log`, nháp không gửi email.
 - 1.0.20 (30/11): Xem lại MK admin đã đặt (Vault, tự hủy khi người dùng đổi MK), ô Tên rộng hơn, trang Quản trị 1 cột, căn nút Gỡ.
 - 1.0.21 (30/11): bỏ Apps Script, email gửi từ Supabase (cron mỗi giờ + Brevo), quy tắc gửi chỉnh trong app (giờ, ngày, loại, mốc, giới hạn), thêm loại kỳ sắp đến hạn / việc trong ngày / follow-up; thanh tiến độ % cho Checklist.
+- 1.0.22 (30/11): bỏ nút .ics trong form công việc, thêm "Xuất lịch" toàn bộ ra 1 file .ics chuẩn RFC 5545 (múi giờ VN, UID cố định).
