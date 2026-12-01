@@ -24,6 +24,8 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Lịch: không có nút .ics trong form công việc. Nút "Xuất lịch" trên thanh lịch xuất 1 file .ics: chọn Từ hôm nay / Toàn bộ, Công việc & lịch họp, Hạn HĐ & kỳ thu tiền, Follow-up Sales, Gồm việc đã hoàn thành; theo account đang chọn. UID cố định (`task-/doc-/ins-/opp-<id>@aron-sales`).
 - Nút + của Checklist công việc: mở form việc mới như Tạo mới → Lịch làm việc; nếu ô nhập đã có chữ thì điền sẵn theo câu đó. Enter trong ô vẫn là thêm nhanh.
 - Icon mọi nút cùng một kiểu nét (stroke, góc bo). Không dùng ký hiệu đơn lẻ như dấu ✓ trơn.
+- Không để 2 icon na ná nhau cho 2 nghĩa khác nhau. Thêm icon mới thì so với bảng icon hiện có.
+- Sơ đồ: khung account nền xám nhạt; key account = nền cam rất nhạt + viền cam mảnh + sao cam (không dùng nền navy đậm).
 
 ## Đăng nhập & quản trị
 - Màn đăng nhập:
@@ -76,11 +78,11 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
   - Hoàn tất app tự đặt khi thu đủ các kỳ.
 - Nhắc việc có nhóm "Chưa cập nhật Đã ký?". Nhóm này gom văn bản vẫn "Đang trao đổi" hoặc là nháp nhưng đã có dấu hiệu đã ký: có ngày ký, đã tới ngày hiệu lực, đã thu tiền, hoặc đã tới hạn thu.
 - Luồng văn bản:
-  - Trạng thái hợp đồng là icon nhỏ, không dùng chấm tròn: Đã ký = bút có dấu check (xanh dương); Go-live = chữ LIVE đỏ nhấp nháy (như live thời sự); Chưa ký = bút + dòng ký trống (xám); Hoàn tất = vòng tròn check xanh lá; Đã dừng (gồm Hủy và Tạm dừng) = dấu X màu cam. Không dùng chữ "Đã hủy" trong chú thích.
+  - Trạng thái hợp đồng là icon nhỏ, không dùng chấm tròn. Chú thích theo thứ tự: Chưa ký = đồng hồ cát (xám) → Đã ký = bút có dấu check (xanh lá) → Go-live = chữ LIVE đỏ nhấp nháy (như live thời sự) → Hoàn tất = vòng tròn check xanh lá → Đã dừng (gồm Hủy và Tạm dừng) = dấu X màu cam trong vòng tròn. Không dùng chữ "Đã hủy" trong chú thích.
   - Dưới tiêu đề "Luồng hợp đồng" có dòng chú thích các icon trạng thái. Chỉ hiện khi đang có icon (Danh sách của 1 account, hoặc Sơ đồ).
   - Icon trạng thái đặt ngay trước mã hợp đồng. Icon loại văn bản là hình riêng, không lẫn với icon trạng thái.
   - Văn bản đã hủy: cả dòng mờ.
-  - Có file đính kèm thì hiện icon nhỏ màu nhạt ngay sau mã văn bản, rê chuột thì sáng lên. 1 file: bấm là mở xem luôn. Nhiều file: hiện danh sách để chọn. Trên điện thoại, PDF mở bằng nút "Mở file".
+  - Có file đính kèm thì hiện icon kẹp giấy nhỏ màu nhạt ngay sau mã văn bản (không dùng hình tờ giấy để khỏi lẫn với icon loại văn bản); mã dài thì cắt "…" để icon luôn nằm trong khung, rê chuột thì sáng lên. 1 file: bấm là mở xem luôn. Nhiều file: hiện danh sách để chọn. Trên điện thoại, PDF mở bằng nút "Mở file".
 - File văn bản: "Bản đã ký" và "Tài liệu liên quan". Giới hạn 25 MB/file.
 - Ô ngày: dd/mm/yyyy, gõ liền được. Gõ `1/8/26` cũng hiểu. Ngày không có thật thì viền đỏ và không cho lưu.
 

@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=39`, `aron-v39`, `1.0.38`.
+- Hiện tại: `?v=40`, `aron-v40`, `1.0.39`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -88,7 +88,8 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
 - Ô ngày luôn hiển thị dd/mm/yyyy và gõ liền được (01082026 → 01/08/2026). Code vẫn đọc/ghi `value` dạng ISO qua enhancer, không cần xử lý riêng.
 - Icon vẽ bằng `S(path,size)`: viewBox 24, nét stroke cùng một kiểu.
   - Loại văn bản dùng icon `.mk` (CSS mask): Hợp đồng = giấy có chữ ký, Phụ lục = giấy có dấu +, CR miễn phí = hộp quà, Nháp = giấy viền đứt + bút.
-  - Trạng thái hợp đồng dùng icon nhỏ `.sti` (`lifeOf`, `stDot`, `SLEG` trong core.js), không dùng chấm tròn: Đã ký = bút + check (xanh dương), Go-live = chữ LIVE đỏ nhấp nháy, Chưa ký = bút + dòng ký trống (xám), Hoàn tất = vòng tròn check (xanh lá), Đã dừng (Hủy / Tạm dừng) = dấu X cam. Văn bản Hủy vẫn mờ cả dòng.
+  - Trạng thái hợp đồng dùng icon nhỏ `.sti` (`lifeOf`, `stDot`, `SLEG` trong core.js), không dùng chấm tròn. Thứ tự chú thích: Chưa ký = đồng hồ cát (xám) → Đã ký = bút + check (xanh lá) → Go-live = chữ LIVE đỏ nhấp nháy → Hoàn tất = vòng tròn check (xanh lá) → Đã dừng (Hủy / Tạm dừng) = X trong vòng tròn (cam). Văn bản Hủy vẫn mờ cả dòng.
+  - Không dùng 2 icon cùng dáng cho 2 nghĩa khác nhau (đã rà ở 1.0.39): file đính kèm = kẹp giấy (khác icon loại văn bản), Nạp dữ liệu mẫu = bình thí nghiệm (khác Xuất lịch = mũi tên tải), Xuất báo cáo = biểu đồ cột (khác icon văn bản), trạng thái không dùng bút chì trơn (nút Sửa) hay X trơn (nút Đóng).
 - Chữ trên UI: tiếng Việt, ngắn. Không đưa gợi ý áp đặt (kiểu "4 kỳ theo quý"). Mô tả chỉ nói chức năng.
 - Chi tiết các quyết định UI anh đã chốt: @docs/decisions.md
 

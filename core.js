@@ -118,8 +118,8 @@ function autoStatus(d){if(d.draft||d.status==="Cancelled"||docValue(d)<=0)return
 const stOpts=(d,val)=>STATUSES.map(k=>`<option value="${k}" ${val===k?"selected":""} ${k==="Completed"&&docValue(d)>0&&val!=="Completed"?"disabled":""}>${esc(STATUS_VI[k])}${k==="Completed"&&docValue(d)>0?" (tự động khi thu đủ)":""}</option>`).join("");
 /* chấm trạng thái ở đề mục hợp đồng */
 /* Trạng thái hợp đồng: icon nhỏ (không dùng chấm tròn)
-   Đã ký = bút + dấu check (xanh dương) · Go-live = chữ LIVE đỏ nhấp nháy · Chưa ký = bút + dòng ký trống (xám)
-   Hoàn tất = vòng tròn check (xanh lá) · Đã dừng (hủy / tạm dừng) = dấu X (cam) */
+   Đã ký = bút + dấu check (xanh lá) · Go-live = chữ LIVE đỏ nhấp nháy · Chưa ký = đồng hồ cát (xám)
+   Hoàn tất = vòng tròn check (xanh lá) · Đã dừng (hủy / tạm dừng) = dấu X trong vòng tròn (cam). Không trùng dáng nút Sửa / Đóng / icon Nháp. */
 function lifeOf(d){
  if(d.status==="Cancelled")return{c:"stop",t:"Đã dừng · đã hủy"};
  if(d.status==="Pending")return{c:"stop",t:"Đã dừng · tạm dừng"};
@@ -131,12 +131,12 @@ function lifeOf(d){
 }
 const ST_IC={
  sign:S('<path d="M4 16.6 13.8 6.8l3.4 3.4L7.4 20H4z"/><path d="m12.2 8.4 3.4 3.4"/><path d="m14.2 18.3 2 2 4.1-4.1"/>',14),
- wait:S('<path d="M12.8 4.2 16.3 7.7 8.8 15.2H5.3v-3.5z"/><path d="M3.5 20h2.6M9.2 20h2.6M14.9 20h2.6M20.4 20h.1"/>',14),
+ wait:S('<path d="M7 3.5h10M7 20.5h10"/><path d="M8.2 3.5c0 4.2 3.8 5.3 3.8 8.5s-3.8 4.3-3.8 8.5M15.8 3.5c0 4.2-3.8 5.3-3.8 8.5s3.8 4.3 3.8 8.5"/>',14),
  done:S('<circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.3 2.6 2.6 5-5.2"/>',14),
- stop:S('<path d="M7 7l10 10M17 7 7 17"/>',14)};
+ stop:S('<circle cx="12" cy="12" r="8.6"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>',14)};
 const stIc=c=>c==="live"?'<b>LIVE</b>':ST_IC[c];
 const stDot=d=>{const l=lifeOf(d);return`<i class="sti s-${l.c}" title="${l.t}" aria-label="${l.t}" role="img">${stIc(l.c)}</i>`};
-const SLEG=[["sign","Đã ký","Đã ký, còn hiệu lực hoặc chưa hoàn tất"],["live","Go-live","Đã go-live, hợp đồng chưa hết hạn"],["wait","Chưa ký","Đang trao đổi / bản nháp, chưa ký"],["done","Hoàn tất","Đã thu đủ các đợt"],["stop","Đã dừng","Hợp đồng đã hủy hoặc tạm dừng"]];
+const SLEG=[["wait","Chưa ký","Đang trao đổi / bản nháp, chưa ký"],["sign","Đã ký","Đã ký, còn hiệu lực hoặc chưa hoàn tất"],["live","Go-live","Đã go-live, hợp đồng chưa hết hạn"],["done","Hoàn tất","Đã thu đủ các đợt"],["stop","Đã dừng","Hợp đồng đã hủy hoặc tạm dừng"]];
 const stLegend=()=>`<div class="sleg" aria-label="Chú thích trạng thái hợp đồng">${SLEG.map(([c,l,t])=>`<span title="${t}"><i class="sti s-${c}" aria-hidden="true">${stIc(c)}</i>${l}</span>`).join("")}</div>`;
 /* nhắc: văn bản vẫn "Đang trao đổi" / nháp nhưng dấu hiệu đã ký (có ngày ký, đã tới ngày hiệu lực, đã thu tiền, tới hạn thu) */
 function signHint(d){
@@ -547,7 +547,7 @@ function viewFile(f,onRemove){
  }).catch(e=>{const b=$("#evb");if(b)b.textContent=e.message});
 }
 /* nút mở xem nhanh ở dòng luồng văn bản: 1 file mở luôn, nhiều file hiện danh sách */
-const fileBtn=d=>{const n=(d.files||[]).length;return n?`<button type="button" class="fbtn" data-vf="${d.id}" aria-haspopup="${n>1?"menu":"dialog"}" aria-expanded="false" title="${n>1?`Xem ${n} file đính kèm`:"Mở xem: "+esc(d.files[0].name)}" aria-label="Mở xem file đính kèm">${S(IC_FILE,14)}${n>1?`<b>${n}</b>`:""}</button>`:""};
+const fileBtn=d=>{const n=(d.files||[]).length;return n?`<button type="button" class="fbtn" data-vf="${d.id}" aria-haspopup="${n>1?"menu":"dialog"}" aria-expanded="false" title="${n>1?`Xem ${n} file đính kèm`:"Mở xem: "+esc(d.files[0].name)}" aria-label="Mở xem file đính kèm">${S(CLIP,14)}${n>1?`<b>${n}</b>`:""}</button>`:""};
 function openDocFiles(id,anchor){
  const d=DB.docs.find(x=>x.id===id);if(!d||!(d.files||[]).length)return;
  const fs=[...d.files].sort((a,b)=>(a.cat==="sign"?0:1)-(b.cat==="sign"?0:1));
@@ -881,7 +881,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.38",date:"2026-12-01"};
+const APP={ver:"1.0.39",date:"2026-12-01"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

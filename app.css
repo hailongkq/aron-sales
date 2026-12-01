@@ -215,11 +215,13 @@ svg{flex:none}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:8px 11px;min-width:170px;max-width:240px;cursor:pointer;flex:none;transition:border-color .15s,box-shadow .15s}
 .card:hover{border-color:var(--pri);box-shadow:var(--shadow)}
 .card.draft{border-style:dashed}
-.card.accn{background:var(--navy);border-color:var(--navy);color:#fff}
-.card.accn.key{box-shadow:inset 3px 0 0 var(--org)}
+.card.accn{background:var(--sunk);border-color:var(--line);color:var(--ink)}
+.card.accn .c1{font-size:13.5px}
+.card.accn.key{background:color-mix(in srgb,var(--org) 8%,var(--surface));border-color:color-mix(in srgb,var(--org) 42%,var(--line))}
+.card.accn.key .c1 svg{color:var(--org)}
 .card .c1{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px}
 .card .c2{font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card.accn .c2{color:#c6c3f0}
+.card.accn .c2{color:var(--mute)}
 .card .c3{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:12px;align-items:center}
 .card .cnt{font-size:11px;color:var(--mute);border:1px solid var(--line);background:var(--sunk);border-radius:99px;padding:0 7px;margin-left:auto;cursor:pointer}
 
@@ -927,16 +929,17 @@ a.btn{text-decoration:none}
 /* ===== Icon trạng thái hợp đồng ===== */
 .sti{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:6px;vertical-align:middle;position:relative;top:-1px;font-style:normal;line-height:1}
 .sti svg{display:block}
-.sti.s-sign{color:#2f6fe4}
+.sti.s-sign{color:#1f9d5c}
 .sti.s-wait{color:var(--mute)}
 .sti.s-done{color:#1f9d5c}
 .sti.s-stop{color:var(--org)}
-.sti.s-stop svg{stroke-width:2.6}
 .sti.s-live b{display:inline-block;font:800 9px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;color:#fff;background:#e0242a;padding:2.5px 4px 2px;border-radius:3px;animation:stlive 1.3s ease-in-out infinite}
 @keyframes stlive{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(224,36,42,.45)}50%{opacity:.5;box-shadow:0 0 0 3px rgba(224,36,42,0)}}
 @media (prefers-reduced-motion:reduce){.sti.s-live b{animation:none}}
-[data-theme=dark] .sti.s-sign{color:#6ea2ff}
+[data-theme=dark] .sti.s-sign{color:#3cc47c}
 [data-theme=dark] .sti.s-done{color:#3cc47c}
 .sleg .sti{margin-right:5px;top:0}
 .card.accn .sti,.card .c1 .sti{margin-right:5px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sti.s-sign{color:#6ea2ff}:root:not([data-theme="light"]) .sti.s-done{color:#3cc47c}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sti.s-sign{color:#3cc47c}:root:not([data-theme="light"]) .sti.s-done{color:#3cc47c}}
+.card .c1 .c1c{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .c1>.sti,.card .c1>.mk,.card .c1>.fbtn,.card .c1>.cnt{flex:none}

@@ -5,10 +5,10 @@ const LIB={xlsx:"https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"
 const _libs={};
 function needLib(k){if(!_libs[k])_libs[k]=[].concat(LIB[k]).reduce((p,u)=>p.then(()=>loadScript(u)),Promise.resolve()).catch(e=>{delete _libs[k];throw e});return _libs[k]}
 function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-const IC_REP=S('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-6M15 17v-2"/>');
+const IC_REP=S('<path d="M4 20.5h16"/><path d="M7 16.5v-5M12 16.5V5.5M17 16.5v-8"/>');
 const IC_XLS=S('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/>');
 const IC_DEL=S('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>');
-const IC_DEMO=S('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>');
+const IC_DEMO=S('<path d="M9 3.5h6M10 3.5V9l-4.8 9.4A1.7 1.7 0 0 0 6.7 21h10.6a1.7 1.7 0 0 0 1.5-2.6L14 9V3.5"/><path d="M7.6 15.5h8.8"/>');
 const canWipe=()=>canEdit()&&(Store.mode!=="supabase"||Store.isAdmin);
 const RC={navy:"#221E5F",org:"#F4811F",ink:"#1D1B3A",mute:"#6B6A85",line:"#DCDDE8",soft:"#F4F4FA",zebra:"#F9F9FC",band:"#ECEBF7",green:"#1E8E5A",red:"#C8352B",amber:"#B26A00",s1:"#4A44A8",s2:"#F4811F"};
 const ST_COLOR={Completed:RC.green,GoLive:RC.green,Cancelled:"#8A8AA0",Processing:RC.navy,Signed:RC.navy,Testing:RC.amber,Confirming:RC.amber,Pending:RC.amber,Discussing:RC.mute};
