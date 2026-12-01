@@ -70,7 +70,7 @@ const KINDS=["Implementation","Maintenance","Subscription","Outsourcing","Oracle
 const KIND_VI={Implementation:"Triển khai",Maintenance:"Bảo trì",Subscription:"Thuê bao",Outsourcing:"Outsourcing","Oracle License":"Oracle License"};
 const STATUSES=["Discussing","Signed","Processing","Testing","GoLive","Completed","Pending","Cancelled"];
 const STATUS_VI={Discussing:"Đang trao đổi",Drafted:"Đã soạn",Signed:"Đã ký",Processing:"Đang triển khai",Testing:"SIT/UAT",GoLive:"Go-live",Confirming:"SIT/UAT",Completed:"Hoàn tất",Pending:"Tạm dừng",Cancelled:"Hủy"};
-const RENEWALS=["No","3 months","6 months","12 months","24 months","36 months"];
+const RENEWALS=["No","3 months","6 months","12 months","24 months","36 months"],RENEW_LBL={No:"Không","3 months":"3 tháng","6 months":"6 tháng","12 months":"12 tháng","24 months":"24 tháng","36 months":"36 tháng"};
 const INDUSTRIES=["Năng lượng","Sản xuất","Hóa chất & phân bón","Giấy & bao bì","Y tế & dược","Thương mại & phân phối","Logistics","Xây dựng & BĐS","Tài chính","Công nghệ","Dịch vụ","Khác"];
 const markCls=d=>(d.type==="CR (FOC)"?"FOC":d.type)+(d.draft?" draft":"");
 const isDraft=d=>!!d.draft;
@@ -156,7 +156,7 @@ function demoDB(){
  const foc=D({parentId:c2.id,type:"CR (FOC)",code:"CR-08",name:"Sửa mẫu in phiếu xuất kho",kind:"Maintenance",signDate:addDays(t,-30)});
  const dr=D({parentId:c2.id,type:"Appendix",draft:true,status:"Discussing",code:"AMS-PL02 (nháp)",name:"Gia hạn AMS năm tiếp theo",kind:"Maintenance",value:8.2e8,terms:"25-25-25-25"});
  const c3=D({accountId:B,code:"LIC-"+y,name:"Gia hạn Oracle Database Subscription",platform:"Oracle Database",kind:"Subscription",status:"Signed",signDate:addMonths(t,-10),effectiveDate:addDays(addMonths(t,-10),5),endDate:addDays(t,40),renewal:"12 months",value:3.5e8,terms:"100",installments:[{paid:3.5e8,paidDate:addMonths(t,-9)}]});
- return{version:3,settings:{remindDays:45,notifyTo:"longkqh@aron.com.vn"},
+ return{version:3,settings:{remindDays:45,notifyTo:"nhan@congty.vn"},
   accounts:[blankAcc({id:A,name:"CÔNG TY MẪU A (dữ liệu giả để thử)",key:true,industry:"Năng lượng",address:"Tầng 5, 123 Nguyễn Văn Linh, Q.7, TP.HCM",taxCode:"0300000000",rep:"Nguyễn Văn Mẫu, Tổng Giám đốc",contacts:[{name:"Nguyễn Văn An",title:"Giám đốc Tài chính",phone:"0901 234 567",email:"an.nguyen@congtymaua.vn",key:true},{name:"Trần Thị Bình",title:"Trưởng phòng IT",phone:"0912 345 678",email:"binh.tran@congtymaua.vn",key:false}]}),
    blankAcc({id:B,name:"CÔNG TY MẪU B (dữ liệu giả để thử)",industry:"Sản xuất",address:"KCN Sóng Thần, Bình Dương",contacts:[{name:"Lê Minh Châu",title:"IT Manager",phone:"0987 654 321",email:"chau.le@congtymaub.vn",key:true}]})],
   docs:[c1,...k1,c2,p6,foc,dr,c3],
@@ -173,7 +173,7 @@ function demoDB(){
   logs:[{id:uid(),date:addDays(t,-3),cat:"meal",amount:1850000,accountId:A,desc:"Mời cơm anh An và team IT",pay:"Cá nhân",status:"pending",files:[]},{id:uid(),date:addDays(t,-8),cat:"travel",amount:420000,accountId:B,desc:"Taxi đi Bình Dương họp demo",pay:"Cá nhân",status:"done",files:[]},{id:uid(),date:addMonths(t,-1),cat:"gift",amount:2500000,accountId:A,desc:"Quà Tết cho phòng Tài chính",pay:"Công ty",status:"none",files:[]}]};
 }
 function normalize(db){
- db=db&&typeof db==="object"?db:{};db.version=3;db.settings=Object.assign({remindDays:45,notifyTo:"longkqh@aron.com.vn"},db.settings||{});
+ db=db&&typeof db==="object"?db:{};db.version=3;db.settings=Object.assign({remindDays:45,notifyTo:""},db.settings||{});
  db.accounts=(Array.isArray(db.accounts)?db.accounts:[]).map(a=>{const docs=a.docs;const n=blankAcc(a);delete n.docs;if(Array.isArray(docs))n._v1=docs;return n});
  db.docs=(Array.isArray(db.docs)?db.docs:[]).map(d=>blankDoc(d));
  db.accounts.forEach(a=>{if(a._v1){a._v1.forEach(d=>db.docs.push(blankDoc({id:d.id||uid(),accountId:a.id,type:d.type==="Appendix"?"Appendix":"Contract",code:d.code||"",name:d.name||"",platform:d.platform||"",kind:d.kind||"Implementation",status:d.status||"Signed",endDate:d.due||"",value:+d.value||0,installments:[{paid:+d.paid||0,paidDate:d.payDate||""}],notes:d.notes||""})));delete a._v1}});
@@ -299,8 +299,8 @@ document.addEventListener("keydown",e=>{const box=e.target.closest&&e.target.clo
  else if(e.key==="Enter"&&e.target.matches("[data-en],[data-et]")){e.preventDefault();pmEdit(box,+box.dataset.edit)}
  else if(e.key==="Enter"&&e.target.matches("[data-pi],[data-pclr]")){e.preventDefault();e.target.click()}},true);
 function pickHTML(name,list,val,dis,{ph="(chọn)",other="+ Khác…",extra=[]}={}){val=(val||"").trim();const L=[...new Set([...list,...extra.map(x=>(x||"").trim()).filter(Boolean)])];const custom=val&&!L.includes(val);
- return`<select data-pick="${name}" ${dis||""}><option value="">${esc(ph)}</option>${L.map(x=>`<option value="${esc(x)}" ${x===val?"selected":""}>${esc(x)}</option>`).join("")}<option value="__other" ${custom?"selected":""}>${esc(other)}</option></select><input name="${name}" value="${esc(val)}" placeholder="Nhập tự do" class="pick-in" ${custom?"":"hidden"} ${dis||""}>`}
-document.addEventListener("change",e=>{const s=e.target.closest&&e.target.closest("select[data-pick]");if(!s)return;const ip=s.parentNode.querySelector(`input[name="${s.dataset.pick}"]`);if(!ip)return;const oth=s.value==="__other";ip.hidden=!oth;ip.value=oth?"":s.value;if(oth)ip.focus()});
+ return`<select data-pk="${name}" ${dis||""}><option value="">${esc(ph)}</option>${L.map(x=>`<option value="${esc(x)}" ${x===val?"selected":""}>${esc(x)}</option>`).join("")}<option value="__other" ${custom?"selected":""}>${esc(other)}</option></select><input name="${name}" value="${esc(val)}" placeholder="Nhập tự do" class="pick-in" ${custom?"":"hidden"} ${dis||""}>`}
+document.addEventListener("change",e=>{const s=e.target.closest&&e.target.closest("select[data-pk]");if(!s)return;const ip=s.parentNode.querySelector(`input[name="${s.dataset.pk}"]`);if(!ip)return;const oth=s.value==="__other";ip.hidden=!oth;ip.value=oth?"":s.value;if(oth)ip.focus()});
 const opts=(arr,val,lab)=>arr.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:(lab&&lab[x]||x);return`<option value="${esc(v)}" ${String(val)===String(v)?"selected":""}>${esc(l)}</option>`}).join("");
 const accOptions=(sel,all)=>(all?`<option value="ALL">Tất cả Accounts (${DB.accounts.length})</option>`:"")+accSorted().map(a=>`<option value="${esc(a.id)}" ${sel===a.id?"selected":""}>${a.key?"★ ":""}${esc(a.id)} · ${esc(a.name)}</option>`).join("");
 function keyContact(a){return(a.contacts||[]).find(c=>c.key)||(a.contacts||[])[0]||null}
@@ -362,6 +362,8 @@ function render(){
  const open=DB.tasks.filter(t=>!t.done&&t.date&&t.date<=TODAY).length,nc=$("#navcnt");if(nc){nc.hidden=!open;nc.textContent=open}
  PAGES[UI.page].render();setSync(Store.status,Store.msg);
 }
+/* chặn bấm đúp nút lưu / tạo: trong 1,2 giây chỉ nhận 1 lần */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#wgo,#dsave,#asave,#tsave,#osave,#lsave,#ntOk,#mok,#dupnew,#dupopen");if(!b)return;const t=Date.now();if(b._t&&t-b._t<1200){e.stopImmediatePropagation();e.preventDefault();return}b._t=t},true);
 document.addEventListener("keydown",e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){const q=$("#q");if(q){e.preventDefault();q.focus();q.select()}}
  if(e.key==="Escape"){if($(".pmp-pop:not([hidden])")){pmClose();return}if(!$("#pop").hidden)hidePop();else if($("#modal").classList.contains("on"))closeModal();else closeDrawer()}
@@ -720,6 +722,10 @@ function schedEditor(box,o){
 
 /* ===== document drawer ===== */
 function openDoc(id){const d=DB.docs.find(x=>x.id===id);if(d)docDrawer(d)}
+/* tạo văn bản mới trùng mã với văn bản đã có trong cùng account: hỏi mở văn bản cũ để cập nhật hay vẫn tạo mới */
+function dupDocAsk(accId,code,go){const c=fold((code||"").trim());const ex=c&&DB.docs.find(x=>x.accountId===accId&&fold((x.code||"").trim())===c);if(!ex)return go();
+ openModal(`<h3>Mã văn bản đã có</h3><p>Account ${esc(accId)} đã có văn bản <b>${esc(ex.code)}</b>${ex.name?" · "+esc(ex.name):""}. Muốn sửa tiếp văn bản đó thì mở để cập nhật, không tạo mới.</p><div class="mrow"><button class="btn" id="mno">Quay lại</button><button class="btn" id="dupnew">Vẫn tạo mới</button><button class="btn pri" id="dupopen">Mở để cập nhật</button></div>`);
+ $("#mno").onclick=closeModal;$("#dupnew").onclick=()=>{closeModal();go()};$("#dupopen").onclick=()=>{closeModal();closeDrawer();openDoc(ex.id)}}
 function docDrawer(d0,preset){
  const isNew=!d0,d=d0?JSON.parse(JSON.stringify(d0)):blankDoc(preset);
  UI.sel=isNew?null:d.id;if(!isNew&&PAGES[UI.page].refresh)PAGES[UI.page].refresh();
@@ -744,7 +750,7 @@ function docDrawer(d0,preset){
    <div class="f"><label>Ngày ký</label><input type="date" name="signDate" value="${d.signDate}" ${dis||(d.draft?"disabled":"")}></div>
    <div class="f"><label>Ngày hiệu lực</label><input type="date" name="effectiveDate" value="${d.effectiveDate}" ${dis}></div>
    <div class="f"><label>Ngày hết hạn</label><input type="date" name="endDate" value="${d.endDate}" ${dis}></div>
-   <div class="f"><label>Tự gia hạn</label><select name="renewal" ${dis}>${opts(RENEWALS,d.renewal,{No:"Không"})}</select></div>
+   <div class="f"><label>Tự gia hạn</label><select name="renewal" ${dis}>${opts(RENEWALS,d.renewal,RENEW_LBL)}</select></div>
    <div class="f"><label>Nhắc trước (ngày)</label><input name="remindDays" type="number" min="1" max="365" value="${esc(d.remindDays)}" placeholder="${DB.settings.remindDays} (mặc định)" ${dis}></div>
    <div class="f w"><label class="ck"><input type="checkbox" name="notify" ${d.notify!==false?"checked":""} ${dis}>Gửi email nhắc hạn cho văn bản này</label><div id="fhandled" style="margin-top:6px"></div></div>
   </div></div>
@@ -754,7 +760,7 @@ function docDrawer(d0,preset){
   </div>
   <div class="sec"><h4>Ghi chú</h4><div class="f"><textarea name="notes" rows="3" ${dis}>${esc(d.notes)}</textarea></div></div>
  </div>
- <div class="df">${ro?'<span class="muted">Tài khoản chỉ có quyền xem.</span>':`<button class="btn pri" id="dsave">${isNew?"Thêm văn bản":"Lưu thay đổi"}</button>${!isNew&&d.type==="Contract"?`<button class="btn" id="dchild">${IC.plus}Phụ lục / CR</button>`:""}<div class="sp"></div>${isNew?"":'<button class="btn dan" id="ddel">Xóa</button>'}`}</div>`,true);
+ <div class="df">${ro?'<span class="muted">Tài khoản chỉ có quyền xem.</span>':`<button class="btn pri" id="dsave">${isNew?"Thêm văn bản":"Cập nhật"}</button>${!isNew&&d.type==="Contract"?`<button class="btn" id="dchild">${IC.plus}Phụ lục / CR</button>`:""}<div class="sp"></div>${isNew?"":'<button class="btn dan" id="ddel">Xóa</button>'}`}</div>`,true);
  const F=$("#dform");
  const read=()=>{const o={};F.querySelectorAll("[name]:not(.sched [name])").forEach(el=>o[el.name]=el.type==="checkbox"?el.checked:el.value);o.value=num(o.value);o.parentId=o.type==="Contract"?null:(o.parentId||null);if(o.draft)o.signDate="";
   o.sch=2;o.installments=o.type==="CR (FOC)"?[]:ED.rows();delete o.terms;o.files=FB.files();
@@ -784,14 +790,17 @@ function docDrawer(d0,preset){
   if(o.endDate&&o.effectiveDate&&o.endDate<o.effectiveDate)return toast("Ngày hết hạn đang trước ngày hiệu lực");
   if(!o.draft&&!o.signDate&&o.status!=="Discussing"&&o.type!=="CR (FOC)"&&isNew)toast("Lưu ý: văn bản chính thức chưa có ngày ký",3500);
   keepConds(o.installments);Object.assign(d,o);const st0=d.status;autoStatus(d);if(d.status!==st0&&d.status==="Completed")setTimeout(()=>toast("Đã thu đủ: văn bản tự chuyển Hoàn tất",3500),900);
+  const fin=()=>{
   if(isNew){DB.docs.push(d);if(d.parentId)UI.open.add("c:"+d.parentId);saveOpen()}
-  else{const i=DB.docs.findIndex(x=>x.id===d.id);if(d.type!=="Contract")DB.docs.forEach(x=>{if(x.parentId===d.id)x.parentId=null});if(d.accountId!==d0.accountId)DB.docs.forEach(x=>{if(x.parentId===d.id)x.accountId=d.accountId});DB.docs[i]=d}
-  UI.sel=null;closeDrawer();commit();rmDocFiles([...FB.removed(),...ED.removed()]);toast(isNew?"Đã thêm văn bản":"Đã lưu thay đổi")};
+  else{const i=DB.docs.findIndex(x=>x.id===d.id);if(d.type!=="Contract")DB.docs.forEach(x=>{if(x.parentId===d.id)x.parentId=null});if(d.accountId!==d0.accountId)DB.docs.forEach(x=>{if(x.parentId===d.id)x.accountId=d.accountId});if(i<0)DB.docs.push(d);else DB.docs[i]=d}
+  UI.sel=null;closeDrawer();commit();rmDocFiles([...FB.removed(),...ED.removed()]);toast(isNew?"Đã thêm văn bản":"Đã cập nhật")};
+  if(isNew)dupDocAsk(d.accountId,d.code,fin);else fin()};
  const ch=$("#dchild");if(ch)ch.onclick=()=>docDrawer(null,{accountId:d.accountId,parentId:d.id,type:"Appendix",platform:d.platform,kind:d.kind,owner:d.owner,status:"Signed",sch:2});
  const dl=$("#ddel");if(dl)dl.onclick=()=>{const kids=DB.docs.filter(x=>x.parentId===d.id);confirmBox("Xóa văn bản "+(d.code||d.name)+"?",kids.length?`Hợp đồng này có ${kids.length} phụ lục/CR. Các phụ lục được giữ lại và chuyển sang mục "chưa gắn hợp đồng gốc".`:"Văn bản, lịch thu tiền và file đính kèm của nó sẽ bị xóa.","Xóa",()=>{kids.forEach(k=>k.parentId=null);DB.docs=DB.docs.filter(x=>x.id!==d.id);rmDocFiles(docPaths(d0));DB.tasks.forEach(t=>{if(t.docId===d.id)t.docId=""});closeModal();UI.sel=null;closeDrawer();commit();toast("Đã xóa văn bản")},true)};
 }
 
 /* ===== data & notifications modal ===== */
+const pcondHTML=()=>{const L=DB.settings.payConds||[];return L.length?L.map((c,k)=>`<span class="pcond">${esc(c)}<button type="button" data-pcx="${k}" title="Xóa" aria-label="Xóa điều kiện ${esc(c)}">${IC.x}</button></span>`).join(""):'<span class="muted" style="font-size:12.5px">Chưa có điều kiện nào.</span>'};
 function dataModal(){
  const where=Store.mode==="supabase"?`Database dùng chung (Supabase). Đăng nhập: ${esc(Store.user?.email||"")}, quyền ${Store.role==="view"?"chỉ xem":"sửa"}.`:Store.fileHandle?`File <b>${esc(Store.fileHandle.name)}</b> trên máy tính.`:"Chỉ trong trình duyệt này. Nên liên kết file hoặc xuất sao lưu định kỳ.";
  openModal(`<h3>Dữ liệu & Cài đặt</h3><p>Đang lưu ở: ${where}</p>
@@ -801,6 +810,7 @@ function dataModal(){
   <div class="fg"><div class="f"><label>Nhắc trước (ngày)</label><input id="rdays" type="number" min="1" max="365" value="${DB.settings.remindDays}" ${canEdit()?"":"disabled"}></div></div>
   <div class="chips" style="margin-top:10px"><button class="btn sm" id="dmail">${IC.mail}Email thông báo</button><button class="btn sm ghost" id="eprev">Xem trước email</button></div></div>
  <div class="opt"><b>Xuất & dọn dữ liệu</b><span>Xuất toàn bộ dữ liệu ra Excel, xuất báo cáo PDF / Word${typeof canWipe==="function"&&canWipe()?", nạp bộ dữ liệu mẫu để thử chức năng hoặc xóa toàn bộ dữ liệu":""}.</span><div class="chips"><button class="btn sm" id="dxls">${IC_XLS}Xuất Excel</button><button class="btn sm" id="drep">${IC_REP}Xuất báo cáo</button>${typeof canWipe==="function"&&canWipe()?`<button class="btn sm" id="ddemo">${IC_DEMO}Nạp dữ liệu mẫu</button><button class="btn sm dan" id="dwipe">${IC_DEL}Xóa toàn bộ dữ liệu</button>`:""}</div></div>
+ ${canEdit()?`<div class="opt"><b>Điều kiện thu đã lưu</b><span>Các điều kiện tự gõ ở lịch thu được nhớ để chọn lại. Xóa bớt mục không dùng nữa (văn bản đã dùng không bị ảnh hưởng).</span><div class="chips" id="pconds">${pcondHTML()}</div></div>`:""}
  ${Store.isAdmin&&Store.sb?`<div class="opt"><b>Quản trị truy cập</b><span>Thêm / gỡ thành viên, duyệt yêu cầu truy cập, xem phiên đăng nhập gần nhất. Chỉ quản trị viên thấy mục này.</span><button class="btn sm" id="dadm">${IC.shield}Mở quản trị truy cập</button></div>`:""}
  ${Store.mode==="supabase"?'<div class="opt"><b>Tài khoản</b><span>Đăng xuất khỏi thiết bị này.</span><button class="btn sm" id="lout2">Đăng xuất</button></div>':""}
  <div class="mrow" style="justify-content:space-between;align-items:center"><button class="btn ghost sm" id="dabout" title="Thông tin tác giả & phiên bản">Made by ${esc(aboutData().nick)} · v${APP.ver}</button><button class="btn pri" id="mclose">Lưu & đóng</button></div>`);
@@ -808,6 +818,7 @@ function dataModal(){
  on("fnew",()=>fileLink(true));on("fopen",()=>fileLink(false));on("frec",async()=>{if(await fileReconnect())closeModal();else toast("Chưa có file nào được liên kết trước đó")});
  on("fexp",exportJSON);on("fimp",importJSON);on("lout2",async()=>{await Store.sb.auth.signOut();location.reload()});
  on("dadm",()=>{closeModal();go("admin")});on("dmail",()=>{closeModal();go("mail")});on("eprev",emailPreview);on("dabout",()=>aboutModal());on("dxls",exportExcel);on("drep",reportModal);on("ddemo",loadDemo);on("dwipe",wipeModal);
+ const pc=$("#pconds");if(pc)pc.onclick=e=>{const x=e.target.closest("[data-pcx]");if(!x)return;DB.settings.payConds=(DB.settings.payConds||[]).filter((_,k)=>k!==+x.dataset.pcx);commit();pc.innerHTML=pcondHTML()};
  on("mclose",()=>{if(canEdit()){const v=Math.max(1,Math.min(365,+$("#rdays").value||45));if(v!==+DB.settings.remindDays){DB.settings.remindDays=v;commit()}}closeModal()});
 }
 function emailPreview(){
@@ -860,7 +871,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.36",date:"2026-12-01"};
+const APP={ver:"1.0.37",date:"2026-12-01"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

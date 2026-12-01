@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 01/12/2026, bản 1.0.36. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 01/12/2026, bản 1.0.37. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -56,8 +56,6 @@ Cập nhật: 01/12/2026, bản 1.0.36. Sửa tính năng nào thì cập nhật
 - Admin: thêm người dùng, quyền Sửa/Xem, gỡ, mở khóa (tài khoản nhập sai mã quá 3 lần), duyệt/từ chối yêu cầu, phiên đăng nhập, Đặt MK, Xem MK (chỉ MK do admin đặt, người dùng chưa tự đổi; lưu Vault).
 
 ## Vấn đề đã biết (chưa sửa)
-- Ô "Tự gia hạn" còn hiện tiếng Anh (`RENEWALS`: "3 months"…).
-- `OD_HINT` trong `logs.js` và `docs/decisions.md` còn đường dẫn cũ `#APPS\Sales Management`; thư mục thật: `💼 WORK\@ARON\🛠️ APPS\ARON-SAM Tool\sales-management`.
 - Sales chưa có trạng thái "Thua" riêng; cơ hội thua đang nằm ở "Hoãn lại" + ghi chú "[Thua]" → lẫn số liệu.
 - Xem thêm mục "Việc còn treo" trong `CLAUDE.md`.
 
@@ -87,3 +85,4 @@ Cập nhật: 01/12/2026, bản 1.0.36. Sửa tính năng nào thì cập nhật
 - 1.0.34 (01/12): nút sửa PM (tên, chức danh) cạnh nút xóa trong danh sách PM; đổi tên PM tự cập nhật các văn bản đang gán.
 - 1.0.35 (01/12): đổi "Kỳ" thành "Đợt" ở lịch thu tiền, nhắc việc, lịch, báo cáo, Excel (sheet "Đợt thanh toán"), trang Email thông báo và mẫu email; giữ "kỳ" nghĩa thời gian (định kỳ, chu kỳ, trong kỳ).
 - 1.0.36 (01/12): sửa lỗi trùng class `.kc` (nút Key contact, từ 1.0.25) làm ô nhập lịch thu bị bóp / mờ; ô nhập lịch thu nền sáng, viền rõ; "→ Hạn thu", "ngày thu" đi liền ô ngày; tự chia % cho đủ 100% (cờ `fix`); mặc định chỉ mở 1 đợt.
+- 1.0.37 (01/12): rà soát tổng: chặn bấm đúp nút Tạo / Cập nhật (tránh tạo trùng), hỏi khi tạo văn bản trùng mã (mở để cập nhật / vẫn tạo mới), nút bản ghi đã có đổi thành "Cập nhật", Tự gia hạn tiếng Việt, đường dẫn OneDrive mới, bỏ email cá nhân khỏi code, xem / xóa điều kiện thu đã lưu (Dữ liệu & Cài đặt), ô xổ chọn đổi `data-pick` → `data-pk` (tránh trùng với chọn account), manifest tên + màu mới.

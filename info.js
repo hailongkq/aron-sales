@@ -66,7 +66,7 @@ function accDrawer(id){
  </div></div>
  <div class="sec"><h4>Người liên hệ</h4><div id="crows"></div>${ro?"":`<button class="btn sm" id="cadd" type="button">${IC.plus}Thêm người liên hệ</button>`}</div>
  <div class="sec"><h4>Ghi chú</h4><div class="f"><textarea name="notes" rows="3" ${dis}>${esc(a.notes)}</textarea></div></div>
- </div><div class="df">${ro?"":`<button class="btn pri" id="asave">${isNew?"Tạo account":"Lưu"}</button><div class="sp"></div>${isNew?"":'<button class="btn dan" id="adel">Xóa account</button>'}`}</div>`);
+ </div><div class="df">${ro?"":`<button class="btn pri" id="asave">${isNew?"Tạo account":"Cập nhật"}</button><div class="sp"></div>${isNew?"":'<button class="btn dan" id="adel">Xóa account</button>'}`}</div>`);
  const F=$("#af");
  const readC=()=>[...F.querySelectorAll("#crows .crow")].map(r=>({name:r.querySelector("[data-c=name]").value.trim(),title:r.querySelector("[data-c=title]").value.trim(),phone:r.querySelector("[data-c=phone]").value.trim(),email:r.querySelector("[data-c=email]").value.trim(),key:r.querySelector("[data-c=key]").checked}));
  const drawC=()=>{$("#crows").innerHTML=a.contacts.length?a.contacts.map((c,i)=>`<div class="crow"><div class="chd"><b>Người liên hệ ${i+1}</b><label class="kcb" title="Người liên hệ chính của account"><input type="radio" name="kc" data-c="key" ${c.key?"checked":""} ${dis}><span>Key contact</span></label>${ro?"":`<button class="btn ghost sm icon" data-crm="${i}" type="button" aria-label="Xóa người liên hệ ${i+1}" title="Xóa người liên hệ">${IC.x}</button>`}</div>
@@ -98,7 +98,7 @@ function accDrawer(id){
    Object.assign(a0,o);
    if(moved){closeDrawer();commit();return toast(moved,4500)}
   }
-  closeDrawer();commit();toast(isNew?"Đã tạo account "+nid:"Đã lưu account");
+  closeDrawer();commit();toast(isNew?"Đã tạo account "+nid:"Đã cập nhật account");
  };
  const dl=$("#adel");if(dl)dl.onclick=()=>{const n=DB.docs.filter(d=>d.accountId===a0.id).length;dangerBox("Xóa account "+a0.id+"?",`Toàn bộ ${n} văn bản và các việc gắn với account này cũng bị xóa.`,"Xóa account",()=>{DB.accounts=DB.accounts.filter(x=>x.id!==a0.id);DB.docs=DB.docs.filter(d=>d.accountId!==a0.id);DB.tasks=DB.tasks.filter(t=>t.accountId!==a0.id);UI.acc="ALL";lsSet("aron_acc","ALL");closeModal();closeDrawer();commit();toast("Đã xóa account")})};
 }

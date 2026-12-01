@@ -182,7 +182,7 @@ function flowWizard(preset){
   <div class="f w"><label>Tên hợp đồng</label><input name="name"></div>
   <div class="f"><label>Nền tảng</label>${platSel("platform","Oracle EBS")}</div><div class="f"><label>Hạng mục</label><select name="kind">${opts(KINDS,"Implementation",KIND_VI)}</select></div>
   <div class="f"><label>Ngày ký</label><input type="date" name="signDate"></div><div class="f"><label>Ngày hiệu lực</label><input type="date" name="effectiveDate"></div>
-  <div class="f"><label>Ngày hết hạn</label><input type="date" name="endDate"></div><div class="f"><label>Tự gia hạn</label><select name="renewal">${opts(RENEWALS,"No",{No:"Không"})}</select></div>
+  <div class="f"><label>Ngày hết hạn</label><input type="date" name="endDate"></div><div class="f"><label>Tự gia hạn</label><select name="renewal">${opts(RENEWALS,"No",RENEW_LBL)}</select></div>
   <div class="f"><label>Người phụ trách (PM)</label>${pmHTML("")}</div>
   <div class="f"><label>Giá trị (VND)</label><input name="value" inputmode="numeric"></div></div>
   <div class="wfl"><label class="wfll">File hợp đồng <span class="muted">(không bắt buộc)</span></label><div id="wfiles"></div></div></div>
@@ -207,12 +207,14 @@ function flowWizard(preset){
   if(!v("code").value.trim()&&!v("name").value.trim())return toast("Nhập mã hoặc tên hợp đồng");
   const bad=W.querySelector(".dti.bad");if(bad){bad.focus();return toast("Có ô ngày chưa đúng. Nhập dạng dd/mm/yyyy, ví dụ 01082026")}
   const se=ED.check();if(se)return toast(se,5500);
+  const fin=()=>{
   const draft=v("draft").checked;
   const c=blankDoc({accountId:accId,type:"Contract",draft,code:v("code").value.trim(),name:v("name").value.trim(),status:v("status").value,platform:v("platform").value,kind:v("kind").value,signDate:draft?"":v("signDate").value,effectiveDate:v("effectiveDate").value,endDate:v("endDate").value,renewal:v("renewal").value,owner:v("owner").value.trim(),value:num(v("value").value),sch:2,installments:ED.rows(),files:FB.files(),remindDays:v("remindDays").value,notify:v("notify").checked});
   keepConds(c.installments);autoStatus(c);DB.docs.push(c);
   kids.filter(k=>k.code||k.name).forEach(k=>DB.docs.push(blankDoc({accountId:accId,parentId:c.id,type:k.type,draft:k.draft,code:k.code,name:k.name,signDate:k.draft?"":k.signDate,effectiveDate:k.draft?"":k.signDate,value:k.type==="CR (FOC)"?0:k.value,platform:c.platform,kind:c.kind,owner:c.owner,status:k.draft?"Discussing":"Signed",notify:c.notify})));
   if(v("mktask").checked&&c.endDate&&!draft){const R=+c.remindDays||+DB.settings.remindDays||45;DB.tasks.push({id:uid(),type:"task",title:"Chuẩn bị gia hạn "+(c.code||c.name),accountId:accId,docId:c.id,date:addDays(c.endDate,-R)<TODAY?TODAY:addDays(c.endDate,-R),time:"",dur:30,done:false,prio:"high",notes:""})}
   UI.open.add("c:"+c.id);saveOpen();UI.acc=accId;lsSet("aron_acc",accId);UI.page="flows";lsSet("aron_page","flows");
-  closeDrawer();commit();toast("Đã tạo hợp đồng "+(c.code||c.name));
+  closeDrawer();commit();toast("Đã tạo hợp đồng "+(c.code||c.name));};
+  dupDocAsk(accId,v("code").value,fin);
  };
 }

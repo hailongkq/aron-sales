@@ -931,3 +931,6 @@ a.btn{text-decoration:none}
  .kyh{grid-template-columns:104px minmax(0,1fr) auto}
 }
 .sched .kc .kf input{padding:6px 24px 6px 8px}
+.pcond{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid var(--line);border-radius:99px;font-size:12.5px;background:var(--surface)}
+.pcond button{border:0;background:none;color:var(--faint);padding:3px;border-radius:99px;display:inline-flex;cursor:pointer}
+.pcond button:hover{color:var(--red);background:var(--reds)}

@@ -3,7 +3,7 @@
 const LCATS=[["travel","Đi lại"],["meal","Ăn uống / Tiếp khách"],["gift","Quà tặng"],["mkt","Marketing"],["shop","Mua sắm"],["other","Khác"]];
 const LCAT=Object.fromEntries(LCATS);
 const LSTATUS=[["none","Không cần hoàn ứng"],["pending","Chờ hoàn ứng"],["done","Đã hoàn ứng"]];
-const OD_HINT="OneDrive\\💼 WORK\\@ARON\\#APPS\\Sales Management";
+const OD_HINT="OneDrive\\💼 WORK\\@ARON\\🛠️ APPS\\ARON-SAM Tool\\sales-management";
 const LOGUI={year:TODAY.slice(0,4),cat:"all"};
 const EV={dir:null};
 const dirOK="showDirectoryPicker" in window;
@@ -79,7 +79,7 @@ function logDrawer(l0){
  <div class="f"><label>Thanh toán bằng</label><select name="pay" ${dis}>${opts(["Cá nhân","Công ty","Thẻ công ty"],l.pay)}</select></div><div class="f"><label>Hoàn ứng</label><select name="status" ${dis}>${opts(LSTATUS,l.status)}</select></div></div>
  <div class="sec" style="margin-top:16px"><h4>Chứng từ (${l.files.length})</h4><div id="lfiles" class="cgrid" style="padding:0;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
  ${ro?"":`<label class="btn" style="margin-top:8px;cursor:pointer">${IC.clip}Thêm ảnh / PDF<input type="file" id="lfin" accept="image/*,application/pdf" multiple hidden></label><div class="hint muted" style="font-size:11.5px;margin-top:6px">Trên điện thoại có thể chụp hóa đơn trực tiếp. Ảnh lớn được nén còn khoảng 1800px.</div>`}</div>
- </div><div class="df">${ro?"":`<button class="btn pri" id="lsave">${isNew?"Thêm":"Lưu"}</button><div class="sp"></div>${isNew?"":'<button class="btn dan" id="ldel">Xóa</button>'}`}</div>`);
+ </div><div class="df">${ro?"":`<button class="btn pri" id="lsave">${isNew?"Thêm":"Cập nhật"}</button><div class="sp"></div>${isNew?"":'<button class="btn dan" id="ldel">Xóa</button>'}`}</div>`);
  const F=$("#lf"),draw=()=>{$("#lfiles").innerHTML=[...l.files.map((f,i)=>({f,i,saved:1})),...pending.map((f,i)=>({f:{name:f.name,type:f.type,size:f.size},i,saved:0}))].map(x=>`<div class="ccard" style="padding:10px"><div style="display:flex;gap:8px;align-items:center">${IC.clip}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px" title="${esc(x.f.name)}">${esc(x.f.name)}</span></div><div style="display:flex;gap:4px;margin-top:6px;align-items:center"><span class="tag ${x.saved?(x.f.store==="od"?"ok":"blue"):"soon"}">${x.saved?(x.f.store==="od"?"OneDrive":"Cloud tạm"):"Chưa lưu"}</span><div class="sp"></div>${x.saved?`<button class="btn ghost sm" data-fv="${x.i}" type="button">Xem</button>`:""}${ro?"":`<button class="btn ghost sm" data-${x.saved?"fr":"pr"}="${x.i}" type="button">${IC.x}</button>`}</div></div>`).join("")||'<div class="rnone" style="padding-left:0">Chưa có chứng từ.</div>'};
  draw();
  F.addEventListener("input",e=>{if(e.target.name==="amount"){const x=num(e.target.value);e.target.value=x?fmt(x):""}});

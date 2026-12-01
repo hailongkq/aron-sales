@@ -63,6 +63,9 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Ô có danh sách sẵn phải là ô xổ chọn (có mũi tên), kèm mục "+ … khác…" để tự nhập (`pickHTML` trong core.js): Ngành nghề, Nền tảng (cơ hội), Nguồn (cơ hội). Giá trị tự nhập được thêm vào danh sách lần sau. Không dùng `datalist` (trông như ô nhập tay).
 
 ## Hợp đồng / văn bản
+- Nút lưu của bản ghi đã có ghi "Cập nhật" (văn bản, account, việc, cơ hội, log); bản ghi mới ghi "Thêm …" / "Tạo …". Nút lưu / tạo chặn bấm đúp (1,2 giây).
+- Tạo văn bản mới (form Hợp đồng mới hoặc Thêm văn bản) trùng mã với văn bản đã có trong cùng account: hỏi "Mở để cập nhật" / "Vẫn tạo mới" / "Quay lại".
+- Tự gia hạn hiển thị tiếng Việt (Không, 3 tháng … 36 tháng); giá trị lưu giữ nguyên (`No`, `3 months`…).
 - Nền tảng (ô chọn): Oracle EBS, Oracle Cloud Infra. (OCI), Oracle Fusion Cloud, Oracle Database.
 - Hạng mục: "Oracle License" (không dùng "License").
 - Người phụ trách (PM): ô chọn có danh sách PM sẵn (tên + chức danh), thêm mới / sửa (nút bút chì cạnh nút xóa) / xóa ngay trong ô, không mở form riêng. Sửa tên PM thì tự đổi tên ở mọi văn bản đang gán PM đó. Xóa PM khỏi danh sách không đổi các văn bản đã gán PM đó. Chặn trùng tên (không phân biệt dấu).
@@ -102,6 +105,7 @@ Tổng tiền --> (mặc định) danh sách kỳ thu
 - Kỳ chưa đủ điều kiện hiện "Chờ ký" hoặc "Chờ điều kiện" và không nhắc hạn.
 - Chứng từ theo kỳ: BB xác nhận, HĐ nháp, Đề nghị TT, Khác. Chưa có file thì viền đứt, có rồi thì chuyển xanh.
 - Kỳ hoặc giai đoạn đã thu tiền hoặc có chứng từ thì không xóa được.
+- Điều kiện thu tự gõ được nhớ; xem / xóa bớt ở Dữ liệu & Cài đặt → "Điều kiện thu đã lưu".
 - Kỳ đã thu đủ tự thu gọn thành 1 dòng.
 - Dòng mô tả chỉ 1 câu về chức năng. Không gợi ý cách chia lịch.
 
@@ -110,5 +114,5 @@ Tổng tiền --> (mặc định) danh sách kỳ thu
 - Excel sheet "Đợt thanh toán": có cột Giai đoạn, Hạn thu (hoặc điều kiện thu), Tình trạng, Chứng từ đã có.
 
 ## Log tác vụ
-- Chứng từ chi phí ưu tiên lưu vào thư mục OneDrive đã liên kết trên máy anh (File System Access API, chỉ có trên Chrome/Edge desktop): `OneDrive\💼 WORK\@ARON\#APPS\Sales Management\Chung tu\yyyy\mm`.
+- Chứng từ chi phí ưu tiên lưu vào thư mục OneDrive đã liên kết trên máy anh (File System Access API, chỉ có trên Chrome/Edge desktop): `OneDrive\💼 WORK\@ARON\🛠️ APPS\ARON-SAM Tool\sales-management\Chung tu\yyyy\mm`.
 - Chưa liên kết thư mục thì lưu tạm Supabase. Khi đã liên kết, `syncToOneDrive` chuyển file về máy rồi xóa bản trên Supabase.

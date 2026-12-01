@@ -143,7 +143,7 @@ function taskDrawer(t0,preset){
  </div>
  <div class="sec" style="margin-top:16px"><h4>Checklist con</h4><div id="subs"></div>${ro?"":`<button class="btn sm" id="sadd" type="button">${IC.plus}Thêm mục</button>`}</div>
  <div class="sec"><h4>Ghi chú</h4><div class="f"><textarea name="notes" rows="3" ${dis}>${esc(t.notes||"")}</textarea></div></div>
- </div><div class="df">${ro?"":`<button class="btn pri" id="tsave">${isNew?"Thêm":"Lưu"}</button>${isNew?"":`<button class="btn" id="tmov">Dời sang mai</button>`}<div class="sp"></div>${isNew?"":'<button class="btn dan" id="tdel">Xóa</button>'}`}</div>`);
+ </div><div class="df">${ro?"":`<button class="btn pri" id="tsave">${isNew?"Thêm":"Cập nhật"}</button>${isNew?"":`<button class="btn" id="tmov">Dời sang mai</button>`}<div class="sp"></div>${isNew?"":'<button class="btn dan" id="tdel">Xóa</button>'}`}</div>`);
  const F=$("#tf"),v=n=>F.querySelector(`[name=${n}]`);
  {const r=v("pct"),dn=v("done");if(r){const box=r.parentNode,out=box.querySelector("output"),upd=()=>{out.textContent=r.value+"%";box.style.setProperty("--p",r.value+"%")};r.oninput=()=>{upd();if(dn)dn.checked=+r.value===100};if(dn)dn.addEventListener("change",()=>{if(dn.checked)r.value=100;else if(+r.value===100)r.value=90;upd()})}}
  const setType=k=>{t.type=k;$$("#tty button").forEach(b=>b.classList.toggle("on",b.dataset.t===k));F.querySelectorAll("[data-meet]").forEach(x=>x.hidden=k!=="meet")};setType(t.type);

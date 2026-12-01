@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=37`, `aron-v37`, `1.0.36`.
+- Hiện tại: `?v=38`, `aron-v38`, `1.0.37`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -119,6 +119,6 @@ Quy tắc cứng:
   - upload chứng từ / file hợp đồng
   - đặt mật khẩu thành viên (Edge Function `aron-set-password`)
 - Edge Function `aron-mail` đang chạy `tpl.js` bản trước 1.0.35 (chữ "Kỳ thu"); repo đã đổi sang "Đợt thu". Khi bật gửi email phải deploy lại `aron-mail` (index.ts + tpl.js).
-- Chưa có UI xóa mục trong `DB.settings.payConds` (điều kiện đã dùng).
 - Tải file lên nhưng không bấm Lưu thì file bị bỏ lại trong Storage (chấp nhận được).
-- `manifest.json` còn tên cũ "ARON Sales Management" và màu xanh lá `#1d5c41`. Cần đổi theo nhận diện mới trước khi làm bản iOS / PWA.
+- `manifest.json` đã đổi tên + màu navy (1.0.37), nhưng icon `icon-192.png`, `icon-512.png`, `icon.svg` vẫn là bản xanh lá cũ `#1d5c41`. Cần làm icon mới trước khi làm bản iOS / PWA.
+- Lịch sử git (repo public) vẫn còn email cá nhân ở các commit cũ (`notifyTo` mặc định trước 1.0.37). Code hiện tại đã bỏ; muốn xóa hẳn phải viết lại lịch sử git (hỏi anh trước).
