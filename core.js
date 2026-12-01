@@ -300,10 +300,10 @@ const IC_NOTE='<path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5V14l-6 6H5.5A1.5 1.5 0 0 1
 const IC_CALCHK='<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m9 14.6 2.2 2.2 4.1-4.3"/>';
 function newMenu(anchor){
  const a=UI.acc!=="ALL"?UI.acc:"";
- showPop(anchor,`<div class="nmenu" role="menu">${[["acc",IC.bld,"ID Khách hàng"],["flow",S(P_HD,18),"Hợp đồng mới"],["kid",S(P_PL,18),"Văn bản nhánh"],["task",S(IC_CALCHK,18),"Lịch làm việc"],["note",S(IC_NOTE,18),"Ghi chú nhanh"],["log",IC.receipt,"Log tác vụ"]].map(([k,ic,l])=>`<button class="mi" role="menuitem" data-n="${k}">${ic}<b>${l}</b></button>`).join("")}</div>`,"pop-new");
+ showPop(anchor,`<div class="nmenu" role="menu">${[["acc",IC.bld,"ID Khách hàng"],["flow",S(P_HD,18),"Luồng hợp đồng"],["kid",S(P_PL,18),"Văn bản nhánh"],["task",S(IC_CALCHK,18),"Lịch làm việc"],["note",S(IC_NOTE,18),"Ghi chú nhanh"],["log",IC.receipt,"Log tác vụ"]].map(([k,ic,l])=>`<button class="mi" role="menuitem" data-n="${k}">${ic}<b>${l}</b></button>`).join("")}</div>`,"pop-new");
  $("#pop").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;hidePop();const k=b.dataset.n;
   if(k==="flow")flowWizard({accountId:a});
-  else if(k==="kid"){const cs=DB.docs.filter(d=>d.type==="Contract"&&(!a||d.accountId===a));if(!cs.length)return toast(a?"Account này chưa có hợp đồng gốc. Tạo mới → Hợp đồng mới trước.":"Chưa có hợp đồng gốc nào. Tạo mới → Hợp đồng mới trước.",4000);const p=UI.sel&&cs.find(x=>x.id===UI.sel)||cs.filter(x=>!x.draft).sort((x,y)=>(y.signDate||"").localeCompare(x.signDate||""))[0]||cs[0];docDrawer(null,{accountId:p.accountId,parentId:p.id,type:"Appendix",platform:p.platform,kind:p.kind,owner:p.owner,status:"Signed",sch:2})}
+  else if(k==="kid"){const cs=DB.docs.filter(d=>d.type==="Contract"&&(!a||d.accountId===a));if(!cs.length)return toast(a?"Account này chưa có hợp đồng gốc. Tạo mới → Luồng hợp đồng trước.":"Chưa có hợp đồng gốc nào. Tạo mới → Luồng hợp đồng trước.",4000);const p=UI.sel&&cs.find(x=>x.id===UI.sel)||cs.filter(x=>!x.draft).sort((x,y)=>(y.signDate||"").localeCompare(x.signDate||""))[0]||cs[0];docDrawer(null,{accountId:p.accountId,parentId:p.id,type:"Appendix",platform:p.platform,kind:p.kind,owner:p.owner,status:"Signed",sch:2})}
   else if(k==="acc")accDrawer(null);
   else if(k==="note")noteModal(null);
   else if(k==="log"){if(typeof logDrawer==="function")logDrawer(null);else toast("Chưa tải được mô-đun Log")}
@@ -814,7 +814,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.31",date:"2026-11-30"};
+const APP={ver:"1.0.32",date:"2026-12-01"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

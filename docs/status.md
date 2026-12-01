@@ -1,11 +1,11 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 30/11/2026, bản 1.0.31. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 01/12/2026, bản 1.0.32. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
 - Mobile: tab bar đáy (Accounts · Sales · Danh bạ · Lịch · Log · Dữ liệu) + nút đổi layout ở góc trên.
-- Top bar mọi trang: chọn Account (lọc toàn app), tìm kiếm, Xuất báo cáo, Tạo mới (ID Khách hàng → Hợp đồng mới → Văn bản nhánh → Lịch làm việc → Ghi chú nhanh → Log tác vụ).
+- Top bar mọi trang: chọn Account (lọc toàn app), tìm kiếm, Xuất báo cáo, Tạo mới (ID Khách hàng → Luồng hợp đồng → Văn bản nhánh → Lịch làm việc → Ghi chú nhanh → Log tác vụ).
 
 ## Quản lý Accounts (`flows.js`)
 - 6 KPI: Tổng Accounts, Doanh số, Doanh thu, Còn phải thu, Quá hạn thu, Sắp hết hạn.
@@ -82,3 +82,4 @@ Cập nhật: 30/11/2026, bản 1.0.31. Sửa tính năng nào thì cập nhật
 - 1.0.29 (30/11): bỏ hướng Brevo. Luật xóa mới: 1 mã email / 24 giờ, dùng 1 lần; sai lần 4 thành viên bị khóa (admin mở lại), admin chờ 24 giờ; xóa / thay toàn bộ cần 1 thành viên đang dùng đồng ý qua email; nhập JSON chỉ admin (migration `aron_confirm_rules`).
 - 1.0.30 (30/11): sửa lỗi đổi Account ID không ăn khi gõ chữ có dấu ("ĐPM" bị cắt thành "PM" trùng ID cũ); nay tự bỏ dấu (Đ → D), báo trước ID sẽ lưu (`accIdNorm`). Áp dụng cả account mới trong Hợp đồng mới.
 - 1.0.31 (30/11): Account ID dùng được tiếng Việt có dấu (`accIdNorm` NFC, `accClash` chặn trùng chỉ khác dấu); tìm kiếm mọi trang không phân biệt dấu (`fold`, `qHit`).
+- 1.0.32 (01/12): menu Tạo mới đổi "Hợp đồng mới" → "Luồng hợp đồng" (cả các dòng hướng dẫn).

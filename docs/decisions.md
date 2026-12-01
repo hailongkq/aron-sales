@@ -11,7 +11,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Nút đổi layout nhanh trên mobile: nút đang chọn màu cam, nút còn lại xám nhạt.
 - Nút "Tạo mới": mỗi mục 1 dòng, chỉ có icon + tên, không mô tả. Thứ tự:
   1. ID Khách hàng
-  2. Hợp đồng mới
+  2. Luồng hợp đồng (mở form Hợp đồng mới)
   3. Văn bản nhánh
   4. Lịch làm việc
   5. Ghi chú nhanh

@@ -90,7 +90,7 @@ function flowsBody(docs){
  if(UI.view==="map")return`<div class="mmbar"><span>Thu phóng</span><button type="button" data-z="-" aria-label="Thu nhỏ">−</button><b id="mmzv">100%</b><button type="button" data-z="+" aria-label="Phóng to">+</button><button type="button" data-z="fit">Vừa khung</button></div><div class="mm"><div class="mmz">${parts.map(mmAcc).join("")||'<div class="empty">Không có dữ liệu.</div>'}</div></div>`;
  let {groups,orph}=parts[0];const force=!!UI.q||UI.year!=="all"||(!!UI.tf&&UI.tf!=="Contract");
  if(UI.tf){groups=groups.filter(g=>matchT(g.c)||g.kids.some(matchT));orph=orph.filter(matchT)}
- if(!groups.length&&!orph.length)return`<div class="empty"><b>${parts[0].all.length?"Không có văn bản phù hợp":"Account này chưa có văn bản"}</b>${parts[0].all.length?"Thử bỏ bộ lọc năm hoặc trạng thái.":canEdit()?"Bấm Tạo mới → Hợp đồng mới.":""}</div>`;
+ if(!groups.length&&!orph.length)return`<div class="empty"><b>${parts[0].all.length?"Không có văn bản phù hợp":"Account này chưa có văn bản"}</b>${parts[0].all.length?"Thử bỏ bộ lọc năm hoặc trạng thái.":canEdit()?"Bấm Tạo mới → Luồng hợp đồng.":""}</div>`;
  return`<div class="tree">${groups.map(({c,kids})=>{const k="c:"+c.id,o=force||UI.open.has(k),r=roll([c,...kids]);r.value+=c.draft?0:0;return`<div class="br ctr ${o?"open":""}">${docRow(c,kids.length,c.draft?null:r,o)}<div class="kids"><div class="kin"><div class="inner">${kids.length?yearBands(kids):'<div class="rnone">Chưa có phụ lục / CR.</div>'}</div></div></div></div>`}).join("")}
  ${orph.length?`<div class="orph">Phụ lục / CR chưa gắn hợp đồng gốc. Mở từng mục để chọn hợp đồng gốc.</div>${orph.map(o=>`<div class="br">${docRow(o,0,null,false)}</div>`).join("")}`:""}</div>`;
 }
