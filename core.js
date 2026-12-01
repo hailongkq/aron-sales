@@ -268,23 +268,35 @@ const IC_DOWN=S('<path d="m6 9 6 6 6-6"/>',16),pmList=()=>DB.settings.pms||[];
 const pmLabel=v=>{const p=pmList().find(x=>x.name===v);return v?`<b>${esc(v)}</b>${p&&p.title?`<span>${esc(p.title)}</span>`:""}`:"<em>(chọn PM)</em>"};
 function pmHTML(val,dis){val=(val||"").trim();return`<div class="pmp"><input type="hidden" name="owner" value="${esc(val)}"><button type="button" class="pmp-b" aria-haspopup="listbox" aria-expanded="false" ${dis?"disabled":""}><span class="pmp-v">${pmLabel(val)}</span>${IC_DOWN}</button><div class="pmp-pop" hidden></div></div>`}
 function pmPop(box){const v=box.querySelector("input[name=owner]").value,L=pmList(),ed=canEdit();
- box.querySelector(".pmp-pop").innerHTML=`<div class="pmp-list" role="listbox">${L.length?L.map((p,i)=>`<div class="pmp-it ${p.name===v?"on":""}" role="option" aria-selected="${p.name===v}" data-pi="${i}" tabindex="0"><div class="t"><b>${esc(p.name)}</b>${p.title?`<span>${esc(p.title)}</span>`:""}</div>${ed?`<button type="button" class="pmp-x" data-px="${i}" title="Xóa khỏi danh sách" aria-label="Xóa ${esc(p.name)} khỏi danh sách">${IC.x}</button>`:""}</div>`).join(""):'<div class="pmp-empty">Chưa có PM trong danh sách.</div>'}${v?'<div class="pmp-it pmp-clr" data-pclr tabindex="0">Bỏ chọn</div>':""}</div>${ed?`<div class="pmp-add"><input data-pn placeholder="Họ tên PM" autocomplete="off" aria-label="Họ tên PM"><input data-pt placeholder="Chức danh" autocomplete="off" aria-label="Chức danh"><button type="button" class="btn sm" data-padd>${IC.plus}Thêm</button></div>`:""}`}
+ box.querySelector(".pmp-pop").innerHTML=`<div class="pmp-list" role="listbox">${L.length?L.map((p,i)=>ed&&box.dataset.edit===String(i)?`<div class="pmp-ed"><input data-en value="${esc(p.name)}" placeholder="Họ tên PM" aria-label="Họ tên PM" autocomplete="off"><input data-et value="${esc(p.title)}" placeholder="Chức danh" aria-label="Chức danh" autocomplete="off"><button type="button" class="pmp-a ok" data-pes="${i}" title="Lưu" aria-label="Lưu">${IC.check}</button><button type="button" class="pmp-a" data-pec title="Hủy" aria-label="Hủy sửa">${IC.x}</button></div>`:`<div class="pmp-it ${p.name===v?"on":""}" role="option" aria-selected="${p.name===v}" data-pi="${i}" tabindex="0"><div class="t"><b>${esc(p.name)}</b>${p.title?`<span>${esc(p.title)}</span>`:""}</div>${ed?`<button type="button" class="pmp-a" data-pe="${i}" title="Sửa thông tin" aria-label="Sửa ${esc(p.name)}">${IC.edit}</button><button type="button" class="pmp-x" data-px="${i}" title="Xóa khỏi danh sách" aria-label="Xóa ${esc(p.name)} khỏi danh sách">${IC.x}</button>`:""}</div>`).join(""):'<div class="pmp-empty">Chưa có PM trong danh sách.</div>'}${v?'<div class="pmp-it pmp-clr" data-pclr tabindex="0">Bỏ chọn</div>':""}</div>${ed?`<div class="pmp-add"><input data-pn placeholder="Họ tên PM" autocomplete="off" aria-label="Họ tên PM"><input data-pt placeholder="Chức danh" autocomplete="off" aria-label="Chức danh"><button type="button" class="btn sm" data-padd>${IC.plus}Thêm</button></div>`:""}`}
 const pmClose=x=>$$(".pmp-pop:not([hidden])").forEach(p=>{if(p!==x){p.hidden=true;p.parentNode.querySelector(".pmp-b").setAttribute("aria-expanded","false")}});
 function pmSet(box,v){const ip=box.querySelector("input[name=owner]");ip.value=v;box.querySelector(".pmp-v").innerHTML=pmLabel(v);ip.dispatchEvent(new Event("change",{bubbles:true}))}
 function pmAdd(box){const pn=box.querySelector("[data-pn]"),pt=box.querySelector("[data-pt]"),name=pn.value.trim().replace(/\s+/g," "),title=pt.value.trim();
  if(!name){pn.focus();return toast("Nhập họ tên PM")}
  if(pmList().some(p=>fold(p.name)===fold(name))){pn.select();return toast("PM này đã có trong danh sách")}
  DB.settings.pms=[...pmList(),{name,title}];commit();pmSet(box,name);box.querySelector(".pmp-pop").hidden=true;box.querySelector(".pmp-b").setAttribute("aria-expanded","false");toast("Đã thêm "+name)}
+function pmEdit(box,i){const en=box.querySelector("[data-en]"),et=box.querySelector("[data-et]"),name=en.value.trim().replace(/\s+/g," "),title=et.value.trim(),L=pmList().slice(),old=L[i].name;
+ if(!name){en.focus();return toast("Nhập họ tên PM")}
+ if(L.some((p,j)=>j!==i&&fold(p.name)===fold(name))){en.select();return toast("PM này đã có trong danh sách")}
+ L[i]={name,title};DB.settings.pms=L;let n=0;
+ if(name!==old)DB.docs.forEach(d=>{if((d.owner||"").trim()===old){d.owner=name;n++}});
+ const ip=box.querySelector("input[name=owner]");if(ip.value===old)ip.value=name;
+ delete box.dataset.edit;commit();box.querySelector(".pmp-v").innerHTML=pmLabel(ip.value);pmPop(box);
+ toast("Đã cập nhật "+name+(n?` (đổi tên ở ${n} văn bản)`:""),3500)}
 document.addEventListener("click",e=>{const t=e.target,box=t.closest&&t.closest(".pmp");
  if(!box){pmClose();return}
  const pop=box.querySelector(".pmp-pop"),btn=box.querySelector(".pmp-b");
- if(t.closest(".pmp-b")){const open=pop.hidden;pmClose(pop);if(open){pmPop(box);pop.hidden=false;btn.setAttribute("aria-expanded","true");setTimeout(()=>pop.scrollIntoView({block:"nearest",behavior:"smooth"}),30)}else{pop.hidden=true;btn.setAttribute("aria-expanded","false")}return}
- const x=t.closest("[data-px]");if(x){const L=pmList().slice(),p=L.splice(+x.dataset.px,1)[0];DB.settings.pms=L;commit();pmPop(box);toast("Đã xóa "+p.name+" khỏi danh sách");return}
+ if(t.closest(".pmp-b")){const open=pop.hidden;pmClose(pop);if(open){delete box.dataset.edit;pmPop(box);pop.hidden=false;btn.setAttribute("aria-expanded","true");setTimeout(()=>pop.scrollIntoView({block:"nearest",behavior:"smooth"}),30)}else{pop.hidden=true;btn.setAttribute("aria-expanded","false")}return}
+ const pe=t.closest("[data-pe]");if(pe){box.dataset.edit=pe.dataset.pe;pmPop(box);const en=box.querySelector("[data-en]");if(en){en.focus();en.select()}return}
+ if(t.closest("[data-pec]")){delete box.dataset.edit;pmPop(box);return}
+ const ps=t.closest("[data-pes]");if(ps)return pmEdit(box,+ps.dataset.pes);
+ const x=t.closest("[data-px]");if(x){delete box.dataset.edit;const L=pmList().slice(),p=L.splice(+x.dataset.px,1)[0];DB.settings.pms=L;commit();pmPop(box);toast("Đã xóa "+p.name+" khỏi danh sách");return}
  if(t.closest("[data-padd]"))return pmAdd(box);
  if(t.closest("[data-pclr]")){pmSet(box,"");pop.hidden=true;btn.setAttribute("aria-expanded","false");return}
  const it=t.closest("[data-pi]");if(it){pmSet(box,pmList()[+it.dataset.pi].name);pop.hidden=true;btn.setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{const box=e.target.closest&&e.target.closest(".pmp");if(!box)return;
  if(e.key==="Enter"&&e.target.matches("[data-pn],[data-pt]")){e.preventDefault();pmAdd(box)}
+ else if(e.key==="Enter"&&e.target.matches("[data-en],[data-et]")){e.preventDefault();pmEdit(box,+box.dataset.edit)}
  else if(e.key==="Enter"&&e.target.matches("[data-pi],[data-pclr]")){e.preventDefault();e.target.click()}},true);
 function pickHTML(name,list,val,dis,{ph="(chọn)",other="+ Khác…",extra=[]}={}){val=(val||"").trim();const L=[...new Set([...list,...extra.map(x=>(x||"").trim()).filter(Boolean)])];const custom=val&&!L.includes(val);
  return`<select data-pick="${name}" ${dis||""}><option value="">${esc(ph)}</option>${L.map(x=>`<option value="${esc(x)}" ${x===val?"selected":""}>${esc(x)}</option>`).join("")}<option value="__other" ${custom?"selected":""}>${esc(other)}</option></select><input name="${name}" value="${esc(val)}" placeholder="Nhập tự do" class="pick-in" ${custom?"":"hidden"} ${dis||""}>`}
@@ -839,7 +851,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.33",date:"2026-12-01"};
+const APP={ver:"1.0.34",date:"2026-12-01"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

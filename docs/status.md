@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 01/12/2026, bản 1.0.33. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 01/12/2026, bản 1.0.34. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -15,7 +15,7 @@ Cập nhật: 01/12/2026, bản 1.0.33. Sửa tính năng nào thì cập nhật
 - Nhắc việc: Hết hạn trong N ngày, Kỳ thu quá hạn, Kỳ thu đến hạn, Chưa cập nhật Đã ký?, Việc 7 ngày tới; tạo việc theo dõi từ nhắc việc.
 
 ## Văn bản (`docDrawer`) và Hợp đồng mới (`flowWizard`, 5 bước)
-- Trường: nháp, account, loại, mã, trạng thái, tên, nền tảng, hạng mục, PM (chọn từ danh sách PM, thêm / xóa ngay trong ô), file (Bản đã ký / Tài liệu liên quan), ngày ký / hiệu lực / hết hạn, tự gia hạn, nhắc trước, gửi email, ghi chú.
+- Trường: nháp, account, loại, mã, trạng thái, tên, nền tảng, hạng mục, PM (chọn từ danh sách PM, thêm / sửa / xóa ngay trong ô), file (Bản đã ký / Tài liệu liên quan), ngày ký / hiệu lực / hết hạn, tự gia hạn, nhắc trước, gửi email, ghi chú.
 - Lịch thu: kỳ % ⇄ tiền, "Thu khi" (5 điều kiện + điều kiện khác + chia định kỳ), đã thu + ngày, chứng từ theo kỳ, chia giai đoạn, dòng tổng khớp/lệch.
 - Wizard bước 5: tự tạo việc "Chuẩn bị gia hạn".
 
@@ -84,3 +84,4 @@ Cập nhật: 01/12/2026, bản 1.0.33. Sửa tính năng nào thì cập nhật
 - 1.0.31 (30/11): Account ID dùng được tiếng Việt có dấu (`accIdNorm` NFC, `accClash` chặn trùng chỉ khác dấu); tìm kiếm mọi trang không phân biệt dấu (`fold`, `qHit`).
 - 1.0.32 (01/12): menu Tạo mới đổi "Hợp đồng mới" → "Luồng hợp đồng" (cả các dòng hướng dẫn).
 - 1.0.33 (01/12): ô Người phụ trách (PM) có danh sách sẵn (tên + chức danh), thêm / xóa ngay trong ô (`DB.settings.pms`), dùng ở form Văn bản và Hợp đồng mới.
+- 1.0.34 (01/12): nút sửa PM (tên, chức danh) cạnh nút xóa trong danh sách PM; đổi tên PM tự cập nhật các văn bản đang gán.

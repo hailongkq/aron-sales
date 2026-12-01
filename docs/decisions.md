@@ -65,7 +65,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 ## Hợp đồng / văn bản
 - Nền tảng (ô chọn): Oracle EBS, Oracle Cloud Infra. (OCI), Oracle Fusion Cloud, Oracle Database.
 - Hạng mục: "Oracle License" (không dùng "License").
-- Người phụ trách (PM): ô chọn có danh sách PM sẵn (tên + chức danh), thêm mới / xóa ngay trong ô, không mở form riêng. Xóa PM khỏi danh sách không đổi các văn bản đã gán PM đó. Chặn trùng tên (không phân biệt dấu).
+- Người phụ trách (PM): ô chọn có danh sách PM sẵn (tên + chức danh), thêm mới / sửa (nút bút chì cạnh nút xóa) / xóa ngay trong ô, không mở form riêng. Sửa tên PM thì tự đổi tên ở mọi văn bản đang gán PM đó. Xóa PM khỏi danh sách không đổi các văn bản đã gán PM đó. Chặn trùng tên (không phân biệt dấu).
 - Trạng thái:
   - Đang trao đổi → Đã ký → Đang triển khai → SIT/UAT → Go-live → Hoàn tất. Ngoài ra có Tạm dừng và Hủy.
   - Không có "Chờ nghiệm thu".

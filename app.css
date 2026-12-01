@@ -906,3 +906,8 @@ a.btn{text-decoration:none}
 .pmp-add{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:6px;border-top:1px solid var(--line2);margin-top:6px;padding-top:8px}
 .pmp-add .btn{white-space:nowrap}
 @media (max-width:640px){.pmp-add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pmp-add .btn{grid-column:1/-1;justify-content:center}}
+.pmp-a{flex:none;border:0;background:none;color:var(--faint);padding:4px;border-radius:6px;cursor:pointer;display:inline-flex}
+.pmp-a:hover{color:var(--org);background:var(--orgs)}
+.pmp-a.ok{color:var(--org)}
+.pmp-ed{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px;border-radius:8px;background:var(--sunk)}
+.pmp-ed [data-en]{grid-column:1/-1}
