@@ -881,3 +881,28 @@ a.btn{text-decoration:none}
 .dcf-m b{overflow-wrap:anywhere}
 .dcf-r .btn[hidden]{display:none}
 .f .hint.err{color:var(--red)}
+/* ===== Ô chọn PM ===== */
+.pmp{position:relative}
+.pmp-b{width:100%;display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line);background:var(--bg);border-radius:9px;color:var(--ink);text-align:left;cursor:pointer;min-height:36px;font:inherit}
+.pmp-b:disabled{opacity:.6;cursor:default}
+.pmp-b[aria-expanded="true"]{border-color:var(--org);box-shadow:0 0 0 3px var(--orgs)}
+.pmp-v{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;overflow:hidden;white-space:nowrap}
+.pmp-v b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.pmp-v span{color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+.pmp-v em{font-style:normal;color:var(--faint)}
+.pmp-b svg{flex:none;color:var(--mute)}
+.pmp-pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(20,18,60,.18);padding:6px}
+.pmp-list{max-height:240px;overflow:auto}
+.pmp-it{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer}
+.pmp-it:hover,.pmp-it:focus-visible{background:var(--sunk);outline:none}
+.pmp-it.on{background:var(--orgs)}
+.pmp-it .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.pmp-it .t b{font-weight:500;font-size:13.5px}
+.pmp-it .t span{font-size:12px;color:var(--mute)}
+.pmp-x{flex:none;border:0;background:none;color:var(--faint);padding:4px;border-radius:6px;cursor:pointer;display:inline-flex}
+.pmp-x:hover{color:var(--red);background:var(--reds)}
+.pmp-clr{color:var(--mute);font-size:12.5px}
+.pmp-empty{padding:8px;color:var(--faint);font-size:12.5px}
+.pmp-add{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:6px;border-top:1px solid var(--line2);margin-top:6px;padding-top:8px}
+.pmp-add .btn{white-space:nowrap}
+@media (max-width:640px){.pmp-add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pmp-add .btn{grid-column:1/-1;justify-content:center}}

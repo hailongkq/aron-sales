@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=33`, `aron-v33`, `1.0.32`.
+- Hiện tại: `?v=34`, `aron-v34`, `1.0.33`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -50,6 +50,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
 - Dữ liệu: một object `DB = {version:3, settings, accounts, docs, tasks, opps, logs, notes}`.
   - `settings.mail`: `{on, hour, days[], max, exp, miles, due, dueMiles, od, odDays[], task, fu, req, reqTo, from}` (xem đầu `email-template.js`). Người nhận nhắc hạn là `settings.notifyTo`. Thiếu khóa = mặc định.
   - `tasks[].pct`: tiến độ 0–100, nấc 10 (thanh kéo ở Checklist + form công việc). Kéo tới 100% = hoàn thành.
+  - `settings.pms`: danh sách PM `[{name, title}]` cho ô "Người phụ trách (PM)" (`pmHTML` trong core.js). Văn bản vẫn lưu `owner` = tên PM. Dữ liệu cũ chưa có thì `normalize()` lấy từ các PM đã nhập ở văn bản.
   - `notes[]`: ghi chú nhanh `{id, title, body, at}` (`at` = ISO lúc lưu), hiện ở trang Lịch & Ghi chú.
   - Chế độ Supabase: lưu nguyên khối vào `aron_store` dòng `id='main'`.
   - `normalize()` chuyển dữ liệu cũ sang dạng mới. Mọi thay đổi model phải có nhánh chuyển đổi ở đây.

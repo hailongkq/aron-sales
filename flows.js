@@ -183,7 +183,7 @@ function flowWizard(preset){
   <div class="f"><label>Nền tảng</label>${platSel("platform","Oracle EBS")}</div><div class="f"><label>Hạng mục</label><select name="kind">${opts(KINDS,"Implementation",KIND_VI)}</select></div>
   <div class="f"><label>Ngày ký</label><input type="date" name="signDate"></div><div class="f"><label>Ngày hiệu lực</label><input type="date" name="effectiveDate"></div>
   <div class="f"><label>Ngày hết hạn</label><input type="date" name="endDate"></div><div class="f"><label>Tự gia hạn</label><select name="renewal">${opts(RENEWALS,"No",{No:"Không"})}</select></div>
-  <div class="f"><label>Người phụ trách (PM)</label><input name="owner"></div>
+  <div class="f"><label>Người phụ trách (PM)</label>${pmHTML("")}</div>
   <div class="f"><label>Giá trị (VND)</label><input name="value" inputmode="numeric"></div></div>
   <div class="wfl"><label class="wfll">File hợp đồng <span class="muted">(không bắt buộc)</span></label><div id="wfiles"></div></div></div>
  <div class="sec"><h4>3. Lịch thu tiền</h4><div class="hint" style="margin:-4px 0 10px">Mỗi kỳ: nhập % hoặc số tiền, chọn điều kiện thu. Cần thì bấm "Chia giai đoạn".</div><div id="wsch"></div></div>
