@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 01/12/2026, bản 1.0.39. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 01/12/2026, bản 1.0.40. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -88,3 +88,4 @@ Cập nhật: 01/12/2026, bản 1.0.39. Sửa tính năng nào thì cập nhật
 - 1.0.37 (01/12): rà soát tổng: chặn bấm đúp nút Tạo / Cập nhật (tránh tạo trùng), hỏi khi tạo văn bản trùng mã (mở để cập nhật / vẫn tạo mới), nút bản ghi đã có đổi thành "Cập nhật", Tự gia hạn tiếng Việt, đường dẫn OneDrive mới, bỏ email cá nhân khỏi code, xem / xóa điều kiện thu đã lưu (Dữ liệu & Cài đặt), ô xổ chọn đổi `data-pick` → `data-pk` (tránh trùng với chọn account), manifest tên + màu mới.
 - 1.0.38 (01/12): trạng thái hợp đồng đổi từ chấm tròn sang icon: Đã ký (bút + check), Go-live (LIVE đỏ nhấp nháy), Chưa ký (bút + dòng ký trống), Hoàn tất (check xanh lá), Đã dừng (X cam, gồm Hủy + Tạm dừng).
 - 1.0.39 (01/12): sắp chú thích trạng thái Chưa ký → Đã ký → Go-live → Hoàn tất → Đã dừng; Đã ký xanh lá; Chưa ký = đồng hồ cát; Đã dừng = X trong vòng tròn cam; file đính kèm = kẹp giấy, không tràn khung ở Sơ đồ; khung account ở Sơ đồ nhẹ hơn (key account nền cam nhạt); Nạp dữ liệu mẫu = bình thí nghiệm; Xuất báo cáo = biểu đồ cột.
+- 1.0.40 (01/12): Sơ đồ / Danh sách / Nhắc việc không cắt chữ, xuống dòng khi thiếu chỗ, tên công ty in đậm dòng riêng; Timeline: tiêu đề rõ nghĩa (Ký trong năm, Đã thu trong năm, N văn bản hết hạn), icon theo loại sự kiện thay chấm tròn; đã thu chưa có ngày thu vẫn tính đã thu (`paidOn`), áp dụng Timeline, biểu đồ, báo cáo.

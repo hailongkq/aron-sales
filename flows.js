@@ -47,7 +47,7 @@ function fitCharts(){const b=$("#ch1");if(!b||!window.CH1)return;if(innerWidth<=
 function chartW(f){if(isMob())return Math.min(innerWidth,1100)-24-34;const m=innerWidth<=1200?(innerWidth<=860?innerWidth-24:innerWidth-280):Math.min(innerWidth,1500)-280;return(innerWidth<=1200?m:m*f)-34}
 function chartsHTML(docs){
  const L=docs.filter(live),byY={};
- L.forEach(d=>{const y=docYear(d);if(y){(byY[y]=byY[y]||{s:0,p:0}).s+=docValue(d)}installments(d).forEach(i=>{if(!i.paid)return;const yy=(i.paidDate||d.signDate||d.effectiveDate||"").slice(0,4);if(yy)(byY[yy]=byY[yy]||{s:0,p:0}).p+=i.paid})});
+ L.forEach(d=>{const y=docYear(d);if(y){(byY[y]=byY[y]||{s:0,p:0}).s+=docValue(d)}installments(d).forEach(i=>{if(!i.paid)return;const yy=paidOn(i,d).slice(0,4);if(yy)(byY[yy]=byY[yy]||{s:0,p:0}).p+=i.paid})});
  const years=Object.keys(byY).sort().slice(-7);
  const c1=getComputedStyle(document.documentElement).getPropertyValue("--c1").trim()||"#5650b8",c2=getComputedStyle(document.documentElement).getPropertyValue("--c2").trim()||"#d9680a",red=getComputedStyle(document.documentElement).getPropertyValue("--red").trim();
  const g1=years.map(y=>({label:y,vals:[byY[y].s,byY[y].p],tip:`<b>${y}</b><br>Doanh số ký: ${short(byY[y].s)}<br>Đã thu: ${short(byY[y].p)}`})),s1=[{name:"Doanh số",color:c1},{name:"Doanh thu",color:c2}];
@@ -111,18 +111,20 @@ function eventsOf(docs){
  docs.forEach(d=>{if(d.draft||d.status==="Cancelled"||!matchQ(d))return;const a=d.accountId;
   if(d.signDate)ev.push({date:d.signDate,k:"sign",d,a,label:"Ký "+TYPE_LABEL[d.type].toLowerCase(),amt:docValue(d)});
   const e=effectiveEnd(d);if(e)ev.push({date:e,k:"end",d,a,label:"Hết hạn"+(renewMonths(d.renewal)?" (tự gia hạn)":""),amt:null});
-  installments(d).forEach(i=>{if(i.paid>0&&i.paidDate)ev.push({date:i.paidDate,k:"paid",d,a,label:"Đã thu đợt "+i.k,amt:i.paid});const left=i.amount-i.paid;if(left>0&&i.due)ev.push({date:i.due,k:i.due<TODAY?"od":"due",d,a,label:(i.due<TODAY?"Quá hạn đợt ":"Đến hạn thu đợt ")+i.k,amt:left})});
+  installments(d).forEach(i=>{if(i.paid>0){const pd=paidOn(i,d);if(pd)ev.push({date:pd,k:"paid",d,a,label:"Đã thu đợt "+i.k+(i.paidDate?"":" (chưa có ngày thu)"),amt:i.paid})}const left=i.amount-i.paid;if(left>0&&i.due)ev.push({date:i.due,k:i.due<TODAY?"od":"due",d,a,label:(i.due<TODAY?"Quá hạn đợt ":"Đến hạn thu đợt ")+i.k,amt:left})});
  });
  return ev.filter(x=>(UI.year==="all"||x.date.startsWith(UI.year))&&(UI.month==="all"||x.date.slice(5,7)===UI.month)).sort((a,b)=>a.date.localeCompare(b.date));
 }
+const EV_T={sign:"Ký văn bản",end:"Hết hạn",paid:"Đã thu",due:"Đến hạn thu",od:"Quá hạn thu"};
+const EV_IC={sign:ST_IC.sign,end:S('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m10 13 4 4M14 13l-4 4"/>',14),paid:S('<circle cx="12" cy="12" r="8.6"/><path d="M14.8 9.3c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2.1 2.9.9 2.9 2.1-1.3 2-2.9 2c-1.3 0-2.4-.6-2.9-1.5M12 6.5v1.4M12 16.6V18"/>',14),due:S('<circle cx="12" cy="12" r="8.6"/><path d="M12 7.5V12l3 2"/>',14),od:S('<path d="M10.3 4.3 2.9 17.2A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-2.8L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 16.8v.1"/>',14)};
 function timelineHTML(docs){
  const ev=eventsOf(docs),all=UI.acc==="ALL";if(!ev.length)return'<div class="empty"><b>Không có mốc nào trong khoảng đã chọn</b>Chọn năm / tháng khác.</div>';
  const by={};ev.forEach(x=>{const y=x.date.slice(0,4),m=x.date.slice(5,7);((by[y]=by[y]||{})[m]=by[y][m]||[]).push(x)});
  const ys=Object.keys(by).sort().reverse(),drafts=docs.filter(d=>d.draft&&matchQ(d));
  return`<div class="tl">${drafts.length&&UI.year==="all"?`<div class="tly"><div class="tlyh" style="background:none;color:var(--ink);border:1.5px dashed var(--line)"><b style="font-size:15px">Nháp chưa ký</b><span style="color:var(--mute)">${drafts.length} văn bản · dự kiến ${short(drafts.reduce((s,d)=>s+docValue(d),0))}</span></div>${drafts.map(d=>`<div class="ev" data-doc="${d.id}"><span class="ed"></span><i class="mk ${markCls(d)}"></i><span class="et">${all?`<em>${esc(d.accountId)} · </em>`:""}<b>${esc(d.code)}</b> ${esc(d.name)}</span><span class="ea num">${short(docValue(d))}</span></div>`).join("")}</div>`:""}
  ${ys.map(y=>{const flat=Object.values(by[y]).flat(),sum=k=>flat.filter(x=>x.k===k).reduce((s,x)=>s+(x.amt||0),0);
-  return`<div class="tly"><div class="tlyh"><b>${y}</b><span>Ký mới <b>${short(sum("sign"))}</b></span><span>Đã thu <b>${short(sum("paid"))}</b></span>${sum("due")+sum("od")?`<span>Còn phải thu <b>${short(sum("due")+sum("od"))}</b></span>`:""}<span>${flat.filter(x=>x.k==="end").length} mốc hết hạn</span></div>
-  ${Object.keys(by[y]).sort().map(m=>`<div class="tlm"><div class="tlml">${MONTHS[+m-1]}<small>${by[y][m].length} mốc</small></div><div>${by[y][m].map(x=>`<div class="ev" data-doc="${x.d.id}"><span class="ed num">${dm(x.date)}</span><i class="ek ${x.k}"></i><span class="et">${all?`<em>${esc(x.a)} · </em>`:""}<b>${esc(x.d.code||x.d.name)}</b> <em>${esc(x.label)}</em></span><span class="ea num" ${x.k==="od"?'style="color:var(--red)"':x.k==="paid"?'style="color:var(--green)"':""}>${x.amt!=null?short(x.amt):""}</span></div>`).join("")}</div></div>`).join("")}</div>`}).join("")}</div>`;
+  return`<div class="tly"><div class="tlyh"><b>${y}</b><span>Ký trong năm <b>${short(sum("sign"))}</b></span><span>Đã thu trong năm <b>${short(sum("paid"))}</b></span>${sum("due")+sum("od")?`<span>Chưa thu (hạn trong năm) <b>${short(sum("due")+sum("od"))}</b></span>`:""}${flat.filter(x=>x.k==="end").length?`<span><b>${flat.filter(x=>x.k==="end").length}</b> văn bản hết hạn</span>`:""}</div>
+  ${Object.keys(by[y]).sort().map(m=>`<div class="tlm"><div class="tlml">${MONTHS[+m-1]}<small>${by[y][m].length} sự kiện</small></div><div>${by[y][m].map(x=>`<div class="ev" data-doc="${x.d.id}"><span class="ed num">${dm(x.date)}</span><i class="ek ${x.k}" title="${EV_T[x.k]}">${EV_IC[x.k]}</i><span class="et">${all?`<em>${esc(x.a)} · </em>`:""}<b>${esc(x.d.code||x.d.name)}</b> <em>${esc(x.label)}</em></span><span class="ea num" ${x.k==="od"?'style="color:var(--red)"':x.k==="paid"?'style="color:var(--green)"':""}>${x.amt!=null?short(x.amt):""}</span></div>`).join("")}</div></div>`).join("")}</div>`}).join("")}</div>`;
 }
 PAGES.flows={
  render(){

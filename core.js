@@ -120,6 +120,8 @@ const stOpts=(d,val)=>STATUSES.map(k=>`<option value="${k}" ${val===k?"selected"
 /* Trạng thái hợp đồng: icon nhỏ (không dùng chấm tròn)
    Đã ký = bút + dấu check (xanh lá) · Go-live = chữ LIVE đỏ nhấp nháy · Chưa ký = đồng hồ cát (xám)
    Hoàn tất = vòng tròn check (xanh lá) · Đã dừng (hủy / tạm dừng) = dấu X trong vòng tròn (cam). Không trùng dáng nút Sửa / Đóng / icon Nháp. */
+/* đợt đã thu nhưng chưa ghi ngày thu: vẫn tính là đã thu, xếp vào ngày hạn thu / hiệu lực / ký (ngày thu cập nhật sau) */
+const paidOn=(i,d)=>i.paidDate||i.due||d.effectiveDate||d.signDate||"";
 function lifeOf(d){
  if(d.status==="Cancelled")return{c:"stop",t:"Đã dừng · đã hủy"};
  if(d.status==="Pending")return{c:"stop",t:"Đã dừng · tạm dừng"};
@@ -641,7 +643,7 @@ function schedEditor(box,o){
     <div class="kr"><span class="kl">Thu khi</span><div class="kc"><select data-s="dm" aria-label="Điều kiện thu" ${dis}>${condOpts(i)}</select>${cond}</div></div>
     ${anc?`<div class="kr"><span class="kl">${anc}</span><div class="kc"><input type="date" data-s="done" value="${i.done}" aria-label="${anc}" ${dis}><span class="kt kdue">${dueLine(i)}</span></div></div>`:""}
     ${i._per&&!ro?`<div class="kr kper"><span class="kl">Định kỳ</span><div class="kc"><span class="kt">Chia thành</span><input data-pq="n" class="kdays" inputmode="numeric" placeholder="số" aria-label="Số lần"><span class="kt">lần, mỗi</span><select data-pq="step" aria-label="Chu kỳ"><option value="">chọn chu kỳ</option><option value="1">tháng</option><option value="3">quý (3 tháng)</option><option value="6">6 tháng</option><option value="12">năm</option></select><span class="kt">từ</span><input type="date" data-pq="first" aria-label="Ngày thu lần đầu"><button type="button" class="btn sm org" data-pgo="${k}">Tạo</button><button type="button" class="btn ghost sm" data-pno="${k}">Hủy</button></div></div>`:""}
-    ${showPaid?`<div class="kr"><span class="kl">Đã thu</span><div class="kc"><label class="kf ka"><input data-s="paid" inputmode="numeric" value="${i.paid?fmt(i.paid):""}" placeholder="0" aria-label="Số tiền đã thu" ${dis}><em>đ</em></label><span class="kgrp"><span class="kt">ngày thu</span><input type="date" data-s="paidDate" value="${i.paidDate}" aria-label="Ngày đã thu" ${dis}></span></div></div>`:""}
+    ${showPaid?`<div class="kr"><span class="kl">Đã thu</span><div class="kc"><label class="kf ka"><input data-s="paid" inputmode="numeric" value="${i.paid?fmt(i.paid):""}" placeholder="0" aria-label="Số tiền đã thu" ${dis}><em>đ</em></label><span class="kgrp"><span class="kt">ngày thu</span><input type="date" data-s="paidDate" value="${i.paidDate}" aria-label="Ngày đã thu" ${dis}></span><span class="kt kwarn" ${i.paid>0&&!i.paidDate?"":"hidden"}>Chưa có ngày thu, cập nhật sau cũng được</span></div></div>`:""}
     <div class="kr"><span class="kl">Chứng từ</span><div class="kc ctl">${docsHTML(i,p,j)}</div></div>
    </div></div>`};
  const phHTML=(g,p)=>`<div class="sph" data-p="${p}">
@@ -654,7 +656,7 @@ function schedEditor(box,o){
   ?`<div class="sched">${ph.map(phHTML).join("")}${ro?"":`<div class="sbar"><button type="button" class="btn sm" data-addp>${IC.plus}Thêm giai đoạn</button></div>`}<div class="stot" aria-live="polite">${totHTML()}</div></div>`
   :`<div class="sched flat"><div class="kys-l">${ph[0].items.map((i,j)=>kyHTML(ph[0],i,0,j)).join("")}</div>${ro?"":`<div class="sbar"><button type="button" class="btn sm" data-addi="0">${IC.plus}Thêm đợt</button><button type="button" class="btn ghost sm" data-split>${S(IC_SPLIT,15)}Chia giai đoạn</button></div>`}<div class="stot" aria-live="polite">${totHTML()}</div></div>`};
  const kyEl=(p,j)=>box.querySelector(`.ky[data-p="${p}"][data-j="${j}"]`);
- const syncKy=(p,j)=>{const ky=kyEl(p,j);if(!ky)return;const g=ph[p],i=g.items[j],[c,t]=stOf(i);ky.querySelector(".sk").className="sk "+c;const st=ky.querySelector(".kst");st.className="kst "+c;st.textContent=t;ky.querySelector(".kyd").textContent=dueTx(i);ky.querySelector(".sact").innerHTML=actHTML(i,p,j,g);const kd=ky.querySelector(".kdue");if(kd)kd.textContent=dueLine(i)};
+ const syncKy=(p,j)=>{const ky=kyEl(p,j);if(!ky)return;const g=ph[p],i=g.items[j],[c,t]=stOf(i);ky.querySelector(".sk").className="sk "+c;const st=ky.querySelector(".kst");st.className="kst "+c;st.textContent=t;ky.querySelector(".kyd").textContent=dueTx(i);ky.querySelector(".sact").innerHTML=actHTML(i,p,j,g);const kd=ky.querySelector(".kdue");if(kd)kd.textContent=dueLine(i);const kw=ky.querySelector(".kwarn");if(kw)kw.hidden=!(i.paid>0&&!i.paidDate)};
  const syncAll=skip=>{const set=(el,v)=>{if(el&&el!==skip&&el.value!==v)el.value=v};
   ph.forEach((g,p)=>{set(box.querySelector(`[data-g=pct][data-gi="${p}"]`),g.pct?pctTx(g.pct):"");set(box.querySelector(`[data-g=amount][data-gi="${p}"]`),g.amount?fmt(g.amount):"");
    g.items.forEach((i,j)=>{const ky=kyEl(p,j);if(!ky)return;set(ky.querySelector("[data-s=pp]"),i.pp?pctTx(i.pp):"");set(ky.querySelector("[data-s=amount]"),i.amount?fmt(i.amount):"");syncKy(p,j)});
@@ -696,7 +698,7 @@ function schedEditor(box,o){
   if(d.addp!=null){if(100-sumP()<=.004)freeLast(ph,autoP,g=>!g.items.some(i=>i.paid>0));ph.push({name:"",pct:0,amount:0,items:[blankItem(100,0)],fix:false});balP();fixLast();draw();fire();const n=box.querySelector(`.sph[data-p="${ph.length-1}"] .sphn`);if(n)n.focus();return}
   if(d.rmi){const[p,j]=d.rmi.split("-").map(Number),i=ph[p].items[j];if(i.paid>0)return toast("Đợt này đã ghi nhận thu tiền. Xóa số đã thu trước khi xóa đợt.",4000);if(i.docs.length)return toast("Đợt này có chứng từ đính kèm. Gỡ chứng từ trước khi xóa đợt.",4000);ph[p].items.splice(j,1);freeLast(ph[p].items,autoK,i=>!(i.paid>0));balK(ph[p]);draw();fire();return}
   if(d.rmp!=null){const p=+d.rmp;if(ph[p].items.some(i=>i.paid>0||i.docs.length))return toast("Giai đoạn có đợt đã thu tiền hoặc có chứng từ, không xóa được.",4000);ph.splice(p,1);if(ph.length<2)toFlat();else{freeLast(ph,autoP,g=>!g.items.some(i=>i.paid>0));balP();fixLast()}draw();fire();return}
-  if(d.full){const[p,j]=d.full.split("-").map(Number),i=ph[p].items[j];i.paid=i.amount;i.fix=true;if(!i.paidDate)i.paidDate=TODAY;draw();fire();return}
+  if(d.full){const[p,j]=d.full.split("-").map(Number),i=ph[p].items[j];i.paid=i.amount;i.fix=true;if(!i.paidDate){const du=insDue(i,AN());i.paidDate=du&&du<TODAY?du:TODAY}draw();fire();return}
   if(d.pno){const[p,j]=d.pno.split("-").map(Number);ph[p].items[j]._per=false;draw();return}
   if(d.pgo){const[p,j]=d.pgo.split("-").map(Number),g=ph[p],i=g.items[j],ky=kyEl(p,j),q=s=>ky.querySelector(`[data-pq=${s}]`);
    const n=Math.min(120,Math.floor(+q("n").value||0)),step=+q("step").value||0,first=q("first").value;
@@ -881,7 +883,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.39",date:"2026-12-01"};
+const APP={ver:"1.0.40",date:"2026-12-01"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

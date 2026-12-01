@@ -143,8 +143,8 @@ async function rpModel(o){
  const kv=n=>cell(fmt(n),{a:"r"}),kvR=n=>cell(n?fmt(n):"–",{a:"r",c:n?RC.red:RC.mute});
  /* ===== luồng văn bản ===== */
  if(o.type!=="sales"){
-  const span=d=>{const s=signD(d);let e=effectiveEnd(d)||d.endDate||"";if(!e){const ds=[...installments(d).flatMap(i=>[i.due,i.paidDate])].filter(Boolean).sort();e=["Completed","Cancelled"].includes(d.status)?(ds.pop()||s):"9999-12-31"}return[s,e]};
-  const touch=d=>{if(d.draft)return o.drafts;const[s,e]=span(d);return(s&&s<=o.to&&e>=o.from)||[d.signDate,d.effectiveDate,d.endDate,...installments(d).flatMap(i=>[i.due,i.paidDate])].some(inR)};
+  const span=d=>{const s=signD(d);let e=effectiveEnd(d)||d.endDate||"";if(!e){const ds=[...installments(d).flatMap(i=>[i.due,i.paid>0?paidOn(i,d):""])].filter(Boolean).sort();e=["Completed","Cancelled"].includes(d.status)?(ds.pop()||s):"9999-12-31"}return[s,e]};
+  const touch=d=>{if(d.draft)return o.drafts;const[s,e]=span(d);return(s&&s<=o.to&&e>=o.from)||[d.signDate,d.effectiveDate,d.endDate,...installments(d).flatMap(i=>[i.due,i.paid>0?paidOn(i,d):""])].some(inR)};
   const F=all.filter(touch),ND=F.filter(d=>!d.draft),dr=F.filter(d=>d.draft);
   const cnt=t=>ND.filter(d=>d.type===t).length;
   const active=ND.filter(d=>{if(d.status==="Cancelled")return false;const s=signD(d),e=effectiveEnd(d)||d.endDate;return s&&s<=asOf&&(e?e>=asOf:d.status!=="Completed")});
@@ -184,7 +184,7 @@ async function rpModel(o){
  if(o.type!=="flow"){
   const L=all.filter(isLive),ND=all.filter(d=>!d.draft);
   const signed=L.filter(d=>inR(signD(d)));
-  let coll=0,plan=0,planLeft=0;ND.forEach(d=>installments(d).forEach(i=>{if(i.paid&&inR(i.paidDate))coll+=i.paid;if(isLive(d)&&inR(i.due)){plan+=i.amount;planLeft+=Math.max(0,i.amount-paidAt(i))}}));
+  let coll=0,plan=0,planLeft=0;ND.forEach(d=>installments(d).forEach(i=>{if(i.paid&&inR(paidOn(i,d)))coll+=i.paid;if(isLive(d)&&inR(i.due)){plan+=i.amount;planLeft+=Math.max(0,i.amount-paidAt(i))}}));
   const tot=L.filter(d=>signD(d)&&signD(d)<=asOf).reduce((s,d)=>{const m=mon(d);s.v+=m.v;s.p+=m.paid;s.r+=m.remain;s.od+=m.od;return s},{v:0,p:0,r:0,od:0});
   const sv=signed.reduce((a,d)=>a+docValue(d),0);
   H("Tổng quan doanh số & doanh thu");
@@ -196,7 +196,7 @@ async function rpModel(o){
   const keys=[];for(let d=o.from.slice(0,8)+"01";d<=o.to;d=addMonths(d,1)){const k=bk(d);if(!keys.includes(k))keys.push(k)}
   const agg=Object.fromEntries(keys.map(k=>[k,{n:0,s:0,c:0,p:0,l:0}]));
   signed.forEach(d=>{const a=agg[bk(signD(d))];if(a){a.n++;a.s+=docValue(d)}});
-  ND.forEach(d=>installments(d).forEach(i=>{if(i.paid&&inR(i.paidDate)){const a=agg[bk(i.paidDate)];if(a)a.c+=i.paid}if(isLive(d)&&inR(i.due)){const a=agg[bk(i.due)];if(a){a.p+=i.amount;a.l+=Math.max(0,i.amount-paidAt(i))}}}));
+  ND.forEach(d=>installments(d).forEach(i=>{if(i.paid&&inR(paidOn(i,d))){const a=agg[bk(paidOn(i,d))];if(a)a.c+=i.paid}if(isLive(d)&&inR(i.due)){const a=agg[bk(i.due)];if(a){a.p+=i.amount;a.l+=Math.max(0,i.amount-paidAt(i))}}}));
   H(`Doanh số & doanh thu theo ${gran==="m"?"tháng":gran==="q"?"quý":"năm"}`);
   if(keys.some(k=>agg[k].s||agg[k].c)){const ser=[{name:"Doanh số ký",color:RC.s1},{name:"Doanh thu đã thu",color:RC.s2}];const W=1000,Hh=300;B({t:"chart",png:await svgPng(rpChartSVG(keys.map(k=>({label:lab(k).replace(/^T(\d+)\/\d{2}(\d{2})$/,"T$1/$2"),vals:[agg[k].s,agg[k].c]})),ser,W,Hh),W,Hh),ratio:Hh/W,legend:ser.map(s=>[s.name,s.color])})}
   B({t:"table",cols:[{h:"Kỳ",w:14},{h:"Số VB ký",w:10,a:"c"},{h:"Doanh số ký (đ)",w:19,a:"r"},{h:"Doanh thu đã thu (đ)",w:19,a:"r"},{h:"Kế hoạch thu (đ)",w:19,a:"r"},{h:"Kế hoạch còn lại (đ)",w:19,a:"r"}],
@@ -204,9 +204,9 @@ async function rpModel(o){
    foot:[cell("Tổng"),cell(signed.length,{a:"c"}),kv(sv),kv(coll),kv(plan),kv(planLeft)]});
   H("Doanh số & công nợ theo account");
   B({t:"table",cols:[{h:"Account",w:19},{h:"Ký trong kỳ (đ)",w:13,a:"r"},{h:"Thu trong kỳ (đ)",w:13,a:"r"},{h:"Giá trị HĐ lũy kế (đ)",w:14,a:"r"},{h:"Đã thu lũy kế (đ)",w:13,a:"r"},{h:"Còn phải thu (đ)",w:12,a:"r"},{h:"Quá hạn (đ)",w:10,a:"r"},{h:"% thu",w:6,a:"r"}],
-   rows:accs.map(a=>{const ds=L.filter(d=>d.accountId===a.id);const s=ds.filter(d=>inR(signD(d))).reduce((x,d)=>x+docValue(d),0);let c=0;ND.filter(d=>d.accountId===a.id).forEach(d=>installments(d).forEach(i=>{if(i.paid&&inR(i.paidDate))c+=i.paid}));const t=ds.filter(d=>signD(d)&&signD(d)<=asOf).reduce((x,d)=>{const m=mon(d);x.v+=m.v;x.p+=m.paid;x.r+=m.remain;x.od+=m.od;return x},{v:0,p:0,r:0,od:0});return{a,s,c,t}}).filter(x=>x.s||x.c||x.t.v).map(({a,s,c,t})=>[cell(a.id,{b:1,sub:a.name+(a.key?" · Key account":"")}),kv(s),kv(c),kv(t.v),kv(t.p),kv(t.r),kvR(t.od),cell(t.v?Math.round(t.p/t.v*100)+"%":"–",{a:"r"})]),
+   rows:accs.map(a=>{const ds=L.filter(d=>d.accountId===a.id);const s=ds.filter(d=>inR(signD(d))).reduce((x,d)=>x+docValue(d),0);let c=0;ND.filter(d=>d.accountId===a.id).forEach(d=>installments(d).forEach(i=>{if(i.paid&&inR(paidOn(i,d)))c+=i.paid}));const t=ds.filter(d=>signD(d)&&signD(d)<=asOf).reduce((x,d)=>{const m=mon(d);x.v+=m.v;x.p+=m.paid;x.r+=m.remain;x.od+=m.od;return x},{v:0,p:0,r:0,od:0});return{a,s,c,t}}).filter(x=>x.s||x.c||x.t.v).map(({a,s,c,t})=>[cell(a.id,{b:1,sub:a.name+(a.key?" · Key account":"")}),kv(s),kv(c),kv(t.v),kv(t.p),kv(t.r),kvR(t.od),cell(t.v?Math.round(t.p/t.v*100)+"%":"–",{a:"r"})]),
    foot:[cell("Tổng"),kv(sv),kv(coll),kv(tot.v),kv(tot.p),kv(tot.r),kv(tot.od),cell(tot.v?Math.round(tot.p/tot.v*100)+"%":"–",{a:"r"})]});
-  const kinds=KINDS.map(k=>{const ds=signed.filter(d=>d.kind===k);let c=0;ND.filter(d=>d.kind===k).forEach(d=>installments(d).forEach(i=>{if(i.paid&&inR(i.paidDate))c+=i.paid}));return[k,ds.length,ds.reduce((a,d)=>a+docValue(d),0),c]}).filter(x=>x[1]||x[3]);
+  const kinds=KINDS.map(k=>{const ds=signed.filter(d=>d.kind===k);let c=0;ND.filter(d=>d.kind===k).forEach(d=>installments(d).forEach(i=>{if(i.paid&&inR(paidOn(i,d)))c+=i.paid}));return[k,ds.length,ds.reduce((a,d)=>a+docValue(d),0),c]}).filter(x=>x[1]||x[3]);
   if(kinds.length){B({t:"sub",text:"Theo loại hình dịch vụ"});B({t:"table",cols:[{h:"Loại hình",w:34},{h:"Số VB ký",w:14,a:"c"},{h:"Doanh số ký (đ)",w:26,a:"r"},{h:"Doanh thu đã thu (đ)",w:26,a:"r"}],rows:kinds.map(([k,n,s,c])=>[cell(KIND_VI[k]||k,{b:1}),cell(n||"–",{a:"c"}),kv(s),kv(c)])})}
   const od=[],nx=[],lim=addDays(asOf,90);
   L.forEach(d=>installments(d).forEach(i=>{const left=i.amount-paidAt(i);if(left<=0||!i.due)return;if(i.due<asOf)od.push([d,i,left]);else if(i.due<=lim)nx.push([d,i,left])}));

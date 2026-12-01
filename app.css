@@ -240,8 +240,8 @@ svg{flex:none}
 .ev{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:9px;cursor:pointer}
 .ev:hover{background:var(--sunk)}
 .ev .ed{font-size:12px;color:var(--mute);width:42px;flex:none}
-.ev .ek{width:9px;height:9px;border-radius:50%;flex:none}
-.ek.sign{background:var(--pri)}.ek.end{background:var(--org)}.ek.paid{background:var(--green)}.ek.due{background:var(--blue)}.ek.od{background:var(--red)}
+.ev .ek{flex:none;display:inline-flex;font-style:normal}
+.ek.sign{color:var(--pri)}.ek.end{color:var(--org)}.ek.paid{color:var(--green)}.ek.due{color:var(--blue)}.ek.od{color:var(--red)}
 .ev .et{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .ev .et em{font-style:normal;color:var(--mute)}
 .ev .ea{font-weight:700;white-space:nowrap;font-size:13px}
@@ -941,5 +941,21 @@ a.btn{text-decoration:none}
 .sleg .sti{margin-right:5px;top:0}
 .card.accn .sti,.card .c1 .sti{margin-right:5px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sti.s-sign{color:#3cc47c}:root:not([data-theme="light"]) .sti.s-done{color:#3cc47c}}
-.card .c1 .c1c{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .c1>.sti,.card .c1>.mk,.card .c1>.fbtn,.card .c1>.cnt{flex:none}
+/* ===== Không cắt chữ: Sơ đồ + Danh sách xuống dòng khi thiếu chỗ; tên công ty in đậm ===== */
+.card{max-width:320px}
+.card .c1{align-items:flex-start}
+.card .c1>.sti,.card .c1>.mk,.card .c1>.fbtn,.card .c1>.cnt{margin-top:1px}
+.card .c1 .c1c,.card.accn .c1{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.card .c2{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35;margin-top:2px}
+.card.accn .c2{font-weight:650;color:var(--ink);font-size:12.5px}
+.l1{flex-wrap:wrap;row-gap:2px}
+.l1 .code{white-space:normal;overflow-wrap:anywhere}
+.nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;min-width:0}
+.l2{white-space:normal;overflow:visible;text-overflow:clip}
+.accrow .nm{font-weight:650;color:var(--ink)}
+@media (max-width:640px){.nm{display:block;-webkit-line-clamp:unset}}
+.sched .kc .kwarn{color:var(--amber);font-size:12px;white-space:normal}
+.accrow .nm{flex-basis:100%}
+.ri .t b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.ev .et{white-space:normal;overflow:visible;text-overflow:clip}

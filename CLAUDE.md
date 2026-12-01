@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=40`, `aron-v40`, `1.0.39`.
+- Hiện tại: `?v=41`, `aron-v41`, `1.0.40`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -70,7 +70,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
     - `sign` / `eff`: sau ngày ký / ngày hiệu lực + `days`
     - `bb` / `golive` / `cond`: khi có ngày hoàn thành `done` + `days`; riêng `cond` có thêm `cond` (text)
   - `due`: luôn là hạn đã tính sẵn (`insDue`). `installments()` tính lại hạn cho `sign`/`eff` theo ngày ký/hiệu lực hiện tại.
-  - `paid`, `paidDate`
+  - `paid`, `paidDate`. Đã thu mà chưa có ngày thu vẫn tính là đã thu; khi cần xếp theo năm / kỳ báo cáo dùng `paidOn(i,d)` = ngày thu → hạn thu → ngày hiệu lực → ngày ký.
   - `fix`: true = % / số tiền do người dùng nhập tay (giữ nguyên khi tự chia). Thiếu = lịch 1 đợt thì tự chia, nhiều đợt thì coi như nhập tay.
   - `docs[]`: chứng từ thu tiền, `t`: `bb` / `hd` / `dn` / `k`
   - Dữ liệu cũ dạng `terms: "25-50-25"` được `toSch2()` chuyển sang.

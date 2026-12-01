@@ -82,6 +82,8 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
   - Dưới tiêu đề "Luồng hợp đồng" có dòng chú thích các icon trạng thái. Chỉ hiện khi đang có icon (Danh sách của 1 account, hoặc Sơ đồ).
   - Icon trạng thái đặt ngay trước mã hợp đồng. Icon loại văn bản là hình riêng, không lẫn với icon trạng thái.
   - Văn bản đã hủy: cả dòng mờ.
+  - Danh sách và Sơ đồ không cắt chữ "…": thiếu chỗ thì xuống dòng. Tên công ty in đậm, nằm dòng riêng dưới Account ID. Nhắc việc cũng không cắt mã văn bản.
+  - Timeline: tiêu đề năm ghi rõ "Ký trong năm", "Đã thu trong năm", "Chưa thu (hạn trong năm)", "N văn bản hết hạn" (ẩn khi 0); tháng ghi "N sự kiện". Mỗi sự kiện có icon theo loại: ký (bút + check), hết hạn (lịch có dấu X), đã thu (đồng tiền xanh), đến hạn thu (đồng hồ), quá hạn (tam giác cảnh báo đỏ). Không dùng chấm tròn.
   - Có file đính kèm thì hiện icon kẹp giấy nhỏ màu nhạt ngay sau mã văn bản (không dùng hình tờ giấy để khỏi lẫn với icon loại văn bản); mã dài thì cắt "…" để icon luôn nằm trong khung, rê chuột thì sáng lên. 1 file: bấm là mở xem luôn. Nhiều file: hiện danh sách để chọn. Trên điện thoại, PDF mở bằng nút "Mở file".
 - File văn bản: "Bản đã ký" và "Tài liệu liên quan". Giới hạn 25 MB/file.
 - Ô ngày: dd/mm/yyyy, gõ liền được. Gõ `1/8/26` cũng hiểu. Ngày không có thật thì viền đỏ và không cho lưu.
@@ -110,6 +112,7 @@ Tổng tiền --> (mặc định) danh sách kỳ thu
 - Kỳ hoặc giai đoạn đã thu tiền hoặc có chứng từ thì không xóa được.
 - Điều kiện thu tự gõ được nhớ; xem / xóa bớt ở Dữ liệu & Cài đặt → "Điều kiện thu đã lưu".
 - Kỳ đã thu đủ tự thu gọn thành 1 dòng.
+- Đợt đã thu nhưng chưa có ngày thu: vẫn ghi nhận là đã thu (ngày thu cập nhật sau). Timeline, biểu đồ, báo cáo xếp khoản đó theo hạn thu, không có thì theo ngày hiệu lực / ngày ký; Timeline ghi "(chưa có ngày thu)". Form hiện nhắc nhẹ "Chưa có ngày thu, cập nhật sau cũng được", không chặn lưu. Nút "thu đủ" điền ngày thu = hạn thu nếu đã qua, không thì hôm nay.
 - Dòng mô tả chỉ 1 câu về chức năng. Không gợi ý cách chia lịch.
 
 ## Xuất báo cáo
