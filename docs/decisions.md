@@ -76,9 +76,10 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
   - Hoàn tất app tự đặt khi thu đủ các kỳ.
 - Nhắc việc có nhóm "Chưa cập nhật Đã ký?". Nhóm này gom văn bản vẫn "Đang trao đổi" hoặc là nháp nhưng đã có dấu hiệu đã ký: có ngày ký, đã tới ngày hiệu lực, đã thu tiền, hoặc đã tới hạn thu.
 - Luồng văn bản:
-  - Dưới tiêu đề "Luồng hợp đồng" có dòng chú thích chấm trạng thái. Chỉ hiện khi đang có chấm (Danh sách của 1 account, hoặc Sơ đồ).
-  - Chấm trạng thái đặt ngay trước mã hợp đồng. Icon loại văn bản là hình riêng, không phải chấm tròn, để không lẫn với chấm trạng thái.
-  - Văn bản đã hủy: cả dòng mờ, chấm đỏ không nháy.
+  - Trạng thái hợp đồng là icon nhỏ, không dùng chấm tròn: Đã ký = bút có dấu check (xanh dương); Go-live = chữ LIVE đỏ nhấp nháy (như live thời sự); Chưa ký = bút + dòng ký trống (xám); Hoàn tất = vòng tròn check xanh lá; Đã dừng (gồm Hủy và Tạm dừng) = dấu X màu cam. Không dùng chữ "Đã hủy" trong chú thích.
+  - Dưới tiêu đề "Luồng hợp đồng" có dòng chú thích các icon trạng thái. Chỉ hiện khi đang có icon (Danh sách của 1 account, hoặc Sơ đồ).
+  - Icon trạng thái đặt ngay trước mã hợp đồng. Icon loại văn bản là hình riêng, không lẫn với icon trạng thái.
+  - Văn bản đã hủy: cả dòng mờ.
   - Có file đính kèm thì hiện icon nhỏ màu nhạt ngay sau mã văn bản, rê chuột thì sáng lên. 1 file: bấm là mở xem luôn. Nhiều file: hiện danh sách để chọn. Trên điện thoại, PDF mở bằng nút "Mở file".
 - File văn bản: "Bản đã ký" và "Tài liệu liên quan". Giới hạn 25 MB/file.
 - Ô ngày: dd/mm/yyyy, gõ liền được. Gõ `1/8/26` cũng hiểu. Ngày không có thật thì viền đỏ và không cho lưu.

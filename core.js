@@ -117,17 +117,27 @@ function autoStatus(d){if(d.draft||d.status==="Cancelled"||docValue(d)<=0)return
  if(full&&d.status!=="Completed"){d.prevStatus=d.status;d.status="Completed"}else if(!full&&d.status==="Completed"){d.status=d.prevStatus&&!["Completed","Discussing"].includes(d.prevStatus)?d.prevStatus:"GoLive"}}
 const stOpts=(d,val)=>STATUSES.map(k=>`<option value="${k}" ${val===k?"selected":""} ${k==="Completed"&&docValue(d)>0&&val!=="Completed"?"disabled":""}>${esc(STATUS_VI[k])}${k==="Completed"&&docValue(d)>0?" (tự động khi thu đủ)":""}</option>`).join("");
 /* chấm trạng thái ở đề mục hợp đồng */
+/* Trạng thái hợp đồng: icon nhỏ (không dùng chấm tròn)
+   Đã ký = bút + dấu check (xanh dương) · Go-live = chữ LIVE đỏ nhấp nháy · Chưa ký = bút + dòng ký trống (xám)
+   Hoàn tất = vòng tròn check (xanh lá) · Đã dừng (hủy / tạm dừng) = dấu X (cam) */
 function lifeOf(d){
- if(d.status==="Cancelled")return{c:"red",t:"Đã hủy"};
- if(d.draft||d.status==="Discussing")return{c:"org",t:"Chưa ký · đang pending"};
- if(d.status==="Completed")return{c:"gry",t:"Hoàn tất · đã thu đủ"};
+ if(d.status==="Cancelled")return{c:"stop",t:"Đã dừng · đã hủy"};
+ if(d.status==="Pending")return{c:"stop",t:"Đã dừng · tạm dừng"};
+ if(d.draft||d.status==="Discussing")return{c:"wait",t:"Chưa ký · đang trao đổi"};
+ if(d.status==="Completed")return{c:"done",t:"Hoàn tất · đã thu đủ"};
  const e=effectiveEnd(d),ended=!!(e&&e<TODAY);
- if(d.status==="GoLive"&&!ended)return{c:"grn",t:"Đã go-live, hợp đồng còn hiệu lực"};
- return{c:"blu",t:ended?"Đã ký, hết hạn nhưng chưa hoàn tất (còn công nợ / chưa đóng)":"Đã ký, còn hiệu lực / đang thực hiện"};
+ if(d.status==="GoLive"&&!ended)return{c:"live",t:"Đã go-live, hợp đồng còn hiệu lực"};
+ return{c:"sign",t:ended?"Đã ký, hết hạn nhưng chưa hoàn tất (còn công nợ / chưa đóng)":"Đã ký, còn hiệu lực / đang thực hiện"};
 }
-const stDot=d=>{const l=lifeOf(d);return`<i class="sdot ${l.c}" title="${l.t}" aria-label="${l.t}" role="img"></i>`};
-const SLEG=[["blu","Đã ký","Đã ký, còn hiệu lực hoặc chưa hoàn tất"],["grn","Go-live","Đã go-live, hợp đồng chưa hết hạn"],["org","Chưa ký","Đang trao đổi / bản nháp, chưa ký"],["gry","Hoàn tất","Đã thu đủ các đợt"],["red","Đã hủy","Hợp đồng đã hủy"]];
-const stLegend=()=>`<div class="sleg" aria-label="Chú thích chấm trạng thái hợp đồng">${SLEG.map(([c,l,t])=>`<span title="${t}"><i class="sdot ${c}" aria-hidden="true"></i>${l}</span>`).join("")}</div>`;
+const ST_IC={
+ sign:S('<path d="M4 16.6 13.8 6.8l3.4 3.4L7.4 20H4z"/><path d="m12.2 8.4 3.4 3.4"/><path d="m14.2 18.3 2 2 4.1-4.1"/>',14),
+ wait:S('<path d="M12.8 4.2 16.3 7.7 8.8 15.2H5.3v-3.5z"/><path d="M3.5 20h2.6M9.2 20h2.6M14.9 20h2.6M20.4 20h.1"/>',14),
+ done:S('<circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.3 2.6 2.6 5-5.2"/>',14),
+ stop:S('<path d="M7 7l10 10M17 7 7 17"/>',14)};
+const stIc=c=>c==="live"?'<b>LIVE</b>':ST_IC[c];
+const stDot=d=>{const l=lifeOf(d);return`<i class="sti s-${l.c}" title="${l.t}" aria-label="${l.t}" role="img">${stIc(l.c)}</i>`};
+const SLEG=[["sign","Đã ký","Đã ký, còn hiệu lực hoặc chưa hoàn tất"],["live","Go-live","Đã go-live, hợp đồng chưa hết hạn"],["wait","Chưa ký","Đang trao đổi / bản nháp, chưa ký"],["done","Hoàn tất","Đã thu đủ các đợt"],["stop","Đã dừng","Hợp đồng đã hủy hoặc tạm dừng"]];
+const stLegend=()=>`<div class="sleg" aria-label="Chú thích trạng thái hợp đồng">${SLEG.map(([c,l,t])=>`<span title="${t}"><i class="sti s-${c}" aria-hidden="true">${stIc(c)}</i>${l}</span>`).join("")}</div>`;
 /* nhắc: văn bản vẫn "Đang trao đổi" / nháp nhưng dấu hiệu đã ký (có ngày ký, đã tới ngày hiệu lực, đã thu tiền, tới hạn thu) */
 function signHint(d){
  if(d.status==="Cancelled"||!(d.draft||d.status==="Discussing"))return null;
@@ -871,7 +881,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.37",date:"2026-12-01"};
+const APP={ver:"1.0.38",date:"2026-12-01"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 01/12/2026, bản 1.0.37. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 01/12/2026, bản 1.0.38. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -86,3 +86,4 @@ Cập nhật: 01/12/2026, bản 1.0.37. Sửa tính năng nào thì cập nhật
 - 1.0.35 (01/12): đổi "Kỳ" thành "Đợt" ở lịch thu tiền, nhắc việc, lịch, báo cáo, Excel (sheet "Đợt thanh toán"), trang Email thông báo và mẫu email; giữ "kỳ" nghĩa thời gian (định kỳ, chu kỳ, trong kỳ).
 - 1.0.36 (01/12): sửa lỗi trùng class `.kc` (nút Key contact, từ 1.0.25) làm ô nhập lịch thu bị bóp / mờ; ô nhập lịch thu nền sáng, viền rõ; "→ Hạn thu", "ngày thu" đi liền ô ngày; tự chia % cho đủ 100% (cờ `fix`); mặc định chỉ mở 1 đợt.
 - 1.0.37 (01/12): rà soát tổng: chặn bấm đúp nút Tạo / Cập nhật (tránh tạo trùng), hỏi khi tạo văn bản trùng mã (mở để cập nhật / vẫn tạo mới), nút bản ghi đã có đổi thành "Cập nhật", Tự gia hạn tiếng Việt, đường dẫn OneDrive mới, bỏ email cá nhân khỏi code, xem / xóa điều kiện thu đã lưu (Dữ liệu & Cài đặt), ô xổ chọn đổi `data-pick` → `data-pk` (tránh trùng với chọn account), manifest tên + màu mới.
+- 1.0.38 (01/12): trạng thái hợp đồng đổi từ chấm tròn sang icon: Đã ký (bút + check), Go-live (LIVE đỏ nhấp nháy), Chưa ký (bút + dòng ký trống), Hoàn tất (check xanh lá), Đã dừng (X cam, gồm Hủy + Tạm dừng).
