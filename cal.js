@@ -7,7 +7,7 @@ function mondayOf(s){const d=new Date(toUTC(s)),w=(d.getUTCDay()+6)%7;return add
 function sysEvents(){
  if(!CAL.sys)return{};const m={};const add=(date,o)=>{(m[date]=m[date]||[]).push(o)};
  (DB.opps||[]).forEach(o=>{if(o.nextDue&&!["won","lost"].includes(o.stage)&&(UI.acc==="ALL"||o.accountId===UI.acc))add(o.nextDue,{opp:o.id,cls:o.nextDue<TODAY?"bad":"",txt:"Follow-up: "+(o.title||o.prospect)})});
- scopeDocs().forEach(d=>{if(!live(d))return;const e=effectiveEnd(d);if(e)add(e,{doc:d.id,cls:"",txt:"Hết hạn "+(d.code||d.name)});installments(d).forEach(i=>{if(i.amount-i.paid>0&&i.due)add(i.due,{doc:d.id,cls:i.due<TODAY?"bad":"",txt:"Thu kỳ "+i.k+" "+(d.code||d.name)+" · "+short(i.amount-i.paid)})})});
+ scopeDocs().forEach(d=>{if(!live(d))return;const e=effectiveEnd(d);if(e)add(e,{doc:d.id,cls:"",txt:"Hết hạn "+(d.code||d.name)});installments(d).forEach(i=>{if(i.amount-i.paid>0&&i.due)add(i.due,{doc:d.id,cls:i.due<TODAY?"bad":"",txt:"Thu đợt "+i.k+" "+(d.code||d.name)+" · "+short(i.amount-i.paid)})})});
  return m;
 }
 const byTime=(a,b)=>(a.time||"99").localeCompare(b.time||"99")||a.title.localeCompare(b.title);
@@ -173,7 +173,7 @@ function icsEvents(o){
   ev.push({uid:"task-"+t.id,s,e,sum:(t.type==="meet"?"Họp: ":"")+t.title+(a?" · "+a.id:"")+(t.done?" (đã xong)":""),loc:t.location||"",desc:[t.attendees?"Thành phần: "+t.attendees:"",+t.pct&&!t.done?"Tiến độ: "+t.pct+"%":"",t.notes||""].filter(Boolean).join("\n")})});
  if(o.sys)DB.docs.filter(inAcc).forEach(d=>{if(!live(d))return;const a=accById(d.accountId),nm=(d.code||d.name)+(a?" · "+a.id:""),end=effectiveEnd(d);
   if(end&&(!from||end>=from))ev.push({uid:"doc-"+d.id+"-end",...allday(end),sum:"Hết hạn: "+nm,loc:"",desc:d.name||""});
-  installments(d).forEach(i=>{const left=i.amount-i.paid;if(left>0&&i.due&&(!from||i.due>=from))ev.push({uid:"ins-"+d.id+"-"+i.k,...allday(i.due),sum:"Thu kỳ "+i.k+": "+nm+" · "+short(left),loc:"",desc:"Còn phải thu "+fmt(left)+" đ"})})});
+  installments(d).forEach(i=>{const left=i.amount-i.paid;if(left>0&&i.due&&(!from||i.due>=from))ev.push({uid:"ins-"+d.id+"-"+i.k,...allday(i.due),sum:"Thu đợt "+i.k+": "+nm+" · "+short(left),loc:"",desc:"Còn phải thu "+fmt(left)+" đ"})})});
  if(o.fu)(DB.opps||[]).forEach(p=>{if(!p.nextDue||!["lead","contact","proposal","nego"].includes(p.stage)||(UI.acc!=="ALL"&&p.accountId!==UI.acc)||(from&&p.nextDue<from))return;
   ev.push({uid:"opp-"+p.id,...allday(p.nextDue),sum:"Follow-up: "+(p.title||p.prospect||"")+(p.accountId?" · "+p.accountId:""),loc:"",desc:p.nextStep||""})});
  return ev;
@@ -190,7 +190,7 @@ function icsModal(){
  const cnt=()=>icsEvents(o).length;
  const draw=()=>{openModal(`<h3>${IC_DL} Xuất lịch</h3><p>File .ics nhập được vào Outlook, Google Calendar, Apple Calendar.${acc?` Chỉ account <b>${esc(acc.id)}</b> (đang chọn).`:""}</p>
   <div class="f" style="margin:10px 0"><label>Khoảng thời gian</label><div class="seg" id="icsf"><button data-v="today" class="${o.from==="today"?"on":""}">Từ hôm nay</button><button data-v="all" class="${o.from==="all"?"on":""}">Toàn bộ</button></div></div>
-  <div class="icsck">${[["task","Công việc & lịch họp"],["sys","Hạn hợp đồng & kỳ thu tiền"],["fu","Follow-up Sales"],["done","Gồm việc đã hoàn thành"]].map(([k,l])=>`<label class="ck"><input type="checkbox" data-ik="${k}" ${o[k]?"checked":""} ${k==="done"&&!o.task?"disabled":""}>${l}</label>`).join("")}</div>
+  <div class="icsck">${[["task","Công việc & lịch họp"],["sys","Hạn hợp đồng & đợt thu tiền"],["fu","Follow-up Sales"],["done","Gồm việc đã hoàn thành"]].map(([k,l])=>`<label class="ck"><input type="checkbox" data-ik="${k}" ${o[k]?"checked":""} ${k==="done"&&!o.task?"disabled":""}>${l}</label>`).join("")}</div>
   <p class="muted" style="font-size:12px;margin:10px 0 0">Outlook / Apple: mở file vừa tải. Google Calendar: Cài đặt → Nhập và xuất → Nhập. Nên nhập vào một lịch riêng để lần sau xóa lịch cũ rồi nhập lại.</p>
   <div class="mrow"><button class="btn" id="icsx">Hủy</button><button class="btn org" id="icsok">${IC_DL}Xuất ${cnt()} sự kiện</button></div>`);
   $$("#icsf button").forEach(b=>b.onclick=()=>{o.from=b.dataset.v;draw()});

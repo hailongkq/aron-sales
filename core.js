@@ -81,7 +81,7 @@ function docValue(d){return d.type==="CR (FOC)"?0:(+d.value||0)}
 /* Lịch thu: d.sch=2 → d.installments=[{id,pi,phase,pct,ppct,amount,dm,due,cond,days,done,paid,paidDate,docs}]
    pi = thứ tự giai đoạn; pct = % hợp đồng; ppct = % trong giai đoạn; dm="cond": hạn = ngày hoàn thành (done) + days; docs = chứng từ thu tiền.
    Bản cũ dùng d.terms "25-50-25". */
-/* điều kiện thu của kỳ: date = ngày cố định; sign/eff = sau ngày ký / hiệu lực + N ngày; bb/golive/cond = khi có ngày hoàn thành (done) + N ngày */
+/* điều kiện thu của đợt: date = ngày cố định; sign/eff = sau ngày ký / hiệu lực + N ngày; bb/golive/cond = khi có ngày hoàn thành (done) + N ngày */
 const DM_LIST=[["date","Ngày cố định"],["sign","Sau khi ký hợp đồng"],["eff","Sau ngày hiệu lực"],["bb","Khi có biên bản xác nhận"],["golive","Khi go-live / nghiệm thu"]];
 const DM_KEYS=["date","sign","eff","bb","golive","cond"];
 const DM_ANCHOR={bb:"Ngày có biên bản",golive:"Ngày go-live",cond:"Ngày hoàn thành"};
@@ -111,7 +111,7 @@ function expiryOf(d){
  if(days<=R)return{s:d.expiryHandled===end?"handled":"soon",end,days};
  return{s:"ok",end,days};
 }
-/* Hoàn tất: tự động khi đã thu đủ tất cả các kỳ (văn bản có giá trị). Thu chưa đủ thì trả về trạng thái trước đó. */
+/* Hoàn tất: tự động khi đã thu đủ tất cả các đợt (văn bản có giá trị). Thu chưa đủ thì trả về trạng thái trước đó. */
 const paidUp=d=>!d.draft&&docValue(d)>0&&moneyOf(d).remain<=0;
 function autoStatus(d){if(d.draft||d.status==="Cancelled"||docValue(d)<=0)return;const full=paidUp(d);
  if(full&&d.status!=="Completed"){d.prevStatus=d.status;d.status="Completed"}else if(!full&&d.status==="Completed"){d.status=d.prevStatus&&!["Completed","Discussing"].includes(d.prevStatus)?d.prevStatus:"GoLive"}}
@@ -126,7 +126,7 @@ function lifeOf(d){
  return{c:"blu",t:ended?"Đã ký, hết hạn nhưng chưa hoàn tất (còn công nợ / chưa đóng)":"Đã ký, còn hiệu lực / đang thực hiện"};
 }
 const stDot=d=>{const l=lifeOf(d);return`<i class="sdot ${l.c}" title="${l.t}" aria-label="${l.t}" role="img"></i>`};
-const SLEG=[["blu","Đã ký","Đã ký, còn hiệu lực hoặc chưa hoàn tất"],["grn","Go-live","Đã go-live, hợp đồng chưa hết hạn"],["org","Chưa ký","Đang trao đổi / bản nháp, chưa ký"],["gry","Hoàn tất","Đã thu đủ các kỳ"],["red","Đã hủy","Hợp đồng đã hủy"]];
+const SLEG=[["blu","Đã ký","Đã ký, còn hiệu lực hoặc chưa hoàn tất"],["grn","Go-live","Đã go-live, hợp đồng chưa hết hạn"],["org","Chưa ký","Đang trao đổi / bản nháp, chưa ký"],["gry","Hoàn tất","Đã thu đủ các đợt"],["red","Đã hủy","Hợp đồng đã hủy"]];
 const stLegend=()=>`<div class="sleg" aria-label="Chú thích chấm trạng thái hợp đồng">${SLEG.map(([c,l,t])=>`<span title="${t}"><i class="sdot ${c}" aria-hidden="true"></i>${l}</span>`).join("")}</div>`;
 /* nhắc: văn bản vẫn "Đang trao đổi" / nháp nhưng dấu hiệu đã ký (có ngày ký, đã tới ngày hiệu lực, đã thu tiền, tới hạn thu) */
 function signHint(d){
@@ -135,7 +135,7 @@ function signHint(d){
  if(!d.draft&&d.signDate)return{date:d.signDate,why:"Đã có ngày ký"};
  if(paid)return{date:(ins.find(i=>i.paid>0).paidDate)||TODAY,why:"Đã thu tiền"};
  if(d.effectiveDate&&d.effectiveDate<=TODAY)return{date:d.effectiveDate,why:"Đã tới ngày hiệu lực"};
- if(due)return{date:due,why:"Đã tới hạn thu kỳ đầu"};
+ if(due)return{date:due,why:"Đã tới hạn thu đợt đầu"};
  if(!d.draft)return{date:d.effectiveDate||TODAY,why:"Văn bản chính thức nhưng vẫn \"Đang trao đổi\""};
  return null;
 }
@@ -162,7 +162,7 @@ function demoDB(){
   docs:[c1,...k1,c2,p6,foc,dr,c3],
   tasks:[{id:uid(),type:"meet",title:"Họp gia hạn AMS",accountId:A,docId:c2.id,date:addDays(t,3),time:"09:30",dur:60,location:"Văn phòng khách hàng",done:false,prio:"high",notes:""},
    {id:uid(),type:"task",title:"Gửi báo giá gia hạn AMS",accountId:A,docId:c2.id,date:addDays(t,1),time:"",dur:30,done:false,prio:"high",notes:""},
-   {id:uid(),type:"task",title:"Nhắc thanh toán kỳ 3 AMS",accountId:A,docId:c2.id,date:t,time:"",dur:30,done:false,prio:"normal",notes:""},
+   {id:uid(),type:"task",title:"Nhắc thanh toán đợt 3 AMS",accountId:A,docId:c2.id,date:t,time:"",dur:30,done:false,prio:"normal",notes:""},
    {id:uid(),type:"meet",title:"Demo Fusion Cloud",accountId:B,date:addDays(t,8),time:"14:00",dur:90,location:"Online (Teams)",done:false,prio:"normal",notes:""},
    {id:uid(),type:"task",title:"Cập nhật danh sách liên hệ",accountId:B,date:addDays(t,-2),time:"",dur:30,done:true,prio:"low",notes:""}],
   opps:[{id:uid(),accountId:A,prospect:"",contact:"Nguyễn Văn An - CFO",title:"Gia hạn AMS năm tiếp theo",platform:"Oracle EBS",kind:"Maintenance",value:8.2e8,prob:"",stage:"proposal",closeDate:addDays(t,20),owner:"Long",source:"Khách cũ",nextStep:"Gửi báo giá chính thức",nextDue:addDays(t,2),notes:"",acts:[{id:uid(),date:addDays(t,-10),channel:"Gặp trực tiếp",content:"Khách muốn gia hạn, cần báo giá trước 15/12",next:"Gửi báo giá",nextDue:addDays(t,2)}],createdAt:addDays(t,-20)},
@@ -376,7 +376,7 @@ function heroHTML(docs,title,sub){
   ["b",IC.sign,"Doanh số",short(r.value),r.draftN?`Giá trị ký · + ${r.draftN} nháp ${short(r.draftV)}`:"Giá trị ký, không gồm nháp"],
   ["g",IC.coin,"Doanh thu",short(r.paid),"Đã thu · "+pct(r.paid,r.value)+"% doanh số"],
   ["o",IC.wallet,"Còn phải thu",short(r.remain),r.remain?pct(r.remain,r.value)+"% doanh số":"Đã thu đủ"],
-  ["r",IC.alert,"Quá hạn thu",short(r.overdue),rem.od.length+" kỳ thu trễ",r.overdue>0?"r":""],
+  ["r",IC.alert,"Quá hạn thu",short(r.overdue),rem.od.length+" đợt thu trễ",r.overdue>0?"r":""],
   ["a",IC.bell,"Sắp hết hạn",rem.exp.length+" văn bản",rem.exp.length?"Gần nhất còn "+rem.exp[0].days+" ngày":"Trong "+DB.settings.remindDays+" ngày tới",rem.exp.length?"a":""]
  ];
  return`<section class="hero">${CIRC}<img class="hwm" src="logo-white.png" alt="" aria-hidden="true"><div class="ht"><b>${title}</b>${a&&a.key?`<span class="star">${IC.star} Key account</span>`:""}<span>${sub||""}</span></div>
@@ -558,7 +558,7 @@ function filesBox(box,o){
  return{files:()=>fs.map(f=>Object.assign({},f)),removed:()=>removed.slice()};
 }
 
-/* ===== Lịch thu tiền: Giá trị HĐ → (không bắt buộc) Giai đoạn → Kỳ thu, mỗi kỳ có điều kiện thu ===== */
+/* ===== Lịch thu tiền: Giá trị HĐ → (không bắt buộc) Giai đoạn → Đợt thu, mỗi đợt có điều kiện thu ===== */
 const r2=x=>Math.round(x*100)/100;
 const pctTx=x=>String(r2(x)).replace(".",",");
 const pctNum=t=>{const v=parseFloat(String(t||"").replace(",","."));return isFinite(v)?v:0};
@@ -595,9 +595,9 @@ function schedEditor(box,o){
  const dueLine=i=>{const d=insDue(i,AN());return d?"→ Hạn thu "+dmy(d):i.dm==="sign"?"Chưa có ngày ký":i.dm==="eff"?"Chưa có ngày hiệu lực":"Chưa có"};
  const dueTx=i=>{const d=insDue(i,AN());return d?"Hạn "+dmy(d)+(i.dm!=="date"?" · "+condTx(i):""):i.dm==="date"?"Chưa có hạn":condTx(i)};
  const tagD=(d,ok)=>Math.abs(d)<1?`<span class="tag ok">${ok||"Khớp"}</span>`:d>0?`<span class="tag soon">Còn thiếu ${fmt(d)} đ</span>`:`<span class="tag bad">Vượt ${fmt(-d)} đ</span>`;
- const gTot=g=>`<span>Các kỳ: ${pctTx(g.amount&&Math.abs(g.amount-gA(g))<1?100:gP(g))}% · ${fmt(gA(g))} đ</span>${g.amount?tagD(g.amount-gA(g)):""}`;
- const totHTML=()=>{const A0=phased?sumA():gA(ph[0]),P0=phased?sumP():gP(ph[0]),d=V-A0;return`<b>${phased?`Tổng ${ph.length} giai đoạn`:`Tổng ${ph[0].items.length} kỳ`}: ${pctTx(V&&Math.abs(d)<1?100:P0)}% · ${fmt(A0)} đ</b> ${V?tagD(d,"Khớp giá trị hợp đồng"):'<span class="muted">· nhập giá trị để tính</span>'}`};
- const actHTML=(i,p,j,g)=>ro?"":`${showPaid&&i.amount>0&&i.paid<i.amount?`<button type="button" class="btn ghost sm icon sfull" data-full="${p}-${j}" title="Ghi nhận đã thu đủ kỳ này" aria-label="Thu đủ kỳ này">${S('<path d="m5 12.5 4.5 4.5L19 7.5"/>',15)}</button>`:""}${g.items.length>1?`<button type="button" class="btn ghost sm icon" data-rmi="${p}-${j}" title="Xóa kỳ" aria-label="Xóa kỳ">${IC.x}</button>`:""}`;
+ const gTot=g=>`<span>Các đợt: ${pctTx(g.amount&&Math.abs(g.amount-gA(g))<1?100:gP(g))}% · ${fmt(gA(g))} đ</span>${g.amount?tagD(g.amount-gA(g)):""}`;
+ const totHTML=()=>{const A0=phased?sumA():gA(ph[0]),P0=phased?sumP():gP(ph[0]),d=V-A0;return`<b>${phased?`Tổng ${ph.length} giai đoạn`:`Tổng ${ph[0].items.length} đợt`}: ${pctTx(V&&Math.abs(d)<1?100:P0)}% · ${fmt(A0)} đ</b> ${V?tagD(d,"Khớp giá trị hợp đồng"):'<span class="muted">· nhập giá trị để tính</span>'}`};
+ const actHTML=(i,p,j,g)=>ro?"":`${showPaid&&i.amount>0&&i.paid<i.amount?`<button type="button" class="btn ghost sm icon sfull" data-full="${p}-${j}" title="Ghi nhận đã thu đủ đợt này" aria-label="Thu đủ đợt này">${S('<path d="m5 12.5 4.5 4.5L19 7.5"/>',15)}</button>`:""}${g.items.length>1?`<button type="button" class="btn ghost sm icon" data-rmi="${p}-${j}" title="Xóa đợt" aria-label="Xóa đợt">${IC.x}</button>`:""}`;
  const condOpts=i=>{const saved=Array.isArray(DB.settings.payConds)?DB.settings.payConds:[],cs=[...new Set([...(i.dm==="cond"&&i.cond.trim()?[i.cond.trim()]:[]),...saved])];
   return DM_LIST.map(([v,l])=>`<option value="${v}" ${i.dm===v?"selected":""}>${l}</option>`).join("")
    +(cs.length?`<optgroup label="Điều kiện đã dùng">${cs.map(c=>`<option value="c:${esc(c)}" ${i.dm==="cond"&&i.cond.trim()===c?"selected":""}>Khi ${esc(c)}</option>`).join("")}</optgroup>`:"")
@@ -611,9 +611,9 @@ function schedEditor(box,o){
   const cond=i.dm==="date"?`<input type="date" data-s="due" value="${i.due}" aria-label="Ngày thu" ${dis}>`
    :`${i.dm==="cond"?`<input data-s="cond" class="kcond" value="${esc(i.cond)}" placeholder="việc / mốc cần hoàn thành" aria-label="Điều kiện" ${dis}>`:""}<span class="kt">+</span><input data-s="days" class="kdays" inputmode="numeric" value="${i.days===""?"":i.days}" placeholder="0" aria-label="Số ngày" ${dis}><span class="kt">ngày</span>${anc?"":`<span class="kt kdue">${dueLine(i)}</span>`}`;
   return`<div class="ky ${i._open?"open":""}" data-p="${p}" data-j="${j}">
-   <div class="kyh"><button type="button" class="kyt" data-tg="${k}" aria-expanded="${!!i._open}" title="Mở / thu gọn chi tiết kỳ"><span class="kyl">Kỳ</span><span class="sk ${c}">${j+1}</span><span class="kchv">${IC.chev}</span></button>
+   <div class="kyh"><button type="button" class="kyt" data-tg="${k}" aria-expanded="${!!i._open}" title="Mở / thu gọn chi tiết đợt"><span class="kyl">Đợt</span><span class="sk ${c}">${j+1}</span><span class="kchv">${IC.chev}</span></button>
     <label class="kf kp"><input data-s="pp" inputmode="decimal" value="${i.pp?pctTx(i.pp):""}" placeholder="0" aria-label="Tỷ lệ %" ${dis}><em>${phased?"% GĐ":"% HĐ"}</em></label>
-    <label class="kf ka"><input data-s="amount" inputmode="numeric" value="${i.amount?fmt(i.amount):""}" placeholder="0" aria-label="Số tiền kỳ" ${dis}><em>đ</em></label>
+    <label class="kf ka"><input data-s="amount" inputmode="numeric" value="${i.amount?fmt(i.amount):""}" placeholder="0" aria-label="Số tiền đợt" ${dis}><em>đ</em></label>
     <span class="kys"><span class="kst ${c}">${t}</span><span class="kyd">${esc(dueTx(i))}</span>${nd?`<span class="kyc" title="${nd} chứng từ">${S(CLIP,12)}${nd}</span>`:""}</span>
     <span class="sact">${actHTML(i,p,j,g)}</span></div>
    <div class="kyb">
@@ -627,11 +627,11 @@ function schedEditor(box,o){
   <div class="sphh"><span class="gdb">Giai đoạn ${p+1}</span><input class="sphn" data-pn="${p}" value="${esc(g.name)}" placeholder="Tên giai đoạn" aria-label="Tên giai đoạn ${p+1}" ${dis}>${ro?"":`<button type="button" class="btn ghost sm icon" data-rmp="${p}" title="Xóa giai đoạn" aria-label="Xóa giai đoạn ${p+1}">${IC.x}</button>`}</div>
   <div class="sphv"><span class="kl">Giá trị</span><label class="kf kp"><input data-g="pct" data-gi="${p}" inputmode="decimal" value="${g.pct?pctTx(g.pct):""}" placeholder="0" aria-label="% giá trị hợp đồng" ${dis}><em>% HĐ</em></label><span class="kt">=</span><label class="kf ka"><input data-g="amount" data-gi="${p}" inputmode="numeric" value="${g.amount?fmt(g.amount):""}" placeholder="0" aria-label="Giá trị giai đoạn" ${dis}><em>đ</em></label></div>
   <div class="kys-l">${g.items.map((i,j)=>kyHTML(g,i,p,j)).join("")}</div>
-  <div class="sphf">${ro?"":`<button type="button" class="btn ghost sm" data-addi="${p}">${IC.plus}Thêm kỳ</button>`}<span class="sp"></span><span class="gtot" data-gs="${p}">${gTot(g)}</span></div>
+  <div class="sphf">${ro?"":`<button type="button" class="btn ghost sm" data-addi="${p}">${IC.plus}Thêm đợt</button>`}<span class="sp"></span><span class="gtot" data-gs="${p}">${gTot(g)}</span></div>
  </div>`;
  const draw=()=>{box.innerHTML=phased
   ?`<div class="sched">${ph.map(phHTML).join("")}${ro?"":`<div class="sbar"><button type="button" class="btn sm" data-addp>${IC.plus}Thêm giai đoạn</button></div>`}<div class="stot" aria-live="polite">${totHTML()}</div></div>`
-  :`<div class="sched flat"><div class="kys-l">${ph[0].items.map((i,j)=>kyHTML(ph[0],i,0,j)).join("")}</div>${ro?"":`<div class="sbar"><button type="button" class="btn sm" data-addi="0">${IC.plus}Thêm kỳ</button><button type="button" class="btn ghost sm" data-split>${S(IC_SPLIT,15)}Chia giai đoạn</button></div>`}<div class="stot" aria-live="polite">${totHTML()}</div></div>`};
+  :`<div class="sched flat"><div class="kys-l">${ph[0].items.map((i,j)=>kyHTML(ph[0],i,0,j)).join("")}</div>${ro?"":`<div class="sbar"><button type="button" class="btn sm" data-addi="0">${IC.plus}Thêm đợt</button><button type="button" class="btn ghost sm" data-split>${S(IC_SPLIT,15)}Chia giai đoạn</button></div>`}<div class="stot" aria-live="polite">${totHTML()}</div></div>`};
  const kyEl=(p,j)=>box.querySelector(`.ky[data-p="${p}"][data-j="${j}"]`);
  const syncKy=(p,j)=>{const ky=kyEl(p,j);if(!ky)return;const g=ph[p],i=g.items[j],[c,t]=stOf(i);ky.querySelector(".sk").className="sk "+c;const st=ky.querySelector(".kst");st.className="kst "+c;st.textContent=t;ky.querySelector(".kyd").textContent=dueTx(i);ky.querySelector(".sact").innerHTML=actHTML(i,p,j,g);const kd=ky.querySelector(".kdue");if(kd)kd.textContent=dueLine(i)};
  const syncAll=skip=>{const set=(el,v)=>{if(el&&el!==skip&&el.value!==v)el.value=v};
@@ -673,23 +673,23 @@ function schedEditor(box,o){
    g.items.push(it);draw();fire();const n=kyEl(p,g.items.length-1);if(n)n.querySelector("[data-s=pp]").focus();return}
   if(d.split!=null){phased=true;const g0=ph[0];g0.pct=100;g0.amount=V;ph.push({name:"",pct:0,amount:0,items:[Object.assign(blankItem(100,0),{_auto:true})],_auto:true});draw();fire();const n=box.querySelector('[data-g=pct][data-gi="0"]');if(n){n.focus();n.select()}return}
   if(d.addp!=null){const left=Math.max(0,100-sumP()),la=V?Math.max(0,V-sumA()):0;ph.push({name:"",pct:left>.004?left:0,amount:left>.004?la:0,items:[blankItem(100,left>.004?la:0)],_auto:true});draw();fire();const n=box.querySelector(`.sph[data-p="${ph.length-1}"] .sphn`);if(n)n.focus();return}
-  if(d.rmi){const[p,j]=d.rmi.split("-").map(Number),i=ph[p].items[j];if(i.paid>0)return toast("Kỳ này đã ghi nhận thu tiền. Xóa số đã thu trước khi xóa kỳ.",4000);if(i.docs.length)return toast("Kỳ này có chứng từ đính kèm. Gỡ chứng từ trước khi xóa kỳ.",4000);ph[p].items.splice(j,1);draw();fire();return}
-  if(d.rmp!=null){const p=+d.rmp;if(ph[p].items.some(i=>i.paid>0||i.docs.length))return toast("Giai đoạn có kỳ đã thu tiền hoặc có chứng từ, không xóa được.",4000);ph.splice(p,1);if(ph.length<2)toFlat();else fixLast();draw();fire();return}
+  if(d.rmi){const[p,j]=d.rmi.split("-").map(Number),i=ph[p].items[j];if(i.paid>0)return toast("Đợt này đã ghi nhận thu tiền. Xóa số đã thu trước khi xóa đợt.",4000);if(i.docs.length)return toast("Đợt này có chứng từ đính kèm. Gỡ chứng từ trước khi xóa đợt.",4000);ph[p].items.splice(j,1);draw();fire();return}
+  if(d.rmp!=null){const p=+d.rmp;if(ph[p].items.some(i=>i.paid>0||i.docs.length))return toast("Giai đoạn có đợt đã thu tiền hoặc có chứng từ, không xóa được.",4000);ph.splice(p,1);if(ph.length<2)toFlat();else fixLast();draw();fire();return}
   if(d.full){const[p,j]=d.full.split("-").map(Number),i=ph[p].items[j];i.paid=i.amount;if(!i.paidDate)i.paidDate=TODAY;draw();fire();return}
   if(d.pno){const[p,j]=d.pno.split("-").map(Number);ph[p].items[j]._per=false;draw();return}
   if(d.pgo){const[p,j]=d.pgo.split("-").map(Number),g=ph[p],i=g.items[j],ky=kyEl(p,j),q=s=>ky.querySelector(`[data-pq=${s}]`);
    const n=Math.min(120,Math.floor(+q("n").value||0)),step=+q("step").value||0,first=q("first").value;
    if(!(n>=2)){q("n").focus();return toast("Nhập số lần (từ 2 trở lên)")}if(!step){q("step").focus();return toast("Chọn chu kỳ")}if(!first){q("first").focus();return toast("Nhập ngày thu lần đầu")}
-   if(i.paid>0||i.docs.length)return toast("Kỳ này đã thu tiền hoặc có chứng từ, không chia lại được.",4000);
+   if(i.paid>0||i.docs.length)return toast("Đợt này đã thu tiền hoặc có chứng từ, không chia lại được.",4000);
    const each=Math.floor(i.amount/n),items=[...Array(n)].map((_,x)=>{const am=i.amount?(x===n-1?i.amount-each*(n-1):each):0,it=blankItem(i.amount&&g.amount?am/g.amount*100:i.pp/n,am);it.due=addMonths(first,x*step);it._open=false;return it});
-   g.items.splice(j,1,...items);draw();fire();toast(`Đã tạo ${n} kỳ, ${step===1?"mỗi tháng":step===3?"mỗi quý":step===12?"mỗi năm":"mỗi "+step+" tháng"} một lần.`,3500);return}
+   g.items.splice(j,1,...items);draw();fire();toast(`Đã tạo ${n} đợt, ${step===1?"mỗi tháng":step===3?"mỗi quý":step===12?"mỗi năm":"mỗi "+step+" tháng"} một lần.`,3500);return}
   if(d.du){const[p,j,t]=d.du.split("-");upKy(+p,+j,t);return}
   if(d.dk){const[p,j]=d.dk.split("-").map(Number);b.setAttribute("aria-expanded","true");
    showPop(b,`<div role="menu">${[...CTS,["k","Khác","Chứng từ khác"]].map(([t,s,l])=>`<button class="mi" role="menuitem" data-ct="${t}">${S(CLIP,15)}<span>${l}</span></button>`).join("")}</div>`);
    $$("#pop [data-ct]").forEach(x=>x.onclick=()=>{hidePop();upKy(p,j,x.dataset.ct)});return}
   if(d.dv){const[p,j,x]=d.dv.split("-").map(Number),i=ph[p].items[j],f=i.docs[x];viewFile(f,ro?null:()=>{i.docs.splice(x,1);if(f.store==="sb")removed.push(f.path);draw();fire()});return}
  });
- const lbl=(p,j)=>phased?`Giai đoạn ${p+1}, kỳ ${j+1}`:`Kỳ ${j+1}`;
+ const lbl=(p,j)=>phased?`Giai đoạn ${p+1}, đợt ${j+1}`:`Đợt ${j+1}`;
  return{
   setValue(v){V=+v||0;if(!phased){const g=ph[0];g.pct=100;g.amount=V;spread(g)}else{ph.forEach(g=>{if(g.pct>0)g.amount=V?Math.round(V*g.pct/100):0;else if(g.amount>0&&V)g.pct=g.amount/V*100});fixLast();ph.forEach(spread)}draw()},
   refresh(){syncAll()},
@@ -700,11 +700,11 @@ function schedEditor(box,o){
     if(i.docs.length)r.docs=i.docs.map(f=>Object.assign({},f));xs.push(r)}));return xs},
   removed:()=>removed.slice(),
   check(){
-   for(const[p,g]of ph.entries())for(const[j,i]of g.items.entries()){if(i.dm==="cond"&&!i.cond.trim())return`${lbl(p,j)}: nhập điều kiện thu tiền.`;if(i.paid>i.amount)return`${lbl(p,j)}: số đã thu lớn hơn số tiền của kỳ.`}
+   for(const[p,g]of ph.entries())for(const[j,i]of g.items.entries()){if(i.dm==="cond"&&!i.cond.trim())return`${lbl(p,j)}: nhập điều kiện thu tiền.`;if(i.paid>i.amount)return`${lbl(p,j)}: số đã thu lớn hơn số tiền của đợt.`}
    if(!V)return"";
-   if(!phased){const A0=gA(ph[0]);return Math.abs(A0-V)>=1?`Tổng các kỳ (${fmt(A0)} đ) chưa khớp giá trị hợp đồng (${fmt(V)} đ).`:""}
+   if(!phased){const A0=gA(ph[0]);return Math.abs(A0-V)>=1?`Tổng các đợt (${fmt(A0)} đ) chưa khớp giá trị hợp đồng (${fmt(V)} đ).`:""}
    const A0=sumA();if(Math.abs(A0-V)>=1)return`Tổng giá trị các giai đoạn (${fmt(A0)} đ) chưa khớp giá trị hợp đồng (${fmt(V)} đ).`;
-   for(const[p,g]of ph.entries()){if(Math.abs(g.amount-gA(g))>=1)return`Giai đoạn ${p+1}${g.name.trim()?" ("+g.name.trim()+")":""}: tổng các kỳ ${fmt(gA(g))} đ chưa khớp giá trị giai đoạn ${fmt(g.amount)} đ.`}
+   for(const[p,g]of ph.entries()){if(Math.abs(g.amount-gA(g))>=1)return`Giai đoạn ${p+1}${g.name.trim()?" ("+g.name.trim()+")":""}: tổng các đợt ${fmt(gA(g))} đ chưa khớp giá trị giai đoạn ${fmt(g.amount)} đ.`}
    return""}
  };
 }
@@ -753,8 +753,8 @@ function docDrawer(d0,preset){
  let ED=null;const FB=filesBox($("#dfiles"),{files:d.files,ro});
  const draw=keep=>{
   const tmp=Object.assign({},d,keep?read():{}),m=moneyOf(tmp),full=paidUp(tmp);
-  $("#dsum").innerHTML=`<div><span>Giá trị</span><b>${short(m.value)}</b></div><div><span>Đã thu (${m.doneN}/${m.n} kỳ)</span><b>${short(m.paid)}</b></div><div><span>Còn lại</span><b style="color:${m.overdue>0?"var(--red)":"inherit"}">${short(m.remain)}</b></div>`;
-  $("#dstx").innerHTML=tmp.status==="Cancelled"||tmp.draft?"":full?`<label>Trạng thái tự động</label><div class="hint" style="font-size:12.5px;color:var(--green);margin-top:6px">Đã thu đủ các kỳ → tự chuyển <b>Hoàn tất</b> khi lưu.</div>`:docValue(tmp)>0?`<label>&nbsp;</label><div class="hint" style="margin-top:6px">Thu đủ tất cả các kỳ thì văn bản tự chuyển "Hoàn tất".</div>`:"";
+  $("#dsum").innerHTML=`<div><span>Giá trị</span><b>${short(m.value)}</b></div><div><span>Đã thu (${m.doneN}/${m.n} đợt)</span><b>${short(m.paid)}</b></div><div><span>Còn lại</span><b style="color:${m.overdue>0?"var(--red)":"inherit"}">${short(m.remain)}</b></div>`;
+  $("#dstx").innerHTML=tmp.status==="Cancelled"||tmp.draft?"":full?`<label>Trạng thái tự động</label><div class="hint" style="font-size:12.5px;color:var(--green);margin-top:6px">Đã thu đủ các đợt → tự chuyển <b>Hoàn tất</b> khi lưu.</div>`:docValue(tmp)>0?`<label>&nbsp;</label><div class="hint" style="margin-top:6px">Thu đủ tất cả các đợt thì văn bản tự chuyển "Hoàn tất".</div>`:"";
   const e=expiryOf(tmp);$("#fhandled").innerHTML=(e.s==="soon"||e.s==="handled")?`<label class="ck"><input type="checkbox" id="hcheck" ${e.s==="handled"?"checked":""} ${dis}>Đã xử lý gia hạn, tắt nhắc cho kỳ hết hạn ${dmy(e.end)}</label>`:"";
  };
  ED=schedEditor($("#dsch"),{value:docValue(d),rows:d.installments,ro:ro,paid:true,anchors:()=>({sign:F.querySelector("[name=draft]").checked?"":F.querySelector("[name=signDate]").value,eff:F.querySelector("[name=effectiveDate]").value}),onChange:()=>draw(true)});
@@ -851,7 +851,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.34",date:"2026-12-01"};
+const APP={ver:"1.0.35",date:"2026-12-01"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

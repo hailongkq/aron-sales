@@ -81,6 +81,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Ô ngày: dd/mm/yyyy, gõ liền được. Gõ `1/8/26` cũng hiểu. Ngày không có thật thì viền đỏ và không cho lưu.
 
 ## Lịch thu tiền
+- Trên giao diện, báo cáo và email gọi là "Đợt" (Đợt 1, Thêm đợt, Đợt thu quá hạn, sheet Excel "Đợt thanh toán"), không dùng "Kỳ". Chữ "kỳ" chỉ giữ khi mang nghĩa thời gian: định kỳ, chu kỳ, trong kỳ (báo cáo), kỳ gia hạn. Code vẫn dùng tên biến cũ (`installments`, `i.k`).
 ```
 Tổng tiền --> (mặc định) danh sách kỳ thu
           --> bấm "Chia giai đoạn" khi cần --> mỗi giai đoạn (% HĐ ⇄ tiền) --> các kỳ (% GĐ ⇄ tiền)
@@ -105,7 +106,7 @@ Tổng tiền --> (mặc định) danh sách kỳ thu
 
 ## Xuất báo cáo
 - Excel sheet "Văn bản": cột "Lịch thu" (ví dụ "2 giai đoạn · 6 kỳ"), cột "PM".
-- Excel sheet "Kỳ thanh toán": có cột Giai đoạn, Hạn thu (hoặc điều kiện thu), Tình trạng, Chứng từ đã có.
+- Excel sheet "Đợt thanh toán": có cột Giai đoạn, Hạn thu (hoặc điều kiện thu), Tình trạng, Chứng từ đã có.
 
 ## Log tác vụ
 - Chứng từ chi phí ưu tiên lưu vào thư mục OneDrive đã liên kết trên máy anh (File System Access API, chỉ có trên Chrome/Edge desktop): `OneDrive\💼 WORK\@ARON\#APPS\Sales Management\Chung tu\yyyy\mm`.

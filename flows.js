@@ -19,7 +19,7 @@ function docRow(d,kidsN,r,open){
  if((r?r.overdue:m.overdue)>0)tags.push('<span class="tag bad">Quá hạn thu</span>');
  if(r&&r.soon&&e.s!=="soon")tags.push(`<span class="tag soon">Có văn bản hết hạn sau ${r.soon.days} ngày</span>`);else{const t=expTag(e);if(t)tags.push(t)}
  
- const extra=d.draft?"giá trị dự kiến":kidsN?`Gồm ${kidsN} PL/CR · thu ${pct(p,v)}%`:`${m.doneN}/${m.n} kỳ đã thu`;
+ const extra=d.draft?"giá trị dự kiến":kidsN?`Gồm ${kidsN} PL/CR · thu ${pct(p,v)}%`:`${m.doneN}/${m.n} đợt đã thu`;
  return`<div class="row ${UI.sel===d.id?"sel":""} ${d.draft?"isdraft":""} ${d.status==="Cancelled"?"iscancel":""} ${UI.tf?(matchT(d)?"hl":"dim"):""}" data-doc="${d.id}" ${kidsN?`data-k="c:${d.id}"`:""} tabindex="0">
  <button class="chev ${kidsN?"":"none"}" tabindex="-1" aria-label="Mở / thu gọn">${IC.chev}</button><i class="mk ${markCls(d)}" title="${esc(TYPE_LABEL[d.type])}"></i>
  <div class="ttl"><div class="l1">${d.type==="Contract"?stDot(d):""}<span class="code">${esc(d.code||"(chưa có mã)")}</span>${fileBtn(d)}<span class="nm">${esc(d.name)}</span></div><div class="l2">${line2(d)}</div></div>
@@ -70,8 +70,8 @@ function remindHTML(docs){
  const it=(x,cls,label,sub)=>`<div class="ri" data-doc="${x.d.id}"><div class="d ${cls}">${Math.abs(x.days)}<small>${x.days<0?"ngày trễ":"ngày"}</small></div><div class="t"><b>${all?esc(x.d.accountId)+" · ":""}${esc(x.d.code||x.d.name)}</b><span>${label} ${dmy(x.date)}${sub?" · "+sub:""}</span></div>${canEdit()?`<button class="btn ghost sm qa" data-plan="${x.d.id}" title="Tạo việc theo dõi trên lịch">${IC.cal}</button>`:""}</div>`;
  const tasks=DB.tasks.filter(t=>!t.done&&t.date&&t.date<=addDays(TODAY,7)&&(all||t.accountId===UI.acc)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,5);
  let h=`<div class="rg"><span>Hết hạn trong ${R} ngày</span><span>${r.exp.length}</span></div>`+(r.exp.length?r.exp.map(x=>it(x,"soon","Hết hạn",esc(x.d.name))).join(""):'<div class="rnone">Không có văn bản sắp hết hạn.</div>');
- h+=`<div class="rg"><span>Kỳ thu quá hạn</span><span>${r.od.length}</span></div>`+(r.od.length?r.od.map(x=>it(x,"bad","Kỳ "+x.k+", hạn",short(x.left)+" chưa thu")).join(""):'<div class="rnone">Không có khoản quá hạn.</div>');
- h+=`<div class="rg"><span>Kỳ thu đến hạn trong ${R} ngày</span><span>${r.due.length}</span></div>`+(r.due.length?r.due.map(x=>it(x,"blue","Kỳ "+x.k+", hạn",short(x.left))).join(""):'<div class="rnone">Không có kỳ thu sắp đến.</div>');
+ h+=`<div class="rg"><span>Đợt thu quá hạn</span><span>${r.od.length}</span></div>`+(r.od.length?r.od.map(x=>it(x,"bad","Đợt "+x.k+", hạn",short(x.left)+" chưa thu")).join(""):'<div class="rnone">Không có khoản quá hạn.</div>');
+ h+=`<div class="rg"><span>Đợt thu đến hạn trong ${R} ngày</span><span>${r.due.length}</span></div>`+(r.due.length?r.due.map(x=>it(x,"blue","Đợt "+x.k+", hạn",short(x.left))).join(""):'<div class="rnone">Không có đợt thu sắp đến.</div>');
  if(r.sign.length)h+=`<div class="rg"><span>Chưa cập nhật "Đã ký"?</span><span>${r.sign.length}</span></div>`+r.sign.map(x=>it(x,"soon",x.why+":",esc(x.d.draft?"Đang là bản nháp":"Vẫn \"Đang trao đổi\""))).join("");
  h+=`<div class="rg"><span>Việc trong 7 ngày tới</span><button class="btn ghost sm" data-gocal>Mở lịch</button></div>`+(tasks.length?tasks.map(t=>`<div class="ri" data-task="${t.id}"><div class="d ${t.date<TODAY?"bad":"n"}">${t.date===TODAY?"Nay":dm(t.date).slice(0,2)}<small>${t.date===TODAY?(t.time||"hôm nay"):"T"+(+t.date.slice(5,7))}</small></div><div class="t"><b>${t.type==="meet"?"Họp: ":""}${esc(t.title)}</b><span>${all&&t.accountId?esc(t.accountId)+" · ":""}${t.time||"Cả ngày"}</span></div></div>`).join(""):'<div class="rnone">Không có việc nào.</div>');
  return{h,n:r.exp.length+r.od.length+r.due.length+r.sign.length};
@@ -111,7 +111,7 @@ function eventsOf(docs){
  docs.forEach(d=>{if(d.draft||d.status==="Cancelled"||!matchQ(d))return;const a=d.accountId;
   if(d.signDate)ev.push({date:d.signDate,k:"sign",d,a,label:"Ký "+TYPE_LABEL[d.type].toLowerCase(),amt:docValue(d)});
   const e=effectiveEnd(d);if(e)ev.push({date:e,k:"end",d,a,label:"Hết hạn"+(renewMonths(d.renewal)?" (tự gia hạn)":""),amt:null});
-  installments(d).forEach(i=>{if(i.paid>0&&i.paidDate)ev.push({date:i.paidDate,k:"paid",d,a,label:"Đã thu kỳ "+i.k,amt:i.paid});const left=i.amount-i.paid;if(left>0&&i.due)ev.push({date:i.due,k:i.due<TODAY?"od":"due",d,a,label:(i.due<TODAY?"Quá hạn kỳ ":"Đến hạn thu kỳ ")+i.k,amt:left})});
+  installments(d).forEach(i=>{if(i.paid>0&&i.paidDate)ev.push({date:i.paidDate,k:"paid",d,a,label:"Đã thu đợt "+i.k,amt:i.paid});const left=i.amount-i.paid;if(left>0&&i.due)ev.push({date:i.due,k:i.due<TODAY?"od":"due",d,a,label:(i.due<TODAY?"Quá hạn đợt ":"Đến hạn thu đợt ")+i.k,amt:left})});
  });
  return ev.filter(x=>(UI.year==="all"||x.date.startsWith(UI.year))&&(UI.month==="all"||x.date.slice(5,7)===UI.month)).sort((a,b)=>a.date.localeCompare(b.date));
 }
@@ -186,7 +186,7 @@ function flowWizard(preset){
   <div class="f"><label>Người phụ trách (PM)</label>${pmHTML("")}</div>
   <div class="f"><label>Giá trị (VND)</label><input name="value" inputmode="numeric"></div></div>
   <div class="wfl"><label class="wfll">File hợp đồng <span class="muted">(không bắt buộc)</span></label><div id="wfiles"></div></div></div>
- <div class="sec"><h4>3. Lịch thu tiền</h4><div class="hint" style="margin:-4px 0 10px">Mỗi kỳ: nhập % hoặc số tiền, chọn điều kiện thu. Cần thì bấm "Chia giai đoạn".</div><div id="wsch"></div></div>
+ <div class="sec"><h4>3. Lịch thu tiền</h4><div class="hint" style="margin:-4px 0 10px">Mỗi đợt: nhập % hoặc số tiền, chọn điều kiện thu. Cần thì bấm "Chia giai đoạn".</div><div id="wsch"></div></div>
  <div class="sec"><h4>4. Phụ lục / CR miễn phí đi kèm</h4><div id="wkids"></div><button class="btn sm" id="wadd" type="button">${IC.plus}Thêm phụ lục / CR</button></div>
  <div class="sec"><h4>5. Nhắc việc</h4><div class="fg"><div class="f"><label>Nhắc trước khi hết hạn (ngày)</label><input name="remindDays" type="number" placeholder="${DB.settings.remindDays}"></div><div class="f"><label class="ck" style="margin-top:22px"><input type="checkbox" name="notify" checked>Gửi email nhắc hạn</label></div>
   <div class="f w"><label class="ck"><input type="checkbox" name="mktask" checked>Tạo sẵn việc "Chuẩn bị gia hạn" trên lịch trước ngày hết hạn</label></div></div></div>

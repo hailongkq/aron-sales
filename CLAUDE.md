@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=35`, `aron-v35`, `1.0.34`.
+- Hiện tại: `?v=36`, `aron-v36`, `1.0.35`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -117,6 +117,7 @@ Quy tắc cứng:
   - xác nhận xóa qua email (mã OTP mẫu "Reauthentication" của Supabase Auth). Thành viên ngoài team Supabase có thể không nhận được mã.
   - upload chứng từ / file hợp đồng
   - đặt mật khẩu thành viên (Edge Function `aron-set-password`)
+- Edge Function `aron-mail` đang chạy `tpl.js` bản trước 1.0.35 (chữ "Kỳ thu"); repo đã đổi sang "Đợt thu". Khi bật gửi email phải deploy lại `aron-mail` (index.ts + tpl.js).
 - Chưa có UI xóa mục trong `DB.settings.payConds` (điều kiện đã dùng).
 - Tải file lên nhưng không bấm Lưu thì file bị bỏ lại trong Storage (chấp nhận được).
 - `manifest.json` còn tên cũ "ARON Sales Management" và màu xanh lá `#1d5c41`. Cần đổi theo nhận diện mới trước khi làm bản iOS / PWA.

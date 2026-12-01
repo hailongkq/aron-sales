@@ -1,8 +1,8 @@
 /* ARON Sales — mẫu email nhắc hạn. Dùng chung cho app (xem trước) và Edge Function aron-mail (gửi thật). */
 /* Cài đặt gửi email (DB.settings.mail). Thiếu khóa = giá trị mặc định.
    on: công tắc tổng · hour: giờ gửi (giờ VN) · days: thứ được gửi (0 = CN … 6 = T7) · max: tối đa email/ngày
-   exp + miles: văn bản sắp hết hạn, nhắc khi còn đúng N ngày · due + dueMiles: kỳ thu sắp đến hạn
-   od + odDays: kỳ thu quá hạn, gửi riêng vào các thứ chọn (ngày khác đi kèm nếu có email)
+   exp + miles: văn bản sắp hết hạn, nhắc khi còn đúng N ngày · due + dueMiles: đợt thu sắp đến hạn
+   od + odDays: đợt thu quá hạn, gửi riêng vào các thứ chọn (ngày khác đi kèm nếu có email)
    task: việc & lịch họp trong ngày · fu: follow-up Sales tới hạn · req + reqTo: yêu cầu truy cập mới · from: email người gửi */
 function aronMailCfg(db) {
   var s = (db && db.settings) || {}, m = s.mail || {};
@@ -75,14 +75,14 @@ function aronEmail(db, opt) {
       "</td></tr></table>";
   }
   var TD = 'style="padding:10px 12px;border-top:1px solid #E3E4EF;font-size:13px"', TDR = 'align="right" style="padding:10px 12px;border-top:1px solid #E3E4EF;font-size:13px;white-space:nowrap"';
-  function insRow(x, late) { return "<tr><td " + TD + "><b>" + esc(x.a.id) + "</b> · " + esc(x.d.code || x.d.name) + '<br><span style="color:#6B6D8A">Kỳ ' + x.i.k + ", hạn " + dmy(x.i.due) + "</span></td><td " + TDR + '><b style="color:' + (late ? "#B3261E" : NAVY) + '">' + money(x.left) + '</b><br><span style="color:' + (late ? "#B3261E" : "#6B6D8A") + '">' + (late ? "trễ " + x.n + " ngày" : x.n === 0 ? "hôm nay" : "còn " + x.n + " ngày") + "</span></td></tr>"; }
+  function insRow(x, late) { return "<tr><td " + TD + "><b>" + esc(x.a.id) + "</b> · " + esc(x.d.code || x.d.name) + '<br><span style="color:#6B6D8A">Đợt ' + x.i.k + ", hạn " + dmy(x.i.due) + "</span></td><td " + TDR + '><b style="color:' + (late ? "#B3261E" : NAVY) + '">' + money(x.left) + '</b><br><span style="color:' + (late ? "#B3261E" : "#6B6D8A") + '">' + (late ? "trễ " + x.n + " ngày" : x.n === 0 ? "hôm nay" : "còn " + x.n + " ngày") + "</span></td></tr>"; }
   function taskRow(t) { return "<tr><td " + TD + "><b>" + (t.type === "meet" ? "Họp: " : "") + esc(t.title) + "</b>" + (t.accountId ? '<br><span style="color:#6B6D8A">' + esc(t.accountId) + (t.location ? " · " + esc(t.location) : "") + "</span>" : "") + "</td><td " + TDR + "><b>" + (t.time ? esc(t.time) : "Cả ngày") + "</b>" + (t.prio === "high" ? '<br><span style="color:#B3261E">ưu tiên cao</span>' : "") + "</td></tr>"; }
   function fuRow(o) { var late = days(today, o.nextDue); return "<tr><td " + TD + "><b>" + esc(o.accountId || o.prospect || "") + "</b> · " + esc(o.title || "") + '<br><span style="color:#6B6D8A">' + esc(o.nextStep || "Liên hệ lại") + "</span></td><td " + TDR + '><b style="color:' + (late > 0 ? "#B3261E" : NAVY) + '">' + (late > 0 ? "trễ " + late + " ngày" : "hôm nay") + "</b></td></tr>"; }
   function block(title, rows) { return '<tr><td style="padding:4px 24px 8px;font-family:Arial,sans-serif;color:#1A1840"><div style="font-size:15px;font-weight:700;margin:6px 0 8px">' + title + '</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E3E4EF;border-radius:12px;border-collapse:separate;font-family:Arial,sans-serif;color:#1A1840">' + rows.replace("border-top:1px solid #E3E4EF;", "").replace("border-top:1px solid #E3E4EF;", "") + "</table></td></tr>"; }
   var parts = [];
   if (exp.length) parts.push(exp.length + " văn bản sắp hết hạn");
-  if (due.length) parts.push(due.length + " kỳ thu sắp đến hạn");
-  if (od.length) parts.push(od.length + " kỳ thu quá hạn");
+  if (due.length) parts.push(due.length + " đợt thu sắp đến hạn");
+  if (od.length) parts.push(od.length + " đợt thu quá hạn");
   if (tasks.length) parts.push(tasks.length + " việc hôm nay");
   if (fus.length) parts.push(fus.length + " follow-up");
   var count = exp.length + od.length + due.length + tasks.length + fus.length;
@@ -97,8 +97,8 @@ function aronEmail(db, opt) {
     '<div style="color:#fff;font-size:20px;font-weight:700">' + (parts[0] || "Không có mục cần nhắc") + "</div>" +
     (parts.length > 1 ? '<div style="color:#C9C7EE;font-size:13px;margin-top:4px">' + parts.slice(1).join(" · ") + "</div>" : "") + "</td></tr>" +
     (exp.length ? '<tr><td style="padding:22px 24px 8px">' + exp.map(expCard).join("") + "</td></tr>" : "") +
-    (due.length ? block("Kỳ thu sắp đến hạn", due.map(function (x) { return insRow(x, false); }).join("")) : "") +
-    (od.length ? block("Kỳ thu quá hạn", od.map(function (x) { return insRow(x, true); }).join("")) : "") +
+    (due.length ? block("Đợt thu sắp đến hạn", due.map(function (x) { return insRow(x, false); }).join("")) : "") +
+    (od.length ? block("Đợt thu quá hạn", od.map(function (x) { return insRow(x, true); }).join("")) : "") +
     (tasks.length ? block("Việc & lịch họp hôm nay", tasks.map(taskRow).join("")) : "") +
     (fus.length ? block("Follow-up Sales tới hạn", fus.map(fuRow).join("")) : "") +
     (!count ? '<tr><td style="padding:22px 24px 8px"><p style="font-family:Arial,sans-serif;color:#6B6D8A;font-size:14px">Không có mục nào cần nhắc.</p></td></tr>' : "") +
