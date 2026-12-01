@@ -88,7 +88,8 @@ Tổng tiền --> (mặc định) danh sách kỳ thu
 ```
 - Mặc định chưa có giai đoạn. Xóa bớt còn 1 giai đoạn thì quay về danh sách kỳ.
 - Nhập % thì tự ra tiền, nhập tiền thì tự ra %.
-- Kỳ hoặc giai đoạn mới thêm tự nhận phần còn lại khi sửa mục phía trên (cờ `_auto`, mất khi sửa tay).
+- Tự chia cho đủ 100%: đợt (hoặc giai đoạn) chưa nhập tay và chưa thu tiền chia đều phần còn lại; đợt nhập tay giữ nguyên (cờ `fix`, lưu cùng đợt). Ví dụ 3 đợt, nhập Đợt 1 = 25, Đợt 3 = 25 thì Đợt 2 tự là 50. Thêm đợt khi đã đủ 100%: đợt cuối chưa thu chia bớt cho đợt mới. Xóa đợt: phần trống chia lại. Chia giai đoạn: 2 giai đoạn 50/50 tới khi nhập tay.
+- Ô nhập trong lịch thu: nền sáng + viền rõ, rê chuột / bấm thì viền cam; ô khóa trông như chữ thường. "Ngày cố định → Hạn thu [ngày]", "Đã thu [số tiền] đ, ngày thu [ngày]". Mặc định chỉ mở chi tiết 1 đợt (đợt đầu chưa thu đủ / đợt vừa thêm).
 - Dòng tổng báo khớp / còn thiếu / vượt. Không khớp thì không cho lưu.
 - "Thu khi" (điều kiện thu của từng kỳ):
   - Ngày cố định

@@ -573,24 +573,33 @@ function schedEditor(box,o){
  /* o: {value, rows, ro, paid, anchors:()=>({sign,eff}), onChange} */
  let V=+o.value||0;const ro=!!o.ro,dis=ro?"disabled":"",showPaid=o.paid!==false,removed=[];
  const AN=()=>o.anchors?o.anchors():{};
- const blankItem=(pp,amount)=>({id:uid(),pp,amount,dm:"date",due:"",cond:"",days:"",done:"",paid:0,paidDate:"",docs:[],_open:true});
+ const blankItem=(pp,amount)=>({id:uid(),fix:false,pp,amount,dm:"date",due:"",cond:"",days:"",done:"",paid:0,paidDate:"",docs:[],_open:true});
  const ph=[];
  (o.rows||[]).forEach(r=>{const key=r.pi!=null?"i"+r.pi:"n"+(r.phase||"");let g=ph[ph.length-1];if(!g||g.key!==key){g={key,name:r.phase||"",pct:0,amount:0,items:[]};ph.push(g)}
   const dm=DM_KEYS.includes(r.dm)?r.dm:"date";
-  g.items.push({id:r.id||uid(),pp:r.ppct!=null&&r.ppct!==""?+r.ppct:null,cp:+r.pct||0,amount:+r.amount||0,dm,due:dm==="date"?(r.due||""):"",cond:r.cond||"",days:r.days!=null&&r.days!==""?+r.days:"",done:r.done||"",paid:+r.paid||0,paidDate:r.paidDate||"",docs:(r.docs||[]).map(f=>Object.assign({},f))})});
+  g.items.push({id:r.id||uid(),fix:r.fix===true?true:r.fix===false?false:(o.rows||[]).length>1,pp:r.ppct!=null&&r.ppct!==""?+r.ppct:null,cp:+r.pct||0,amount:+r.amount||0,dm,due:dm==="date"?(r.due||""):"",cond:r.cond||"",days:r.days!=null&&r.days!==""?+r.days:"",done:r.done||"",paid:+r.paid||0,paidDate:r.paidDate||"",docs:(r.docs||[]).map(f=>Object.assign({},f))})});
  ph.forEach(g=>{g.amount=g.items.reduce((a,i)=>a+i.amount,0);const cp=g.items.reduce((a,i)=>a+i.cp,0);g.pct=V&&g.amount?g.amount/V*100:cp;
-  g.items.forEach(i=>{if(g.amount)i.pp=i.amount/g.amount*100;else if(i.pp==null)i.pp=cp?i.cp/cp*100:0;delete i.cp;i._open=!(i.amount>0&&i.paid>=i.amount)})});
+  g.items.forEach(i=>{if(g.amount)i.pp=i.amount/g.amount*100;else if(i.pp==null)i.pp=cp?i.cp/cp*100:0;delete i.cp;i._open=false})});
+ {const f=ph.flatMap(g=>g.items).find(i=>!(i.amount>0&&i.paid>=i.amount));if(f)f._open=true}
  if(!ph.length)ph.push({name:"",pct:100,amount:V,items:[blankItem(100,V)]});
- let phased=ph.length>1;
+ let phased=ph.length>1;ph.forEach(g=>g.fix=phased);
  if(!phased){ph[0].pct=100;ph[0].amount=V}
  const sumA=()=>ph.reduce((a,g)=>a+g.amount,0),sumP=()=>ph.reduce((a,g)=>a+g.pct,0);
  const gA=g=>g.items.reduce((a,i)=>a+i.amount,0),gP=g=>g.items.reduce((a,i)=>a+i.pp,0);
  const fire=()=>o.onChange&&o.onChange();
  const spread=g=>{g.items.forEach(i=>{if(i.pp>0)i.amount=Math.round(g.amount*i.pp/100);else if(i.amount>0&&g.amount)i.pp=i.amount/g.amount*100});const l=g.items[g.items.length-1];if(l&&g.amount&&near100(gP(g)))l.amount+=g.amount-gA(g)};
  const fixLast=()=>{const l=ph[ph.length-1];if(phased&&l&&V&&near100(sumP())){const d=V-sumA();if(d){l.amount+=d;spread(l)}}};
- /* mục mới tạo (chưa sửa tay) tự nhận phần còn lại khi sửa các mục phía trên */
- const absorbK=(g,j)=>{const l=g.items[g.items.length-1];if(!l||!l._auto||j===g.items.length-1)return;const os=g.items.slice(0,-1);l.pp=Math.max(0,100-os.reduce((a,i)=>a+i.pp,0));l.amount=g.amount?Math.max(0,g.amount-os.reduce((a,i)=>a+i.amount,0)):0};
- const absorbP=p=>{const l=ph[ph.length-1];if(!phased||!l||!l._auto||p===ph.length-1)return;const os=ph.slice(0,-1);l.pct=Math.max(0,100-os.reduce((a,g)=>a+g.pct,0));l.amount=V?Math.max(0,V-os.reduce((a,g)=>a+g.amount,0)):0;spread(l)};
+ /* Tự chia cho đủ 100%: đợt / giai đoạn chưa nhập tay (fix) và chưa thu tiền chia đều phần còn lại.
+    Đợt nhập tay giữ nguyên. Thêm đợt khi đã đủ 100% mà không còn đợt tự chia: đợt cuối chưa thu chia bớt cho đợt mới. */
+ const autoK=i=>!i.fix&&!(i.paid>0),autoP=g=>!g.fix&&!g.items.some(i=>i.paid>0);
+ const balK=g=>{const A=g.items.filter(autoK);if(!A.length)return;const F=g.items.filter(i=>!autoK(i)),lp=Math.max(0,100-F.reduce((a,i)=>a+i.pp,0));
+  if(g.amount){const la=Math.max(0,g.amount-F.reduce((a,i)=>a+i.amount,0)),e=Math.floor(la/A.length);A.forEach((i,x)=>{i.amount=x===A.length-1?la-e*(A.length-1):e;i.pp=i.amount/g.amount*100})}
+  else A.forEach(i=>{i.pp=lp/A.length;i.amount=0})};
+ const balP=()=>{if(!phased)return;const A=ph.filter(autoP);if(!A.length)return;const F=ph.filter(g=>!autoP(g)),lp=Math.max(0,100-F.reduce((a,g)=>a+g.pct,0));
+  if(V){const la=Math.max(0,V-F.reduce((a,g)=>a+g.amount,0)),e=Math.floor(la/A.length);A.forEach((g,x)=>{g.amount=x===A.length-1?la-e*(A.length-1):e;g.pct=g.amount/V*100;spread(g)})}
+  else A.forEach(g=>{g.pct=lp/A.length;g.amount=0;spread(g)})};
+ /* không còn mục tự chia mà tổng đã đủ / còn thiếu: mở mục cuối chưa thu cho tự chia (trừ mục vừa sửa) */
+ const freeLast=(arr,isA,canA,skip)=>{if(arr.some((x,k)=>k!==skip&&isA(x)))return;for(let k=arr.length-1;k>=0;k--)if(k!==skip&&canA(arr[k])){arr[k].fix=false;return}};
  const stOf=i=>{const d=insDue(i,AN());return i.amount>0&&i.paid>=i.amount?["ok","Đã thu đủ"]:d&&d<TODAY&&i.amount>0?["bad","Quá hạn thu"]:i.paid>0?["soon","Thu một phần"]:!d&&i.dm!=="date"?["wait",i.dm==="sign"?"Chờ ký":i.dm==="eff"?"Chờ hiệu lực":"Chờ điều kiện"]:["","Chưa thu"]};
  const dueLine=i=>{const d=insDue(i,AN());return d?"→ Hạn thu "+dmy(d):i.dm==="sign"?"Chưa có ngày ký":i.dm==="eff"?"Chưa có ngày hiệu lực":"Chưa có"};
  const dueTx=i=>{const d=insDue(i,AN());return d?"Hạn "+dmy(d)+(i.dm!=="date"?" · "+condTx(i):""):i.dm==="date"?"Chưa có hạn":condTx(i)};
@@ -608,7 +617,7 @@ function schedEditor(box,o){
    +by("k").map((z,n)=>chip(z,"Khác"+(by("k").length>1?" "+(n+1):""))).join("")
    +(ro?"":`<button type="button" class="ctc add" data-dk="${p}-${j}" aria-haspopup="menu" aria-expanded="false" title="Thêm chứng từ">${IC.plus}Thêm</button>`)};
  const kyHTML=(g,i,p,j)=>{const[c,t]=stOf(i),nd=i.docs.length,k=`${p}-${j}`,anc=DM_ANCHOR[i.dm];
-  const cond=i.dm==="date"?`<input type="date" data-s="due" value="${i.due}" aria-label="Ngày thu" ${dis}>`
+  const cond=i.dm==="date"?`<span class="kgrp"><span class="kt">→ Hạn thu</span><input type="date" data-s="due" value="${i.due}" aria-label="Hạn thu" ${dis}></span>`
    :`${i.dm==="cond"?`<input data-s="cond" class="kcond" value="${esc(i.cond)}" placeholder="việc / mốc cần hoàn thành" aria-label="Điều kiện" ${dis}>`:""}<span class="kt">+</span><input data-s="days" class="kdays" inputmode="numeric" value="${i.days===""?"":i.days}" placeholder="0" aria-label="Số ngày" ${dis}><span class="kt">ngày</span>${anc?"":`<span class="kt kdue">${dueLine(i)}</span>`}`;
   return`<div class="ky ${i._open?"open":""}" data-p="${p}" data-j="${j}">
    <div class="kyh"><button type="button" class="kyt" data-tg="${k}" aria-expanded="${!!i._open}" title="Mở / thu gọn chi tiết đợt"><span class="kyl">Đợt</span><span class="sk ${c}">${j+1}</span><span class="kchv">${IC.chev}</span></button>
@@ -620,7 +629,7 @@ function schedEditor(box,o){
     <div class="kr"><span class="kl">Thu khi</span><div class="kc"><select data-s="dm" aria-label="Điều kiện thu" ${dis}>${condOpts(i)}</select>${cond}</div></div>
     ${anc?`<div class="kr"><span class="kl">${anc}</span><div class="kc"><input type="date" data-s="done" value="${i.done}" aria-label="${anc}" ${dis}><span class="kt kdue">${dueLine(i)}</span></div></div>`:""}
     ${i._per&&!ro?`<div class="kr kper"><span class="kl">Định kỳ</span><div class="kc"><span class="kt">Chia thành</span><input data-pq="n" class="kdays" inputmode="numeric" placeholder="số" aria-label="Số lần"><span class="kt">lần, mỗi</span><select data-pq="step" aria-label="Chu kỳ"><option value="">chọn chu kỳ</option><option value="1">tháng</option><option value="3">quý (3 tháng)</option><option value="6">6 tháng</option><option value="12">năm</option></select><span class="kt">từ</span><input type="date" data-pq="first" aria-label="Ngày thu lần đầu"><button type="button" class="btn sm org" data-pgo="${k}">Tạo</button><button type="button" class="btn ghost sm" data-pno="${k}">Hủy</button></div></div>`:""}
-    ${showPaid?`<div class="kr"><span class="kl">Đã thu</span><div class="kc"><label class="kf ka"><input data-s="paid" inputmode="numeric" value="${i.paid?fmt(i.paid):""}" placeholder="0" aria-label="Số đã thu" ${dis}><em>đ</em></label><span class="kt">ngày</span><input type="date" data-s="paidDate" value="${i.paidDate}" aria-label="Ngày thu" ${dis}></div></div>`:""}
+    ${showPaid?`<div class="kr"><span class="kl">Đã thu</span><div class="kc"><label class="kf ka"><input data-s="paid" inputmode="numeric" value="${i.paid?fmt(i.paid):""}" placeholder="0" aria-label="Số tiền đã thu" ${dis}><em>đ</em></label><span class="kgrp"><span class="kt">ngày thu</span><input type="date" data-s="paidDate" value="${i.paidDate}" aria-label="Ngày đã thu" ${dis}></span></div></div>`:""}
     <div class="kr"><span class="kl">Chứng từ</span><div class="kc ctl">${docsHTML(i,p,j)}</div></div>
    </div></div>`};
  const phHTML=(g,p)=>`<div class="sph" data-p="${p}">
@@ -639,7 +648,7 @@ function schedEditor(box,o){
    g.items.forEach((i,j)=>{const ky=kyEl(p,j);if(!ky)return;set(ky.querySelector("[data-s=pp]"),i.pp?pctTx(i.pp):"");set(ky.querySelector("[data-s=amount]"),i.amount?fmt(i.amount):"");syncKy(p,j)});
    const s=box.querySelector(`[data-gs="${p}"]`);if(s)s.innerHTML=gTot(g)});
   const tt=box.querySelector(".stot");if(tt)tt.innerHTML=totHTML()};
- const toFlat=()=>{phased=false;const g=ph[0];g.pct=100;g.amount=V;delete g._auto;spread(g)};
+ const toFlat=()=>{phased=false;const g=ph[0];g.pct=100;g.amount=V;g.fix=false;spread(g)};
  const upKy=async(p,j,t)=>{const list=await pickFiles(true);if(!list.length)return;const i=ph[p].items[j];toast(`Đang tải lên ${list.length} file…`,60000);let ok=0,err="";
   for(const f of list){try{const r=await upDocFile(f);r.t=t;i.docs.push(r);ok++}catch(x){err=x.message}}
   if(ok){if(t==="bb"&&i.dm==="bb"&&!i.done)i.done=TODAY;i._open=true;draw();fire()}toast(err||`Đã đính kèm ${ok} chứng từ. Bấm Lưu để ghi nhận.`,err?5500:3500)};
@@ -647,14 +656,14 @@ function schedEditor(box,o){
  box.addEventListener("input",e=>{const t=e.target;
   if(t.dataset.pn!=null){ph[+t.dataset.pn].name=t.value;return}
   if(t.dataset.pq)return;
-  if(t.dataset.g){const p=+t.dataset.gi,g=ph[p];g._auto=false;
+  if(t.dataset.g){const p=+t.dataset.gi,g=ph[p];g.fix=true;
    if(t.dataset.g==="pct"){t.value=t.value.replace(/[^\d.,]/g,"");g.pct=pctNum(t.value);if(V)g.amount=Math.round(V*g.pct/100)}
    else{const n=num(t.value);t.value=n?fmt(n):"";g.amount=n;g.pct=V?n/V*100:0}
-   spread(g);absorbP(p);fixLast();syncAll(t);fire();return}
+   spread(g);freeLast(ph,autoP,x=>!x.items.some(i=>i.paid>0),p);balP();fixLast();syncAll(t);fire();return}
   const ky=t.closest(".ky");if(!ky||!t.dataset.s||t.dataset.s==="dm")return;const p=+ky.dataset.p,j=+ky.dataset.j,g=ph[p],i=g.items[j],f=t.dataset.s;
-  if(f==="pp"){t.value=t.value.replace(/[^\d.,]/g,"");i._auto=false;i.pp=pctNum(t.value);if(g.amount)i.amount=Math.round(g.amount*i.pp/100);absorbK(g,j);const l=g.items[g.items.length-1];if(g.amount&&near100(gP(g)))l.amount+=g.amount-gA(g)}
-  else if(f==="amount"){const n=num(t.value);t.value=n?fmt(n):"";i._auto=false;i.amount=n;if(g.amount)i.pp=n/g.amount*100;absorbK(g,j)}
-  else if(f==="paid"){const n=num(t.value);t.value=n?fmt(n):"";i.paid=n}
+  if(f==="pp"){t.value=t.value.replace(/[^\d.,]/g,"");i.fix=true;i.pp=pctNum(t.value);if(g.amount)i.amount=Math.round(g.amount*i.pp/100);freeLast(g.items,autoK,x=>!(x.paid>0),j);balK(g)}
+  else if(f==="amount"){const n=num(t.value);t.value=n?fmt(n):"";i.fix=true;i.amount=n;if(g.amount)i.pp=n/g.amount*100;freeLast(g.items,autoK,x=>!(x.paid>0),j);balK(g)}
+  else if(f==="paid"){const n=num(t.value);t.value=n?fmt(n):"";i.paid=n;if(n>0)i.fix=true}
   else if(f==="days"){t.value=t.value.replace(/\D/g,"").slice(0,4);i.days=t.value===""?"":+t.value}
   else if(f==="cond")i.cond=t.value;
   else if(f==="due"||f==="done"||f==="paidDate")i[f]=t.value;
@@ -668,20 +677,20 @@ function schedEditor(box,o){
   if(["due","done","paidDate","paid","days"].includes(t.dataset.s)){if(t.dataset.s==="paid")i.paid=num(t.value);else if(t.dataset.s!=="days")i[t.dataset.s]=t.value;syncKy(p,j);fire()}});
  box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!box.contains(b))return;const d=b.dataset;
   if(d.tg){const[p,j]=d.tg.split("-").map(Number),i=ph[p].items[j];i._open=!i._open;b.closest(".ky").classList.toggle("open",i._open);b.setAttribute("aria-expanded",i._open);return}
-  if(d.addi!=null){const p=+d.addi,g=ph[p],left=Math.max(0,100-gP(g)),la=g.amount?Math.max(0,g.amount-gA(g)):0,it=blankItem(left>.004?left:0,left>.004?la:0);it._auto=true;
+  if(d.addi!=null){const p=+d.addi,g=ph[p],it=blankItem(0,0);if(100-gP(g)<=.004)freeLast(g.items,autoK,i=>!(i.paid>0));ph.forEach(x=>x.items.forEach(i=>i._open=false));
    const ds=g.items.filter(i=>i.dm==="date"&&i.due).map(i=>i.due).sort();if(ds.length>=2){const m=mBetween(ds[ds.length-2],ds[ds.length-1]);if(m>0)it.due=addMonths(ds[ds.length-1],m)}
-   g.items.push(it);draw();fire();const n=kyEl(p,g.items.length-1);if(n)n.querySelector("[data-s=pp]").focus();return}
-  if(d.split!=null){phased=true;const g0=ph[0];g0.pct=100;g0.amount=V;ph.push({name:"",pct:0,amount:0,items:[Object.assign(blankItem(100,0),{_auto:true})],_auto:true});draw();fire();const n=box.querySelector('[data-g=pct][data-gi="0"]');if(n){n.focus();n.select()}return}
-  if(d.addp!=null){const left=Math.max(0,100-sumP()),la=V?Math.max(0,V-sumA()):0;ph.push({name:"",pct:left>.004?left:0,amount:left>.004?la:0,items:[blankItem(100,left>.004?la:0)],_auto:true});draw();fire();const n=box.querySelector(`.sph[data-p="${ph.length-1}"] .sphn`);if(n)n.focus();return}
-  if(d.rmi){const[p,j]=d.rmi.split("-").map(Number),i=ph[p].items[j];if(i.paid>0)return toast("Đợt này đã ghi nhận thu tiền. Xóa số đã thu trước khi xóa đợt.",4000);if(i.docs.length)return toast("Đợt này có chứng từ đính kèm. Gỡ chứng từ trước khi xóa đợt.",4000);ph[p].items.splice(j,1);draw();fire();return}
-  if(d.rmp!=null){const p=+d.rmp;if(ph[p].items.some(i=>i.paid>0||i.docs.length))return toast("Giai đoạn có đợt đã thu tiền hoặc có chứng từ, không xóa được.",4000);ph.splice(p,1);if(ph.length<2)toFlat();else fixLast();draw();fire();return}
-  if(d.full){const[p,j]=d.full.split("-").map(Number),i=ph[p].items[j];i.paid=i.amount;if(!i.paidDate)i.paidDate=TODAY;draw();fire();return}
+   g.items.push(it);balK(g);draw();fire();const n=kyEl(p,g.items.length-1);if(n)n.querySelector("[data-s=pp]").focus();return}
+  if(d.split!=null){phased=true;const g0=ph[0];g0.pct=100;g0.amount=V;g0.fix=false;ph.push({name:"",pct:0,amount:0,items:[blankItem(100,0)],fix:false});balP();draw();fire();const n=box.querySelector('[data-g=pct][data-gi="0"]');if(n){n.focus();n.select()}return}
+  if(d.addp!=null){if(100-sumP()<=.004)freeLast(ph,autoP,g=>!g.items.some(i=>i.paid>0));ph.push({name:"",pct:0,amount:0,items:[blankItem(100,0)],fix:false});balP();fixLast();draw();fire();const n=box.querySelector(`.sph[data-p="${ph.length-1}"] .sphn`);if(n)n.focus();return}
+  if(d.rmi){const[p,j]=d.rmi.split("-").map(Number),i=ph[p].items[j];if(i.paid>0)return toast("Đợt này đã ghi nhận thu tiền. Xóa số đã thu trước khi xóa đợt.",4000);if(i.docs.length)return toast("Đợt này có chứng từ đính kèm. Gỡ chứng từ trước khi xóa đợt.",4000);ph[p].items.splice(j,1);freeLast(ph[p].items,autoK,i=>!(i.paid>0));balK(ph[p]);draw();fire();return}
+  if(d.rmp!=null){const p=+d.rmp;if(ph[p].items.some(i=>i.paid>0||i.docs.length))return toast("Giai đoạn có đợt đã thu tiền hoặc có chứng từ, không xóa được.",4000);ph.splice(p,1);if(ph.length<2)toFlat();else{freeLast(ph,autoP,g=>!g.items.some(i=>i.paid>0));balP();fixLast()}draw();fire();return}
+  if(d.full){const[p,j]=d.full.split("-").map(Number),i=ph[p].items[j];i.paid=i.amount;i.fix=true;if(!i.paidDate)i.paidDate=TODAY;draw();fire();return}
   if(d.pno){const[p,j]=d.pno.split("-").map(Number);ph[p].items[j]._per=false;draw();return}
   if(d.pgo){const[p,j]=d.pgo.split("-").map(Number),g=ph[p],i=g.items[j],ky=kyEl(p,j),q=s=>ky.querySelector(`[data-pq=${s}]`);
    const n=Math.min(120,Math.floor(+q("n").value||0)),step=+q("step").value||0,first=q("first").value;
    if(!(n>=2)){q("n").focus();return toast("Nhập số lần (từ 2 trở lên)")}if(!step){q("step").focus();return toast("Chọn chu kỳ")}if(!first){q("first").focus();return toast("Nhập ngày thu lần đầu")}
    if(i.paid>0||i.docs.length)return toast("Đợt này đã thu tiền hoặc có chứng từ, không chia lại được.",4000);
-   const each=Math.floor(i.amount/n),items=[...Array(n)].map((_,x)=>{const am=i.amount?(x===n-1?i.amount-each*(n-1):each):0,it=blankItem(i.amount&&g.amount?am/g.amount*100:i.pp/n,am);it.due=addMonths(first,x*step);it._open=false;return it});
+   const each=Math.floor(i.amount/n),items=[...Array(n)].map((_,x)=>{const am=i.amount?(x===n-1?i.amount-each*(n-1):each):0,it=blankItem(i.amount&&g.amount?am/g.amount*100:i.pp/n,am);it.fix=true;it.due=addMonths(first,x*step);it._open=false;return it});
    g.items.splice(j,1,...items);draw();fire();toast(`Đã tạo ${n} đợt, ${step===1?"mỗi tháng":step===3?"mỗi quý":step===12?"mỗi năm":"mỗi "+step+" tháng"} một lần.`,3500);return}
   if(d.du){const[p,j,t]=d.du.split("-");upKy(+p,+j,t);return}
   if(d.dk){const[p,j]=d.dk.split("-").map(Number);b.setAttribute("aria-expanded","true");
@@ -695,7 +704,7 @@ function schedEditor(box,o){
   refresh(){syncAll()},
   rows(){const xs=[],A=AN();ph.forEach((g,p)=>g.items.forEach(i=>{
     const r={id:i.id,phase:phased?g.name.trim():"",pct:r2(V?i.amount/V*100:g.pct*i.pp/100),ppct:r2(i.pp),amount:Math.round(i.amount),due:insDue(i,A),paid:Math.round(i.paid),paidDate:i.paidDate};
-    if(phased)r.pi=p;
+    if(i.fix)r.fix=true;if(phased)r.pi=p;
     if(i.dm!=="date"){r.dm=i.dm;r.days=i.days===""?0:+i.days;if(DM_ANCHOR[i.dm])r.done=i.done;if(i.dm==="cond")r.cond=i.cond.trim()}
     if(i.docs.length)r.docs=i.docs.map(f=>Object.assign({},f));xs.push(r)}));return xs},
   removed:()=>removed.slice(),
@@ -851,7 +860,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.35",date:"2026-12-01"};
+const APP={ver:"1.0.36",date:"2026-12-01"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

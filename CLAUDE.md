@@ -28,7 +28,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=36`, `aron-v36`, `1.0.35`.
+- Hiện tại: `?v=37`, `aron-v37`, `1.0.36`.
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -71,6 +71,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
     - `bb` / `golive` / `cond`: khi có ngày hoàn thành `done` + `days`; riêng `cond` có thêm `cond` (text)
   - `due`: luôn là hạn đã tính sẵn (`insDue`). `installments()` tính lại hạn cho `sign`/`eff` theo ngày ký/hiệu lực hiện tại.
   - `paid`, `paidDate`
+  - `fix`: true = % / số tiền do người dùng nhập tay (giữ nguyên khi tự chia). Thiếu = lịch 1 đợt thì tự chia, nhiều đợt thì coi như nhập tay.
   - `docs[]`: chứng từ thu tiền, `t`: `bb` / `hd` / `dn` / `k`
   - Dữ liệu cũ dạng `terms: "25-50-25"` được `toSch2()` chuyển sang.
   - Điều kiện tự gõ được nhớ trong `DB.settings.payConds`.

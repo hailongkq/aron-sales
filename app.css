@@ -853,9 +853,9 @@ a.btn{text-decoration:none}
 /* ===== Người liên hệ: mỗi người 1 thẻ ===== */
 .chd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .chd>b{flex:1;font-size:12.5px;font-weight:600;color:var(--mute)}
-.kc{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--mute);padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:99px;cursor:pointer;white-space:nowrap}
-.kc input{width:15px;height:15px;margin:0;accent-color:var(--org)}
-.kc:has(input:checked){border-color:var(--org);background:var(--orgs);color:var(--orgt)}
+.kcb{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--mute);padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:99px;cursor:pointer;white-space:nowrap}
+.kcb input{width:15px;height:15px;margin:0;accent-color:var(--org)}
+.kcb:has(input:checked){border-color:var(--org);background:var(--orgs);color:var(--orgt)}
 .cfgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 10px}
 .cf{display:block;min-width:0}
 .cf>span{display:block;font-size:11.5px;color:var(--mute);margin-bottom:3px;font-weight:500}
@@ -911,3 +911,23 @@ a.btn{text-decoration:none}
 .pmp-a.ok{color:var(--org)}
 .pmp-ed{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px;border-radius:8px;background:var(--sunk)}
 .pmp-ed [data-en]{grid-column:1/-1}
+/* ===== Lịch thu: ô nhập trông rõ là nhập được ===== */
+.ky{background:var(--sunk)}
+.sched .kf input,.sched .kc select,.sched .kc input:not([type=checkbox]),.sched .sphn,.sphv .kf input{background:var(--surface);border:1px solid var(--line);border-radius:8px;color:var(--ink);min-height:32px;font-size:13.5px;box-shadow:0 1px 0 rgba(20,18,60,.04)}
+.sched .kc input:not([type=checkbox]){padding:6px 8px}
+.sched .kc .dtw>input.dti{padding-right:32px}
+.sched input:not(:disabled):hover,.sched select:not(:disabled):hover{border-color:color-mix(in srgb,var(--pri) 40%,var(--line))}
+.sched input:focus,.sched select:focus{outline:none;border-color:var(--org);box-shadow:0 0 0 3px var(--orgs)}
+.sched input:disabled,.sched select:disabled{background:transparent;border-color:transparent;box-shadow:none;opacity:1;color:var(--ink)}
+.sched .kf input::placeholder,.sched .kc input::placeholder{color:var(--faint)}
+.sched .kc .kt{color:var(--mute);font-size:12.5px;white-space:nowrap}
+.sched .kc .kdays{width:64px;text-align:right}
+.sched .kc .kcond{flex:1 1 180px;min-width:0}
+.sched .kgrp{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.sched .kgrp .dtw{flex:0 0 150px}
+@media (max-width:640px){
+ .sched .kgrp{flex:1 1 100%}
+ .sched .kgrp .dtw{flex:1 1 auto}
+ .kyh{grid-template-columns:104px minmax(0,1fr) auto}
+}
+.sched .kc .kf input{padding:6px 24px 6px 8px}

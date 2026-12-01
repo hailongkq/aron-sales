@@ -1,5 +1,5 @@
 // Network-first + luôn hỏi lại server (no-cache) để bản mới có hiệu lực ngay sau khi upload; offline thì dùng bản đã lưu.
-const C="aron-v36";
+const C="aron-v37";
 self.addEventListener("install",e=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

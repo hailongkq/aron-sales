@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 01/12/2026, bản 1.0.35. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 01/12/2026, bản 1.0.36. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -86,3 +86,4 @@ Cập nhật: 01/12/2026, bản 1.0.35. Sửa tính năng nào thì cập nhật
 - 1.0.33 (01/12): ô Người phụ trách (PM) có danh sách sẵn (tên + chức danh), thêm / xóa ngay trong ô (`DB.settings.pms`), dùng ở form Văn bản và Hợp đồng mới.
 - 1.0.34 (01/12): nút sửa PM (tên, chức danh) cạnh nút xóa trong danh sách PM; đổi tên PM tự cập nhật các văn bản đang gán.
 - 1.0.35 (01/12): đổi "Kỳ" thành "Đợt" ở lịch thu tiền, nhắc việc, lịch, báo cáo, Excel (sheet "Đợt thanh toán"), trang Email thông báo và mẫu email; giữ "kỳ" nghĩa thời gian (định kỳ, chu kỳ, trong kỳ).
+- 1.0.36 (01/12): sửa lỗi trùng class `.kc` (nút Key contact, từ 1.0.25) làm ô nhập lịch thu bị bóp / mờ; ô nhập lịch thu nền sáng, viền rõ; "→ Hạn thu", "ngày thu" đi liền ô ngày; tự chia % cho đủ 100% (cờ `fix`); mặc định chỉ mở 1 đợt.
