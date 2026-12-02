@@ -961,7 +961,7 @@ a.btn{text-decoration:none}
 .ev .et{white-space:normal;overflow:visible;text-overflow:clip}
 /* logo menu trái: tên app "[CRM] Tool" cam, đậm, glow nhẹ, căn giữa dưới logo ARON */
 .logo{width:max-content;align-items:center}
-.logo .bname{margin-top:8px;margin-right:-.311em;text-align:center;font-size:15.2px;font-weight:500;line-height:1.15;letter-spacing:.311em;color:#F4811F;white-space:nowrap;text-shadow:0 0 7px rgba(244,129,31,.35);animation:bglow 4.5s ease-in-out infinite}
+.logo .bname{margin-top:7px;margin-right:-.105em;text-align:center;font-size:19px;font-weight:700;line-height:1.15;letter-spacing:.105em;color:#F4811F;white-space:nowrap;text-shadow:0 0 7px rgba(244,129,31,.35);animation:bglow 4.5s ease-in-out infinite}
 @keyframes bglow{50%{text-shadow:0 0 11px rgba(244,129,31,.55),0 0 2px rgba(255,173,102,.3)}}
 @media (prefers-reduced-motion:reduce){.logo .bname{animation:none}}
 /* số phiên bản: cuối menu trái, cạnh trạng thái lưu */
