@@ -327,7 +327,7 @@ const themeBtn=()=>{const d=isDark();return`${IC_CTR}<span>Hiển thị: <b>${d?
 const NAV=[["flows","Quản lý Accounts",IC.flow],["sales","Quản lý Sales",IC.funnel],["info","Danh bạ",IC.info],["cal","Lịch & Ghi chú",IC.cal],["logs","Log tác vụ",IC.receipt]];
 function shellHTML(){
  return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
-  <div class="logo"><img src="logo-white.png" alt="ARON"><span>[CRM]</span></div>
+  <div class="logo"><img src="logo-white.png" alt="ARON"><div class="bsub"><span>[CRM]</span><button type="button" class="bver" data-about title="Phiên bản & tác giả">v${APP.ver}</button></div></div>
   <div class="nav">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${l}</span>${k==="cal"?'<span class="cnt" id="navcnt" hidden></span>':""}</button>`).join("")}</div>
   <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}${canMail()?`<button data-go="mail">${IC.mail}<span>Email thông báo</span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & Cài đặt</span></button><button id="nLay" role="switch" aria-checked="${effLay()==="mobile"}" aria-label="Giao diện Mobile" title="${layTitle()}">${layTrig()}</button><button id="nTheme" role="switch" aria-checked="${isDark()}" aria-label="Hiển thị tối">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
  </nav>
@@ -374,6 +374,8 @@ function render(){
  const open=DB.tasks.filter(t=>!t.done&&t.date&&t.date<=TODAY).length,nc=$("#navcnt");if(nc){nc.hidden=!open;nc.textContent=open}
  PAGES[UI.page].render();setSync(Store.status,Store.msg);
 }
+/* số phiên bản dưới logo: bấm để xem tác giả */
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-about]"))aboutModal()});
 /* chặn bấm đúp nút lưu / tạo: trong 1,2 giây chỉ nhận 1 lần */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#wgo,#dsave,#asave,#tsave,#osave,#lsave,#ntOk,#mok,#dupnew,#dupopen");if(!b)return;const t=Date.now();if(b._t&&t-b._t<1200){e.stopImmediatePropagation();e.preventDefault();return}b._t=t},true);
 document.addEventListener("keydown",e=>{
@@ -883,7 +885,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.41",date:"2026-12-02"};
+const APP={ver:"1.0.42",date:"2026-12-02"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});
