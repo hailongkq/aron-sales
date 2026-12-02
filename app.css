@@ -959,7 +959,7 @@ a.btn{text-decoration:none}
 .accrow .nm{flex-basis:100%}
 .ri .t b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .ev .et{white-space:normal;overflow:visible;text-overflow:clip}
-/* logo menu trái: [CRM] + số phiên bản căn giữa dưới logo ARON */
+/* logo menu trái: [CRM] Tool + số phiên bản căn giữa dưới logo ARON */
 .logo{width:max-content;align-items:center}
 .logo .bsub{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:3px}
 .logo .bver{font-family:inherit;font-size:11px;font-weight:600;line-height:1.55;letter-spacing:.01em;color:#c6c3f0;background:none;border:1px solid rgba(198,195,240,.35);border-radius:99px;padding:0 7px;cursor:pointer;transition:color .15s,border-color .15s,background .15s}

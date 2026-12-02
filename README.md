@@ -1,4 +1,4 @@
-# ∆R🅞N [CRM]
+# ∆R🅞N [CRM] Tool
 
 Web app quản lý Sales & Account, Luồng văn bản, Danh bạ & hơn nữa.
 

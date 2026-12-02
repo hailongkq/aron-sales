@@ -1,5 +1,4 @@
-# ∆R🅞N [CRM]
-
+# ∆R🅞N [CRM] Tool
 Web app quản lý Account, Hợp đồng (luồng văn bản), lịch thu tiền, Sales funnel, lịch làm việc, log chi phí. Người dùng chính và chủ dự án là anh Long, Account Manager / Sales Consultant ngành ERP tại ARON.
 
 - Bản chạy thật: https://hailongkq.github.io/aron-sales/ (GitHub Pages, nhánh `main`, thư mục gốc)
@@ -28,7 +27,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=43`, `aron-v43`, `1.0.42` (manifest.json trong index.html cũng mang `?v=`).
+- Hiện tại: `?v=44`, `aron-v44`, `1.0.43` (manifest.json trong index.html cũng mang `?v=`).
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -119,6 +118,6 @@ Quy tắc cứng:
   - xác nhận xóa qua email (mã OTP mẫu "Reauthentication" của Supabase Auth). Thành viên ngoài team Supabase có thể không nhận được mã.
   - upload chứng từ / file hợp đồng
   - đặt mật khẩu thành viên (Edge Function `aron-set-password`)
-- Edge Function `aron-mail` đang chạy `tpl.js` bản trước 1.0.35 (chữ "Kỳ thu", tên "ARON Sales"); repo đã đổi sang "Đợt thu" và "ARON [CRM]" (1.0.41). Khi bật gửi email phải deploy lại `aron-mail` (index.ts + tpl.js).
+- Edge Function `aron-mail` đang chạy `tpl.js` bản trước 1.0.35 (chữ "Kỳ thu", tên "ARON Sales"); repo đã đổi sang "Đợt thu" và "ARON [CRM] Tool" (1.0.43). Khi bật gửi email phải deploy lại `aron-mail` (index.ts + tpl.js).
 - Tải file lên nhưng không bấm Lưu thì file bị bỏ lại trong Storage (chấp nhận được).
 - Lịch sử git (repo public) vẫn còn email cá nhân ở các commit cũ (`notifyTo` mặc định trước 1.0.37). Code hiện tại đã bỏ; muốn xóa hẳn phải viết lại lịch sử git (hỏi anh trước).

@@ -1,4 +1,4 @@
-/* ARON [CRM] — mẫu email nhắc hạn. Dùng chung cho app (xem trước) và Edge Function aron-mail (gửi thật). */
+/* ARON [CRM] Tool — mẫu email nhắc hạn. Dùng chung cho app (xem trước) và Edge Function aron-mail (gửi thật). */
 /* Cài đặt gửi email (DB.settings.mail). Thiếu khóa = giá trị mặc định.
    on: công tắc tổng · hour: giờ gửi (giờ VN) · days: thứ được gửi (0 = CN … 6 = T7) · max: tối đa email/ngày
    exp + miles: văn bản sắp hết hạn, nhắc khi còn đúng N ngày · due + dueMiles: đợt thu sắp đến hạn
@@ -86,7 +86,7 @@ function aronEmail(db, opt) {
   if (tasks.length) parts.push(tasks.length + " việc hôm nay");
   if (fus.length) parts.push(fus.length + " follow-up");
   var count = exp.length + od.length + due.length + tasks.length + fus.length;
-  var subject = "ARON [CRM] · " + (parts.length ? parts.join(", ") : "Không có mục cần nhắc") + " · " + dmy(today);
+  var subject = "ARON [CRM] Tool · " + (parts.length ? parts.join(", ") : "Không có mục cần nhắc") + " · " + dmy(today);
   var html = '<!doctype html><html><body style="margin:0;padding:0;background:#F2F3F8">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F3F8"><tr><td align="center" style="padding:24px 12px">' +
     '<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden">' +
@@ -102,8 +102,8 @@ function aronEmail(db, opt) {
     (tasks.length ? block("Việc & lịch họp hôm nay", tasks.map(taskRow).join("")) : "") +
     (fus.length ? block("Follow-up Sales tới hạn", fus.map(fuRow).join("")) : "") +
     (!count ? '<tr><td style="padding:22px 24px 8px"><p style="font-family:Arial,sans-serif;color:#6B6D8A;font-size:14px">Không có mục nào cần nhắc.</p></td></tr>' : "") +
-    (app ? '<tr><td align="center" style="padding:18px 24px 26px"><a href="' + app + '" style="background:' + ORANGE + ';color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-weight:700;font-size:14px;padding:12px 26px;border-radius:10px;display:inline-block">Mở ARON [CRM]</a></td></tr>' : "") +
-    '<tr><td style="background:#F7F7FB;padding:14px 24px;font-family:Arial,sans-serif;font-size:11px;color:#8A8CA6;text-align:center">Email gửi tự động từ ARON [CRM]. Chỉnh loại email, giờ gửi và người nhận trong app, mục Email thông báo.</td></tr>' +
+    (app ? '<tr><td align="center" style="padding:18px 24px 26px"><a href="' + app + '" style="background:' + ORANGE + ';color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-weight:700;font-size:14px;padding:12px 26px;border-radius:10px;display:inline-block">Mở ARON [CRM] Tool</a></td></tr>' : "") +
+    '<tr><td style="background:#F7F7FB;padding:14px 24px;font-family:Arial,sans-serif;font-size:11px;color:#8A8CA6;text-align:center">Email gửi tự động từ ARON [CRM] Tool. Chỉnh loại email, giờ gửi và người nhận trong app, mục Email thông báo.</td></tr>' +
     "</table></td></tr></table></body></html>";
   return { subject: subject, html: html, count: count, send: send, dayOk: dayOk,
     expiring: exp.length, overdue: od.length, dueSoon: due.length, tasks: tasks.length, followups: fus.length,

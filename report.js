@@ -251,7 +251,7 @@ function rpCols(b,total,fs,pad,k=1){
 function rpPdf(M){
  const W=515,c=[],txt=x=>x==null?"":String(x);
  const pc=(v,o={})=>{if(v&&typeof v==="object"&&"x"in v){const st=[{text:txt(v.x),bold:!!v.b,color:v.c||RC.ink,alignment:v.a==="r"?"right":v.a==="c"?"center":"left"}];if(v.sub)st.push({text:v.sub,fontSize:6.8,color:RC.mute,margin:[0,1,0,0],alignment:v.a==="r"?"right":"left"});return Object.assign({stack:st,margin:[v.i?10:0,0,0,0]},v.span?{colSpan:v.span}:{},o)}return Object.assign({text:txt(v)},o)};
- c.push({columns:[{image:M.logo.url,width:120,margin:[0,4,0,0]},{width:"*",stack:[{text:"BÁO CÁO NỘI BỘ",color:RC.org,bold:true,fontSize:8,characterSpacing:1.6,alignment:"right"},{text:M.title.toUpperCase(),color:RC.navy,bold:true,fontSize:16,alignment:"right",margin:[0,3,0,0]},{text:"ARON [CRM]",color:RC.mute,fontSize:8.5,alignment:"right",margin:[0,3,0,0]}]}]});
+ c.push({columns:[{image:M.logo.url,width:120,margin:[0,4,0,0]},{width:"*",stack:[{text:"BÁO CÁO NỘI BỘ",color:RC.org,bold:true,fontSize:8,characterSpacing:1.6,alignment:"right"},{text:M.title.toUpperCase(),color:RC.navy,bold:true,fontSize:16,alignment:"right",margin:[0,3,0,0]},{text:"ARON [CRM] Tool",color:RC.mute,fontSize:8.5,alignment:"right",margin:[0,3,0,0]}]}]});
  c.push({canvas:[{type:"rect",x:0,y:0,w:W,h:2.6,color:RC.navy},{type:"rect",x:0,y:0,w:90,h:2.6,color:RC.org}],margin:[0,12,0,10]});
  c.push({table:{widths:["*","*","*","*"],body:[M.meta.map(([k,v])=>({stack:[{text:k.toUpperCase(),fontSize:6.8,bold:true,color:RC.mute,characterSpacing:.6},{text:v,fontSize:9,bold:true,color:RC.navy,margin:[0,2,0,0]}],fillColor:RC.soft}))]},layout:{hLineWidth:()=>0,vLineWidth:(i,n)=>i===0||i===n.table.widths.length?0:4,vLineColor:()=>"#fff",paddingLeft:()=>8,paddingRight:()=>8,paddingTop:()=>6,paddingBottom:()=>6},margin:[0,0,0,4]});
  const main=c;let hold=null;
@@ -273,7 +273,7 @@ function rpPdf(M){
   if(b.t==="h"&&["chart","kpis"].includes(M.blocks[bi+1]?.t)){hold=c;return}
   if(hold){main.push({stack:[...hold,...c],unbreakable:true});hold=null}else main.push(...c);
  });
- return{pageSize:"A4",pageMargins:[40,62,40,50],info:{title:M.title,author:M.by,creator:"ARON [CRM]"},content:c,
+ return{pageSize:"A4",pageMargins:[40,62,40,50],info:{title:M.title,author:M.by,creator:"ARON [CRM] Tool"},content:c,
   defaultStyle:{font:"Roboto",fontSize:9,color:RC.ink,lineHeight:1.15},
   pageBreakBefore:(n,next)=>(n.headlineLevel===1&&n.startPosition.verticalRatio>.82)||(n.headlineLevel===2&&n.startPosition.verticalRatio>.88),
   header:p=>p===1?{text:""}:{margin:[40,22,40,0],stack:[{columns:[{image:M.logo.url,width:50},{width:"*",text:[{text:M.title,bold:true,color:RC.navy},{text:"   ·   "+M.period,color:RC.mute}],fontSize:7.8,alignment:"right",margin:[0,4,0,0]}]},{canvas:[{type:"line",x1:0,y1:6,x2:W,y2:6,lineWidth:.6,lineColor:RC.line}]}]},
@@ -292,7 +292,7 @@ async function rpDocx(M){
  const out=[];
  out.push(new Table({width:{size:CW,type:WidthType.DXA},columnWidths:[3200,CW-3200],borders:{top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB},rows:[new TableRow({children:[
   new TableCell({width:{size:3200,type:WidthType.DXA},verticalAlign:VerticalAlign.CENTER,children:[para(logoImg(150))]}),
-  new TableCell({width:{size:CW-3200,type:WidthType.DXA},verticalAlign:VerticalAlign.CENTER,children:[para(run("BÁO CÁO NỘI BỘ",{bold:true,size:16,color:hex(RC.org),characterSpacing:30}),{alignment:AlignmentType.RIGHT}),para(run(M.title.toUpperCase(),{bold:true,size:32,color:hex(RC.navy)}),{alignment:AlignmentType.RIGHT,spacing:{before:60}}),para(run("ARON [CRM]",{size:17,color:hex(RC.mute)}),{alignment:AlignmentType.RIGHT,spacing:{before:60}})]})]})]}));
+  new TableCell({width:{size:CW-3200,type:WidthType.DXA},verticalAlign:VerticalAlign.CENTER,children:[para(run("BÁO CÁO NỘI BỘ",{bold:true,size:16,color:hex(RC.org),characterSpacing:30}),{alignment:AlignmentType.RIGHT}),para(run(M.title.toUpperCase(),{bold:true,size:32,color:hex(RC.navy)}),{alignment:AlignmentType.RIGHT,spacing:{before:60}}),para(run("ARON [CRM] Tool",{size:17,color:hex(RC.mute)}),{alignment:AlignmentType.RIGHT,spacing:{before:60}})]})]})]}));
  out.push(para(run(""),{border:{bottom:{style:BorderStyle.SINGLE,size:18,color:hex(RC.navy),space:1}},spacing:{after:160}}));
  const cw4=Math.floor(CW/4);
  out.push(new Table({width:{size:CW,type:WidthType.DXA},columnWidths:[cw4,cw4,cw4,CW-3*cw4],borders:{top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:{style:BorderStyle.SINGLE,size:24,color:"FFFFFF"}},rows:[new TableRow({children:M.meta.map(([k,v],i)=>new TableCell({width:{size:i<3?cw4:CW-3*cw4,type:WidthType.DXA},shading:{type:ShadingType.CLEAR,color:"auto",fill:hex(RC.soft)},margins:{top:90,bottom:90,left:120,right:120},children:[para(run(k.toUpperCase(),{bold:true,size:13,color:hex(RC.mute)})),para(run(v,{bold:true,size:18,color:hex(RC.navy)}),{spacing:{before:40}})]}))})]}));

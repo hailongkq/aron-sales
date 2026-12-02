@@ -1,7 +1,7 @@
 {
   "name": "aron-sales",
   "private": true,
-  "description": "∆R🅞N [CRM] - static web app (GitHub Pages)",
+  "description": "∆R🅞N [CRM] Tool - static web app (GitHub Pages)",
   "scripts": {
     "preview": "python dev/preview.py",
     "smoke": "node dev/smoke.js"
