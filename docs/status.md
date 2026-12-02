@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 02/12/2026, bản 1.0.44. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 02/12/2026, bản 1.0.45. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -93,3 +93,4 @@ Cập nhật: 02/12/2026, bản 1.0.44. Sửa tính năng nào thì cập nhật
 - 1.0.42 (02/12): menu trái thêm số phiên bản cạnh "[CRM]", căn giữa dưới logo ARON; bấm vào số phiên bản mở thông tin tác giả.
 - 1.0.43 (02/12): đổi tên "[CRM]" thành "[CRM] Tool" ở mọi chỗ: dưới logo (menu trái, màn đăng nhập), tab trình duyệt, tên khi cài app, màn hình iPhone ("∆R🅞N [CRM] Tool"); PDF / Word / email / file lịch ("ARON [CRM] Tool"). Edge Function `aron-mail` chưa deploy lại.
 - 1.0.44 (02/12): "[CRM] Tool" dưới logo thành tên app (đậm, cam, glow nhẹ; màn đăng nhập cùng kiểu); số phiên bản dời xuống cuối menu trái, cạnh trạng thái lưu.
+- 1.0.45 (02/12): "[CRM] Tool" thấp hơn 20%, mảnh hơn (500), giãn chữ cho bằng bề ngang logo ARON (menu trái; màn đăng nhập cùng tỉ lệ).

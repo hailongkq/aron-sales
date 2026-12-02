@@ -11,7 +11,7 @@ const css=`
 .lg-l .circ{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .lg-l>*{position:relative}
 .lg-l img{width:132px;display:block}
-.lg-l h1{font-size:28px;line-height:1.2;margin:34px 0 10px;font-weight:700;letter-spacing:.01em;color:#F4811F;text-shadow:0 0 9px rgba(244,129,31,.35);animation:bglow 4.5s ease-in-out infinite}
+.lg-l h1{font-size:22.4px;line-height:1.2;margin:30px 0 12px;font-weight:500;letter-spacing:.03em;color:#F4811F;text-shadow:0 0 9px rgba(244,129,31,.35);animation:bglow 4.5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.lg-l h1{animation:none}}
 .lg-l p{color:#cdcbf2;margin:0 0 26px;font-size:14.5px;line-height:1.6;max-width:34ch}
 .lg-f{display:flex;flex-direction:column;gap:12px;margin-top:auto}
