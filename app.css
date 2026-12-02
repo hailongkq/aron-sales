@@ -959,8 +959,12 @@ a.btn{text-decoration:none}
 .accrow .nm{flex-basis:100%}
 .ri .t b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .ev .et{white-space:normal;overflow:visible;text-overflow:clip}
-/* logo menu trái: [CRM] Tool + số phiên bản căn giữa dưới logo ARON */
+/* logo menu trái: tên app "[CRM] Tool" cam, đậm, glow nhẹ, căn giữa dưới logo ARON */
 .logo{width:max-content;align-items:center}
-.logo .bsub{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:3px}
-.logo .bver{font-family:inherit;font-size:11px;font-weight:600;line-height:1.55;letter-spacing:.01em;color:#c6c3f0;background:none;border:1px solid rgba(198,195,240,.35);border-radius:99px;padding:0 7px;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
-.logo .bver:hover,.logo .bver:focus-visible{color:#ffad66;border-color:rgba(244,129,31,.6);background:rgba(244,129,31,.1);outline:none}
+.logo .bname{margin-top:7px;text-align:center;font-size:19px;font-weight:700;line-height:1.15;letter-spacing:.015em;color:#F4811F;white-space:nowrap;text-shadow:0 0 7px rgba(244,129,31,.35);animation:bglow 4.5s ease-in-out infinite}
+@keyframes bglow{50%{text-shadow:0 0 11px rgba(244,129,31,.55),0 0 2px rgba(255,173,102,.3)}}
+@media (prefers-reduced-motion:reduce){.logo .bname{animation:none}}
+/* số phiên bản: cuối menu trái, cạnh trạng thái lưu */
+.sync .synctx{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.sync .bver{flex:none;margin-left:auto;font-family:inherit;font-size:11px;font-weight:600;line-height:1.55;letter-spacing:.01em;color:#b9b6e8;background:none;border:1px solid rgba(198,195,240,.3);border-radius:99px;padding:0 7px;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.sync .bver:hover,.sync .bver:focus-visible{color:#ffad66;border-color:rgba(244,129,31,.6);background:rgba(244,129,31,.1);outline:none}

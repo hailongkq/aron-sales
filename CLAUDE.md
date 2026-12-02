@@ -27,7 +27,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=44`, `aron-v44`, `1.0.43` (manifest.json trong index.html cũng mang `?v=`).
+- Hiện tại: `?v=45`, `aron-v45`, `1.0.44` (manifest.json trong index.html cũng mang `?v=`).
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
