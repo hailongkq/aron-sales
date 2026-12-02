@@ -27,7 +27,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=47`, `aron-v47`, `1.0.46` (manifest.json trong index.html cũng mang `?v=`).
+- Hiện tại: `?v=48`, `aron-v48`, `1.0.47` (manifest.json trong index.html cũng mang `?v=`).
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -77,6 +77,12 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
 - `files[]`: file văn bản, `cat`: `sign` (bản đã ký) / `rel` (tài liệu liên quan).
   - Nằm ở Supabase Storage bucket `evidence`, đường dẫn `hd/yyyy/mm/...`.
   - Chỉ upload được ở chế độ Supabase. Gỡ file chỉ xóa khỏi Storage khi bấm Lưu.
+- Phụ lục điều chỉnh HĐ gốc (`mode: "amend"`, từ 1.0.47). Phụ lục thường (không có `mode`) = bổ sung, tính riêng như cũ.
+  - Không có lịch thu riêng (`installments=[]`). Đã ký (không nháp, không Đang trao đổi / Hủy) thì `amendApply` áp vào HĐ gốc: HĐ `installments` = lịch hiện hành, `endDate` theo phụ lục, `amendV` += chênh lệch. HĐ `value` giữ giá trị ký ban đầu.
+  - Phụ lục: `value` = chênh lệch (doanh số tính theo ngày ký phụ lục); `amend = {value: giá trị HĐ sau điều chỉnh, endDate, rows, on, at, base}`, `base` = HĐ ngay trước khi áp dụng.
+  - Tiền thu / còn lại dùng `planValue(d)` (HĐ = value + amendV, phụ lục điều chỉnh = 0). Doanh số ký dùng `docValue(d)`.
+  - Bỏ áp dụng (`amendRevert`): chỉ phụ lục điều chỉnh mới nhất, và đợt nó thêm / tăng chưa thu vượt số cũ (`amendBlock`). Sửa phụ lục đang áp dụng (mới nhất) thì thay lịch, giữ `base`.
+  - Hiển thị: `amendVersions` (bản gốc → từng phụ lục), `amendTags` (đợt thêm / sửa theo phụ lục nào), `amendCompare` (bảng so sánh). `normalize()` tự tính lại `amendV`.
 - Account: `src` = `existing` | `new` (tag "Sales mới").
 
 ## UI: quy ước bắt buộc
@@ -118,6 +124,6 @@ Quy tắc cứng:
   - xác nhận xóa qua email (mã OTP mẫu "Reauthentication" của Supabase Auth). Thành viên ngoài team Supabase có thể không nhận được mã.
   - upload chứng từ / file hợp đồng
   - đặt mật khẩu thành viên (Edge Function `aron-set-password`)
-- Edge Function `aron-mail` đang chạy `tpl.js` bản trước 1.0.35 (chữ "Kỳ thu", tên "ARON Sales"); repo đã đổi sang "Đợt thu" và "ARON [CRM] Tool" (1.0.43). Khi bật gửi email phải deploy lại `aron-mail` (index.ts + tpl.js).
+- Edge Function `aron-mail` đang chạy `tpl.js` bản trước 1.0.35 (chữ "Kỳ thu", tên "ARON Sales"); repo đã đổi sang "Đợt thu", "ARON [CRM] Tool" (1.0.43) và tính phụ lục điều chỉnh HĐ gốc (1.0.47). Khi bật gửi email phải deploy lại `aron-mail` (index.ts + tpl.js).
 - Tải file lên nhưng không bấm Lưu thì file bị bỏ lại trong Storage (chấp nhận được).
 - Lịch sử git (repo public) vẫn còn email cá nhân ở các commit cũ (`notifyTo` mặc định trước 1.0.37). Code hiện tại đã bỏ; muốn xóa hẳn phải viết lại lịch sử git (hỏi anh trước).

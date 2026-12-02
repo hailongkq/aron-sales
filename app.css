@@ -968,3 +968,29 @@ a.btn{text-decoration:none}
 .sync .synctx{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}
 .sync .bver{flex:none;margin-left:auto;font-family:inherit;font-size:11px;font-weight:600;line-height:1.55;letter-spacing:.01em;color:#b9b6e8;background:none;border:1px solid rgba(198,195,240,.3);border-radius:99px;padding:0 7px;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
 .sync .bver:hover,.sync .bver:focus-visible{color:#ffad66;border-color:rgba(244,129,31,.6);background:rgba(244,129,31,.1);outline:none}
+/* phụ lục điều chỉnh HĐ gốc */
+#dform.isam .nam{display:none}
+.amdb{border:1px solid color-mix(in srgb,var(--blue) 30%,var(--line));background:color-mix(in srgb,var(--blue) 6%,var(--surface));border-radius:10px;padding:9px 12px;margin:0 0 12px;font-size:13px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
+.amdb .muted{font-size:12.5px}
+.amda{display:flex;flex-wrap:wrap;gap:6px}
+.amda.solo{margin:0 0 10px}
+.amdh{font-size:13px;line-height:1.45;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--blue) 6%,var(--surface));border:1px solid color-mix(in srgb,var(--blue) 28%,var(--line))}
+.amdiff{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+.amdiff h5{margin:0 0 4px;font-size:12px;color:var(--mute);font-weight:600}
+.adr{display:flex;gap:10px;padding:5px 0;border-top:1px dashed var(--line);align-items:baseline;line-height:1.4}
+.adr:first-of-type{border-top:0}
+.adr>span:last-child{min-width:0;overflow-wrap:anywhere}
+.adk{flex:none;width:84px;color:var(--mute);font-size:12px}
+.adr.add .adk{color:var(--green);font-weight:600}.adr.chg .adk{color:var(--amber);font-weight:600}.adr.del .adk{color:var(--red);font-weight:600}
+.ktag{flex:none;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.ktag.add{background:var(--greens);color:var(--green)}.ktag.chg{background:var(--ambs);color:var(--amber)}
+/* so sánh bản gốc / các lần điều chỉnh */
+.cmpw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.cmpt{border-collapse:collapse;width:100%;font-size:13px}
+.cmpt th,.cmpt td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+.cmpt tr:last-child th,.cmpt tr:last-child td{border-bottom:0}
+.cmpt thead th{background:var(--sunk);font-weight:600}
+.cmpt th small,.cmpt td small{display:block;color:var(--mute);font-size:11.5px;font-weight:400}
+.cmpt tbody th{font-weight:600}
+.cmpt tr.cs th,.cmpt tr.cs td{background:color-mix(in srgb,var(--sunk) 55%,transparent)}
+.cmpt td.cc{background:var(--ambs)}.cmpt td.cn{background:var(--greens)}.cmpt td.cx{color:var(--faint)}

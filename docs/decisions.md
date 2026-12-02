@@ -6,7 +6,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Tên app: "∆R🅞N [CRM] Tool" (02/12/2026, thay "[Sales x Account] Management"; bản 1.0.41–1.0.42 là "∆R🅞N [CRM]"). Tab trình duyệt, tên khi cài app (manifest), tên trên màn hình iPhone: "∆R🅞N [CRM] Tool" (giữ ký tự đặc biệt). Dưới logo ARON (menu trái, màn đăng nhập) ghi "[CRM] Tool". PDF / Word / email / file lịch dùng "ARON [CRM] Tool" (font có thể không có ký tự 🅞). Icon app: logo ARON trên nền navy. Màu nhận diện ARON: navy `#221E5F`, cam `#F4811F`.
 - "Made by Khổng Long" chỉ hiện trong Dữ liệu & Cài đặt. Không hiện ở màn đăng nhập và các màn hình khác trong app.
 - Menu trái: dưới logo ARON là tên app "[CRM] Tool": chữ đậm (19px, 700), màu cam, glow nhẹ (nhịp chậm), giãn chữ cho bề ngang bằng đúng logo ARON. Không dùng chữ mảnh (anh thấy kỳ). Màn đăng nhập cùng màu / glow, cỡ 28px.
-- Số phiên bản (vd v1.0.46) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
+- Số phiên bản (vd v1.0.47) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
 - Menu trái desktop:
   - Giao diện: switch Desktop/Mobile (xám = Desktop, cam = Mobile), icon đầu dòng đổi theo lựa chọn. Mặc định Tự động.
   - Hiển thị: switch có icon. Sáng = mặt trời cam, tối = trăng khuyết xám nhạt.
@@ -88,6 +88,14 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
   - Danh sách và Sơ đồ không cắt chữ "…": thiếu chỗ thì xuống dòng. Tên công ty in đậm, nằm dòng riêng dưới Account ID. Nhắc việc cũng không cắt mã văn bản.
   - Timeline: tiêu đề năm ghi rõ "Ký trong năm", "Đã thu trong năm", "Chưa thu (hạn trong năm)", "N văn bản hết hạn" (ẩn khi 0); tháng ghi "N sự kiện". Mỗi sự kiện có icon theo loại: ký (bút + check), hết hạn (lịch có dấu X), đã thu (đồng tiền xanh), đến hạn thu (đồng hồ), quá hạn (tam giác cảnh báo đỏ). Không dùng chấm tròn.
   - Có file đính kèm thì hiện icon kẹp giấy nhỏ màu nhạt ngay sau mã văn bản (không dùng hình tờ giấy để khỏi lẫn với icon loại văn bản); mã dài thì cắt "…" để icon luôn nằm trong khung, rê chuột thì sáng lên. 1 file: bấm là mở xem luôn. Nhiều file: hiện danh sách để chọn. Trên điện thoại, PDF mở bằng nút "Mở file".
+- Phụ lục có 2 loại, chọn ở ô "Phụ lục dùng để" (mặc định Bổ sung):
+  - Bổ sung (tính riêng): giá trị và lịch thu riêng, cộng vào luồng (như cũ).
+  - Điều chỉnh HĐ gốc: thay giá trị, lịch thu, ngày hết hạn của HĐ gốc. Form chép lịch hiện hành của HĐ; đợt đã thu / có chứng từ bị khóa; khung "So với HĐ hiện hành" liệt kê thay đổi (giá trị, số đợt, hết hạn, đợt thêm / sửa / bỏ). Phụ lục đã ký mới áp dụng; nháp / đang trao đổi chỉ xem trước. Phụ lục điều chỉnh không có ngày hết hạn / nhắc hạn riêng (dùng "Ngày hết hạn HĐ sau điều chỉnh").
+  - Luồng nhập không đổi: nhập HĐ gốc trước, có điều chỉnh mới làm phụ lục. HĐ đã điều chỉnh: giá trị và lịch thu hiện hành theo phụ lục mới nhất; ô giá trị ghi "Giá trị ký ban đầu"; khung trên lịch thu ghi đang theo phụ lục nào + tóm tắt bản gốc; nút "Xem bản gốc / so sánh" (mỗi cột 1 bản, cột cuối = hiện hành, ô cam = đổi, ô xanh = đợt mới); mỗi đợt có nhãn "PL01 thêm" / "PL01 sửa". Nút "Điều chỉnh bằng phụ lục" trong form HĐ mở form phụ lục điều chỉnh.
+  - Doanh số ký: HĐ tính giá trị ban đầu theo ngày ký HĐ, phần chênh lệch tính theo ngày ký phụ lục. Tổng luồng = giá trị hiện hành, không cộng trùng.
+  - Nhắc hạn, email, Timeline, báo cáo chỉ dùng lịch hiện hành.
+  - Hủy / chuyển về nháp, đang trao đổi / xóa phụ lục đang áp dụng: HĐ trở về như trước phụ lục. Chỉ được khi là phụ lục điều chỉnh mới nhất và các đợt nó thêm / tăng chưa thu.
+  - Danh sách: HĐ có nhãn "Đã điều chỉnh"; phụ lục có nhãn "Điều chỉnh HĐ" và số "+chênh lệch". Sơ đồ: "+chênh lệch · điều chỉnh".
 - File văn bản: "Bản đã ký" và "Tài liệu liên quan". Giới hạn 25 MB/file.
 - Ô ngày: dd/mm/yyyy, gõ liền được. Gõ `1/8/26` cũng hiểu. Ngày không có thật thì viền đỏ và không cho lưu.
 
@@ -120,7 +128,8 @@ Tổng tiền --> (mặc định) danh sách kỳ thu
 
 ## Xuất báo cáo
 - Excel sheet "Văn bản": cột "Lịch thu" (ví dụ "2 giai đoạn · 6 kỳ"), cột "PM".
-- Excel sheet "Đợt thanh toán": có cột Giai đoạn, Hạn thu (hoặc điều kiện thu), Tình trạng, Chứng từ đã có.
+- Excel sheet "Đợt thanh toán": có cột Giai đoạn, Hạn thu (hoặc điều kiện thu), Tình trạng, Chứng từ đã có, Nguồn (Bản gốc / Thêm theo PL / Sửa theo PL), Trước điều chỉnh.
+- Excel sheet "Văn bản": cột "Điều chỉnh" (HĐ: bản gốc + đang theo phụ lục nào; phụ lục điều chỉnh: từ bao nhiêu thành bao nhiêu). Phụ lục điều chỉnh có Giá trị = 0 để cộng cột không trùng.
 
 ## Log tác vụ
 - Chứng từ chi phí ưu tiên lưu vào thư mục OneDrive đã liên kết trên máy anh (File System Access API, chỉ có trên Chrome/Edge desktop): `OneDrive\💼 WORK\@ARON\🛠️ APPS\ARON-SAM Tool\sales-management\Chung tu\yyyy\mm`.

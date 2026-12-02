@@ -13,9 +13,13 @@ const matchT=d=>!UI.tf||(UI.tf==="draft"?d.draft:UI.tf==="FOC"?d.type==="CR (FOC
 function expTag(e){if(e.s==="soon")return`<span class="tag soon">Hết hạn sau ${e.days} ngày</span>`;if(e.s==="handled")return'<span class="tag ok">Đã xử lý gia hạn</span>';if(e.s==="ended")return'<span class="tag mute">Đã kết thúc</span>';if(e.s==="cancel")return'<span class="tag mute">Đã hủy</span>';return""}
 function line2(d){const b=[];if(d.draft)b.push("<span>Nháp, chưa ký</span>");else if(d.signDate)b.push("<span>Ký "+dmy(d.signDate)+"</span>");if(d.effectiveDate)b.push('<span class="hide-m">Hiệu lực '+dmy(d.effectiveDate)+"</span>");const e=effectiveEnd(d)||(d.draft?d.endDate:"");if(e)b.push("<span>Hết hạn "+dmy(e)+(renewMonths(d.renewal)?" ↻":"")+"</span>");b.push('<span class="hide-m">'+esc(STATUS_VI[d.status]||d.status)+"</span>");return b.join("")}
 function moneyCell(v,p,extra){const pc=v?Math.min(100,pct(p,v)):(p>0?100:0);return`<div class="money num"><b>${short(v)}</b><small>${extra}<span class="bar"><i style="width:${v?pc:0}%"></i></span></small></div>`}
+/* phụ lục điều chỉnh: hiện phần chênh lệch đưa vào HĐ gốc */
+const amendCell=d=>{const v=docValue(d);return`<div class="money num"><b>${v>0?"+":""}${short(v)}</b><small>${d.amend&&d.amend.on?"vào giá trị HĐ gốc":"chưa áp dụng"}</small></div>`};
 function docRow(d,kidsN,r,open){
  const m=moneyOf(d),e=expiryOf(d),v=r?r.value:m.value,p=r?r.paid:m.paid,tags=[];
  if(d.draft)tags.push('<span class="tag draft">Nháp</span>');
+ if(isAmend(d))tags.push(`<span class="tag blue" title="${d.amend&&d.amend.on?"Đang áp dụng vào hợp đồng gốc":"Chưa áp dụng: phụ lục chưa ký"}">Điều chỉnh HĐ</span>`);
+ else if(d.type==="Contract"&&!d.draft){const am=amendsOf(d);if(am.length)tags.push(`<span class="tag blue" title="Giá trị và lịch thu đang theo ${esc(am[am.length-1].code||am[am.length-1].name||"phụ lục")}">Đã điều chỉnh</span>`)}
  if((r?r.overdue:m.overdue)>0)tags.push('<span class="tag bad">Quá hạn thu</span>');
  if(r&&r.soon&&e.s!=="soon")tags.push(`<span class="tag soon">Có văn bản hết hạn sau ${r.soon.days} ngày</span>`);else{const t=expTag(e);if(t)tags.push(t)}
  
@@ -23,7 +27,7 @@ function docRow(d,kidsN,r,open){
  return`<div class="row ${UI.sel===d.id?"sel":""} ${d.draft?"isdraft":""} ${d.status==="Cancelled"?"iscancel":""} ${UI.tf?(matchT(d)?"hl":"dim"):""}" data-doc="${d.id}" ${kidsN?`data-k="c:${d.id}"`:""} tabindex="0">
  <button class="chev ${kidsN?"":"none"}" tabindex="-1" aria-label="Mở / thu gọn">${IC.chev}</button><i class="mk ${markCls(d)}" title="${esc(TYPE_LABEL[d.type])}"></i>
  <div class="ttl"><div class="l1">${d.type==="Contract"?stDot(d):""}<span class="code">${esc(d.code||"(chưa có mã)")}</span>${fileBtn(d)}<span class="nm">${esc(d.name)}</span></div><div class="l2">${line2(d)}</div></div>
- <div class="tags">${tags.join("")}</div>${moneyCell(v,p,extra)}
+ <div class="tags">${tags.join("")}</div>${isAmend(d)?amendCell(d):moneyCell(v,p,extra)}
  ${canEdit()&&d.type==="Contract"?`<div class="rowact hide-m"><button class="btn ghost sm" data-act="addchild" data-id="${d.id}" title="Thêm phụ lục / CR vào luồng này">${IC.plus}PL</button></div>`:""}</div>`;
 }
 function yearBands(kids){
@@ -97,7 +101,7 @@ function flowsBody(docs){
 function mmCard(d,kidsN,r){
  const m=moneyOf(d),e=expiryOf(d),v=r?r.value:m.value,p=r?r.paid:m.paid;
  const tag=d.draft?'<span class="tag draft">Nháp</span>':r&&r.soon?`<span class="tag soon">${r.soon.days} ngày</span>`:e.s==="soon"?`<span class="tag soon">${e.days} ngày</span>`:(r?r.overdue:m.overdue)>0?'<span class="tag bad">Quá hạn</span>':e.s==="ended"?'<span class="tag mute">Kết thúc</span>':"";
- return`<div class="card ${d.draft?"draft":""} ${d.status==="Cancelled"?"iscancel":""}" data-doc="${d.id}" ${kidsN?`data-k="c:${d.id}"`:""}><div class="c1">${d.type==="Contract"?stDot(d):""}<i class="mk ${markCls(d)}"></i><span class="c1c">${esc(d.code||"(chưa có mã)")}</span>${fileBtn(d)}${kidsN?`<button class="cnt" title="Thu gọn / mở">${UI.q||UI.open.has("c:"+d.id)?"−":"+"}${kidsN}</button>`:""}</div><div class="c2" title="${esc(d.name)}">${esc(d.name)}</div><div class="c3 num"><span>${short(v)}${d.draft?"":" · "+(v?pct(p,v):100)+"%"}</span>${tag}</div></div>`;
+ return`<div class="card ${d.draft?"draft":""} ${d.status==="Cancelled"?"iscancel":""}" data-doc="${d.id}" ${kidsN?`data-k="c:${d.id}"`:""}><div class="c1">${d.type==="Contract"?stDot(d):""}<i class="mk ${markCls(d)}"></i><span class="c1c">${esc(d.code||"(chưa có mã)")}</span>${fileBtn(d)}${kidsN?`<button class="cnt" title="Thu gọn / mở">${UI.q||UI.open.has("c:"+d.id)?"−":"+"}${kidsN}</button>`:""}</div><div class="c2" title="${esc(d.name)}">${esc(d.name)}</div><div class="c3 num"><span>${isAmend(d)?(docValue(d)>0?"+":"")+short(docValue(d))+" · điều chỉnh":short(v)+(d.draft?"":" · "+(v?pct(p,v):100)+"%")}</span>${tag}</div></div>`;
 }
 function mmAcc({a,groups,orph,all}){
  const r=roll(all),f=!!UI.q;
@@ -109,7 +113,7 @@ function mmAcc({a,groups,orph,all}){
 function eventsOf(docs){
  const ev=[];
  docs.forEach(d=>{if(d.draft||d.status==="Cancelled"||!matchQ(d))return;const a=d.accountId;
-  if(d.signDate)ev.push({date:d.signDate,k:"sign",d,a,label:"Ký "+TYPE_LABEL[d.type].toLowerCase(),amt:docValue(d)});
+  if(d.signDate)ev.push({date:d.signDate,k:"sign",d,a,label:"Ký "+(isAmend(d)?"phụ lục điều chỉnh":TYPE_LABEL[d.type].toLowerCase()),amt:docValue(d)});
   const e=effectiveEnd(d);if(e)ev.push({date:e,k:"end",d,a,label:"Hết hạn"+(renewMonths(d.renewal)?" (tự gia hạn)":""),amt:null});
   installments(d).forEach(i=>{if(i.paid>0){const pd=paidOn(i,d);if(pd)ev.push({date:pd,k:"paid",d,a,label:"Đã thu đợt "+i.k+(i.paidDate?"":" (chưa có ngày thu)"),amt:i.paid})}const left=i.amount-i.paid;if(left>0&&i.due)ev.push({date:i.due,k:i.due<TODAY?"od":"due",d,a,label:(i.due<TODAY?"Quá hạn đợt ":"Đến hạn thu đợt ")+i.k,amt:left})});
  });
