@@ -1,4 +1,4 @@
-// Email tự động của ARON Sales, chạy trên Supabase (không cần Google Apps Script).
+// Email tự động của ARON [CRM], chạy trên Supabase (không cần Google Apps Script).
 // mode "tick"   : pg_cron gọi mỗi giờ. Tới giờ gửi đã chọn (giờ VN) + đúng ngày gửi → tối đa 1 email tổng hợp/ngày.
 // mode "request": trigger khi có yêu cầu truy cập mới → báo quản trị viên.
 // mode "test"   : quản trị viên bấm "Gửi thử" trong app (cần token đăng nhập + is_admin).
@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
     const r = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ sender: { email: from, name: "ARON Sales" }, to: to.map((email) => ({ email })), subject, htmlContent: html }),
+      body: JSON.stringify({ sender: { email: from, name: "ARON [CRM]" }, to: to.map((email) => ({ email })), subject, htmlContent: html }),
     });
     if (!r.ok) throw new Error("Brevo " + r.status + ": " + (await r.text()).slice(0, 300));
   };
@@ -82,7 +82,7 @@ Deno.serve(async (req: Request) => {
     if (!rows || !rows.length) return { none: true };
     const items = rows.map((r: Record<string, string>) => '<tr><td style="padding:12px 16px;border-top:1px solid #E3E4EF;font-family:Arial,sans-serif;font-size:14px;color:#1A1840"><b>' + esc(r.name) + '</b><br><span style="color:#5D5F7E">' + esc(r.email) + (r.phone ? " · " + esc(r.phone) : "") + "</span>" + (r.note ? '<br><i style="color:#5D5F7E">“' + esc(r.note) + "”</i>" : "") + "</td></tr>").join("");
     const html = '<div style="background:#F2F3F8;padding:24px 12px"><table width="560" align="center" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#fff;border-radius:14px;overflow:hidden"><tr><td style="background:#221E5F;padding:20px 24px"><img src="' + APP_URL + 'logo-white.png" width="110" alt="ARON"><div style="height:3px;width:48px;background:#F4811F;margin:14px 0 10px"></div><div style="color:#fff;font:700 18px Arial,sans-serif">' + rows.length + " yêu cầu truy cập mới</div></td></tr>" + items + '<tr><td align="center" style="padding:20px"><a href="' + APP_URL + '" style="background:#F4811F;color:#fff;text-decoration:none;font:700 14px Arial,sans-serif;padding:11px 24px;border-radius:10px;display:inline-block">Mở mục Quản trị truy cập</a></td></tr></table></div>';
-    const subject = "[ARON Sales] " + rows.length + " yêu cầu truy cập mới";
+    const subject = "ARON [CRM] · " + rows.length + " yêu cầu truy cập mới";
     try {
       await send(rd.key, cfg.from, to, subject, html);
     } catch (e) {

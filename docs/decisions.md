@@ -3,7 +3,7 @@
 Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm khác thì hỏi anh trước.
 
 ## Chung
-- Tên app: "[Sales x Account] Management". Tab trình duyệt: "∆R🅞N [Sales x Account]". Màu nhận diện ARON: navy `#221E5F`, cam `#F4811F`.
+- Tên app: "∆R🅞N [CRM]" (02/12/2026, thay "[Sales x Account] Management"). Tab trình duyệt, tên khi cài app (manifest), tên trên màn hình iPhone: "∆R🅞N [CRM]" (giữ ký tự đặc biệt). Dưới logo ARON (menu trái, màn đăng nhập) ghi "[CRM]". PDF / Word / email / file lịch dùng "ARON [CRM]" (font có thể không có ký tự 🅞). Icon app: logo ARON trên nền navy. Màu nhận diện ARON: navy `#221E5F`, cam `#F4811F`.
 - "Made by Khổng Long" chỉ hiện trong Dữ liệu & Cài đặt. Không hiện ở màn đăng nhập và các màn hình khác trong app.
 - Menu trái desktop:
   - Giao diện: switch Desktop/Mobile (xám = Desktop, cam = Mobile), icon đầu dòng đổi theo lựa chọn. Mặc định Tự động.

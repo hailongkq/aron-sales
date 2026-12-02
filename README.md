@@ -1,4 +1,4 @@
-# ARON [Sales x Account] Management
+# ∆R🅞N [CRM]
 
 Web app quản lý Sales & Account, Luồng văn bản, Danh bạ & hơn nữa.
 

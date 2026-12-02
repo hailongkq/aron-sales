@@ -229,7 +229,7 @@ async function supaInit(){
 async function supaPull(){setSync("busy","Đang tải…");const{data,error}=await Store.sb.from("aron_store").select("data,updated_at").eq("id","main").maybeSingle();if(error)throw error;if(data){DB=normalize(data.data);Store.remoteAt=data.updated_at}else{DB=normalize({});Store.remoteAt=null;if(Store.role==="edit")await supaPush()}saveLocal();setSync("ok","Đã đồng bộ")}
 async function supaPush(){if(Store.role!=="edit")throw new Error("tài khoản chỉ có quyền xem");const now=new Date().toISOString();if(!Store.remoteAt){const{error}=await Store.sb.from("aron_store").insert({id:"main",data:DB,updated_at:now});if(error)throw error;Store.remoteAt=now;return}const{data,error}=await Store.sb.from("aron_store").update({data:DB,updated_at:now}).eq("id","main").eq("updated_at",Store.remoteAt).select("updated_at");if(error)throw error;if(!data||!data.length){toast("Có người vừa cập nhật dữ liệu. Đã tải bản mới nhất, anh kiểm tra lại thay đổi vừa rồi.",5000);await supaPull();render();return}Store.remoteAt=data[0].updated_at}
 function renderLogin(msg){
- $("#app").innerHTML=`<div class="login"><img src="logo.png" alt="ARON" style="width:120px;display:block;margin-bottom:12px"><h2 style="margin:0 0 4px">[Sales x Account] Management</h2><p class="muted" style="margin:0 0 14px">Đăng nhập bằng email được cấp quyền.</p>${msg?`<p class="err">${esc(msg)}</p>`:""}
+ $("#app").innerHTML=`<div class="login"><img src="logo.png" alt="ARON" style="width:120px;display:block;margin-bottom:12px"><h2 style="margin:0 0 4px">∆R🅞N [CRM]</h2><p class="muted" style="margin:0 0 14px">Đăng nhập bằng email được cấp quyền.</p>${msg?`<p class="err">${esc(msg)}</p>`:""}
  <div class="f"><label for="lem">Email</label><input id="lem" type="email" autocomplete="email" placeholder="ten@aron.com.vn"></div>
  <div class="f" style="margin-top:10px"><label for="lpw">Mật khẩu</label><input id="lpw" type="password" autocomplete="current-password" placeholder="Tối thiểu 8 ký tự"></div>
  <div class="mrow" style="justify-content:space-between"><button class="btn ghost sm" id="lnew">Lần đầu? Tạo mật khẩu</button><button class="btn org" id="lgo">Đăng nhập</button></div>
@@ -327,7 +327,7 @@ const themeBtn=()=>{const d=isDark();return`${IC_CTR}<span>Hiển thị: <b>${d?
 const NAV=[["flows","Quản lý Accounts",IC.flow],["sales","Quản lý Sales",IC.funnel],["info","Danh bạ",IC.info],["cal","Lịch & Ghi chú",IC.cal],["logs","Log tác vụ",IC.receipt]];
 function shellHTML(){
  return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
-  <div class="logo"><img src="logo-white.png" alt="ARON"><span>[Sales x Account] Management</span></div>
+  <div class="logo"><img src="logo-white.png" alt="ARON"><span>[CRM]</span></div>
   <div class="nav">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${l}</span>${k==="cal"?'<span class="cnt" id="navcnt" hidden></span>':""}</button>`).join("")}</div>
   <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}${canMail()?`<button data-go="mail">${IC.mail}<span>Email thông báo</span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & Cài đặt</span></button><button id="nLay" role="switch" aria-checked="${effLay()==="mobile"}" aria-label="Giao diện Mobile" title="${layTitle()}">${layTrig()}</button><button id="nTheme" role="switch" aria-checked="${isDark()}" aria-label="Hiển thị tối">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span></div></div>
  </nav>
@@ -883,7 +883,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.40",date:"2026-12-01"};
+const APP={ver:"1.0.41",date:"2026-12-02"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});
@@ -934,7 +934,7 @@ function aboutModal(edit){
 async function boot(){
  const th=lsGet("aron_theme");if(th)document.documentElement.dataset.theme=th;
  $("#scrim").onclick=closeDrawer;$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
- if(SUPA){try{if(!(await supaInit()))return}catch(e){console.error(e);$("#app").innerHTML=`<div class="login"><h2>[Sales x Account] Management</h2><p class="err">Không kết nối được database: ${esc(e.message||e)}</p><button class="btn" onclick="location.reload()">Thử lại</button></div>`;return}
+ if(SUPA){try{if(!(await supaInit()))return}catch(e){console.error(e);$("#app").innerHTML=`<div class="login"><h2>∆R🅞N [CRM]</h2><p class="err">Không kết nối được database: ${esc(e.message||e)}</p><button class="btn" onclick="location.reload()">Thử lại</button></div>`;return}
   Store.sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")location.reload()});
   addEventListener("focus",async()=>{if($(".drawer.on")||$("#modal.on"))return;try{const{data}=await Store.sb.from("aron_store").select("updated_at").eq("id","main").maybeSingle();if(data&&data.updated_at!==Store.remoteAt){await supaPull();render();toast("Đã cập nhật dữ liệu mới nhất")}}catch(e){}});
  }else{const raw=lsGet(LKEY);let parsed=null;try{parsed=raw?JSON.parse(raw):null}catch(e){}DB=normalize(parsed||(window.DEMO_DATA?JSON.parse(JSON.stringify(window.DEMO_DATA)):demoDB()));saveLocal();setSync("","Chỉ lưu trong trình duyệt")}

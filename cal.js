@@ -180,7 +180,7 @@ function icsEvents(o){
 }
 function icsBuild(ev){
  const now=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
- const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ARON//Sales x Account//VI","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:ARON Sales","X-WR-TIMEZONE:Asia/Ho_Chi_Minh",
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ARON//CRM//VI","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:ARON [CRM]","X-WR-TIMEZONE:Asia/Ho_Chi_Minh",
   "BEGIN:VTIMEZONE","TZID:Asia/Ho_Chi_Minh","BEGIN:STANDARD","DTSTART:19700101T000000","TZOFFSETFROM:+0700","TZOFFSETTO:+0700","TZNAME:ICT","END:STANDARD","END:VTIMEZONE"];
  ev.forEach(x=>{L.push("BEGIN:VEVENT","UID:"+x.uid+"@aron-sales","DTSTAMP:"+now,x.s,x.e,"SUMMARY:"+icsText(x.sum));if(x.loc)L.push("LOCATION:"+icsText(x.loc));if(x.desc)L.push("DESCRIPTION:"+icsText(x.desc));L.push("TRANSP:"+(x.uid.startsWith("task-")?"OPAQUE":"TRANSPARENT"),"END:VEVENT")});
  L.push("END:VCALENDAR");return L.map(icsFold).join("\r\n")+"\r\n";
