@@ -6,7 +6,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Tên app: "∆R🅞N [CRM] Tool" (02/12/2026, thay "[Sales x Account] Management"; bản 1.0.41–1.0.42 là "∆R🅞N [CRM]"). Tab trình duyệt, tên khi cài app (manifest), tên trên màn hình iPhone: "∆R🅞N [CRM] Tool" (giữ ký tự đặc biệt). Dưới logo ARON (menu trái, màn đăng nhập) ghi "[CRM] Tool". PDF / Word / email / file lịch dùng "ARON [CRM] Tool" (font có thể không có ký tự 🅞). Icon app: logo ARON trên nền navy. Màu nhận diện ARON: navy `#221E5F`, cam `#F4811F`.
 - "Made by Khổng Long" chỉ hiện trong Dữ liệu & Cài đặt. Không hiện ở màn đăng nhập và các màn hình khác trong app.
 - Menu trái: dưới logo ARON là tên app "[CRM] Tool": chữ đậm (19px, 700), màu cam, glow nhẹ (nhịp chậm), giãn chữ cho bề ngang bằng đúng logo ARON. Không dùng chữ mảnh (anh thấy kỳ). Màn đăng nhập cùng màu / glow, cỡ 28px.
-- Số phiên bản (vd v1.0.45) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
+- Số phiên bản (vd v1.0.46) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
 - Menu trái desktop:
   - Giao diện: switch Desktop/Mobile (xám = Desktop, cam = Mobile), icon đầu dòng đổi theo lựa chọn. Mặc định Tự động.
   - Hiển thị: switch có icon. Sáng = mặt trời cam, tối = trăng khuyết xám nhạt.
@@ -84,6 +84,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
   - Dưới tiêu đề "Luồng hợp đồng" có dòng chú thích các icon trạng thái. Chỉ hiện khi đang có icon (Danh sách của 1 account, hoặc Sơ đồ).
   - Icon trạng thái đặt ngay trước mã hợp đồng. Icon loại văn bản là hình riêng, không lẫn với icon trạng thái.
   - Văn bản đã hủy: cả dòng mờ.
+  - Danh sách: 1 nút duy nhất tự đổi: còn nhánh đang đóng thì hiện "Mở hết", đã mở hết thì hiện "Thu gọn" (không để 2 nút).
   - Danh sách và Sơ đồ không cắt chữ "…": thiếu chỗ thì xuống dòng. Tên công ty in đậm, nằm dòng riêng dưới Account ID. Nhắc việc cũng không cắt mã văn bản.
   - Timeline: tiêu đề năm ghi rõ "Ký trong năm", "Đã thu trong năm", "Chưa thu (hạn trong năm)", "N văn bản hết hạn" (ẩn khi 0); tháng ghi "N sự kiện". Mỗi sự kiện có icon theo loại: ký (bút + check), hết hạn (lịch có dấu X), đã thu (đồng tiền xanh), đến hạn thu (đồng hồ), quá hạn (tam giác cảnh báo đỏ). Không dùng chấm tròn.
   - Có file đính kèm thì hiện icon kẹp giấy nhỏ màu nhạt ngay sau mã văn bản (không dùng hình tờ giấy để khỏi lẫn với icon loại văn bản); mã dài thì cắt "…" để icon luôn nằm trong khung, rê chuột thì sáng lên. 1 file: bấm là mở xem luôn. Nhiều file: hiện danh sách để chọn. Trên điện thoại, PDF mở bằng nút "Mở file".

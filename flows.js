@@ -117,6 +117,10 @@ function eventsOf(docs){
 }
 const EV_T={sign:"Ký văn bản",end:"Hết hạn",paid:"Đã thu",due:"Đến hạn thu",od:"Quá hạn thu"};
 const EV_IC={sign:ST_IC.sign,end:S('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m10 13 4 4M14 13l-4 4"/>',14),paid:S('<circle cx="12" cy="12" r="8.6"/><path d="M14.8 9.3c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2.1 2.9.9 2.9 2.1-1.3 2-2.9 2c-1.3 0-2.4-.6-2.9-1.5M12 6.5v1.4M12 16.6V18"/>',14),due:S('<circle cx="12" cy="12" r="8.6"/><path d="M12 7.5V12l3 2"/>',14),od:S('<path d="M10.3 4.3 2.9 17.2A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-2.8L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 16.8v.1"/>',14)};
+/* nút Mở hết / Thu gọn: các hợp đồng có văn bản nhánh trong phạm vi đang xem */
+const branchKeys=()=>{const ds=scopeDocs(),par=new Set(ds.map(d=>d.parentId).filter(Boolean));return ds.filter(d=>d.type==="Contract"&&par.has(d.id)).map(d=>"c:"+d.id)};
+const branchesOpen=()=>{const ks=branchKeys();return ks.length>0&&ks.every(k=>UI.open.has(k))};
+const xAllHTML=()=>branchesOpen()?`${S('<path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/>',14)}Thu gọn`:`${S('<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>',14)}Mở hết`;
 function timelineHTML(docs){
  const ev=eventsOf(docs),all=UI.acc==="ALL";if(!ev.length)return'<div class="empty"><b>Không có mốc nào trong khoảng đã chọn</b>Chọn năm / tháng khác.</div>';
  const by={};ev.forEach(x=>{const y=x.date.slice(0,4),m=x.date.slice(5,7);((by[y]=by[y]||{})[m]=by[y][m]||[]).push(x)});
@@ -135,7 +139,7 @@ PAGES.flows={
   $("#page").innerHTML=topHTML("Quản lý Accounts")+heroHTML(docs,a?a.name:"Toàn bộ Accounts",a?esc(a.industry||""):"Chọn một account trong danh sách để xem luồng chi tiết")+(a?overviewHTML(a):"")+chartsHTML(docs)+
   `<div class="grid2"><section class="panel"><div class="ph"><div class="phT"><h2>Luồng hợp đồng</h2>${UI.view==="map"||(UI.view==="tree"&&a)?stLegend():""}</div><div class="sp"></div><span class="vlbl">Hiển thị theo</span><div class="seg" id="vseg"><button data-v="tree">Danh sách</button><button data-v="map">Sơ đồ</button><button data-v="time">Timeline</button></div></div>
   <div class="ph2"><div class="chips" id="ychips"><button class="chip yr" data-y="all">Tất cả năm</button>${years.map(y=>`<button class="chip yr" data-y="${y}">${y}</button>`).join("")}</div>${UI.view==="time"?`<div class="chips" id="mchips"><button class="chip" data-m="all">Cả năm</button>${MONTHS.map((m,i)=>`<button class="chip" data-m="${p2(i+1)}">${m}</button>`).join("")}</div>`:""}</div>
-  <div class="ph2" style="background:none"><div class="chips" id="fchips">${[["all","Tất cả"],["active","Đang hiệu lực"],["soon","Sắp hết hạn"],["debt","Còn phải thu"],["draft","Bản nháp"]].map(([k,l])=>`<button class="chip" data-f="${k}">${l}</button>`).join("")}</div><div class="sp"></div><div class="lchips" id="tchips" role="group" aria-label="Lọc theo loại văn bản">${[["Contract","Hợp đồng","mk Contract"],["Appendix","Phụ lục","mk Appendix"],["FOC","CR miễn phí","mk FOC"],["draft","Nháp","mk Contract draft"]].map(([k,l,m])=>{const n=docs.filter(d=>k==="draft"?d.draft:k==="FOC"?d.type==="CR (FOC)":d.type===k&&!d.draft).length;return`<button class="lchip ${UI.tf===k?"on":""}" data-tf="${k}" title="Chỉ làm nổi ${l}"><i class="${m}"></i>${l}<b>${n}</b></button>`}).join("")}</div>${UI.view==="tree"&&a?`<span class="tsep"></span><button class="btn tool sm" id="expAll" title="Mở hết các nhánh">${S('<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>',14)}Mở hết</button><button class="btn tool sm" id="colAll" title="Thu gọn các nhánh">${S('<path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/>',14)}Thu gọn</button>`:""}</div>
+  <div class="ph2" style="background:none"><div class="chips" id="fchips">${[["all","Tất cả"],["active","Đang hiệu lực"],["soon","Sắp hết hạn"],["debt","Còn phải thu"],["draft","Bản nháp"]].map(([k,l])=>`<button class="chip" data-f="${k}">${l}</button>`).join("")}</div><div class="sp"></div><div class="lchips" id="tchips" role="group" aria-label="Lọc theo loại văn bản">${[["Contract","Hợp đồng","mk Contract"],["Appendix","Phụ lục","mk Appendix"],["FOC","CR miễn phí","mk FOC"],["draft","Nháp","mk Contract draft"]].map(([k,l,m])=>{const n=docs.filter(d=>k==="draft"?d.draft:k==="FOC"?d.type==="CR (FOC)":d.type===k&&!d.draft).length;return`<button class="lchip ${UI.tf===k?"on":""}" data-tf="${k}" title="Chỉ làm nổi ${l}"><i class="${m}"></i>${l}<b>${n}</b></button>`}).join("")}</div>${UI.view==="tree"&&a&&branchKeys().length?`<span class="tsep"></span><button class="btn tool sm" id="xAll">${xAllHTML()}</button>`:""}</div>
   <div id="fbody">${flowsBody(docs)}</div></section>
   <aside class="panel"><div class="ph"><h2>Nhắc việc</h2><div class="sp"></div><span class="muted" style="font-size:12px">${rm.n} việc</span></div><div class="rm" id="rmd">${rm.h}</div></aside></div>`;
   bindTop();this.bind();fitCharts();fitMap();
@@ -146,9 +150,8 @@ PAGES.flows={
   $$("#ychips .chip").forEach(b=>{b.classList.toggle("on",b.dataset.y===UI.year);b.onclick=()=>{UI.year=b.dataset.y;this.render()}});
   $$("#mchips .chip").forEach(b=>{b.classList.toggle("on",b.dataset.m===UI.month);b.onclick=()=>{UI.month=b.dataset.m;this.render()}});
   $$("#fchips .chip").forEach(b=>{b.classList.toggle("on",b.dataset.f===UI.filter);b.onclick=()=>{UI.filter=b.dataset.f;this.render()}});
-  const ex=$("#expAll");if(ex)ex.onclick=()=>{scopeDocs().forEach(d=>d.type==="Contract"&&UI.open.add("c:"+d.id));saveOpen();this.refresh()};
+  const xa=$("#xAll");if(xa)xa.onclick=()=>{const op=!branchesOpen();scopeDocs().forEach(d=>{if(d.type!=="Contract")return;if(op)UI.open.add("c:"+d.id);else UI.open.delete("c:"+d.id)});saveOpen();this.refresh();const x=$("#xAll");if(x)x.innerHTML=xAllHTML()};
   $$("#tchips [data-tf]").forEach(b=>b.onclick=()=>{UI.tf=UI.tf===b.dataset.tf?null:b.dataset.tf;if(UI.tf&&UI.tf!=="Contract")scopeDocs().forEach(d=>d.type==="Contract"&&UI.open.add("c:"+d.id));this.render();setTimeout(()=>{const h=$(".row.hl");if(h)h.scrollIntoView({behavior:"smooth",block:"center"})},60)});
-  const co=$("#colAll");if(co)co.onclick=()=>{scopeDocs().forEach(d=>UI.open.delete("c:"+d.id));saveOpen();this.refresh()};
   $("#page").onclick=e=>{
    const t=e.target;
    const vf=t.closest("[data-vf]");if(vf){e.stopPropagation();return openDocFiles(vf.dataset.vf,vf)}
@@ -168,7 +171,7 @@ PAGES.flows={
   };
   $("#page").onkeydown=e=>{const r=e.target.closest&&e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")&&e.target===r){e.preventDefault();if(r.dataset.pick)setAcc(r.dataset.pick);else if(r.dataset.k)this.toggle(r.dataset.k,r);else openDoc(r.dataset.doc)}};
  },
- toggle(k,el){if(UI.open.has(k))UI.open.delete(k);else UI.open.add(k);saveOpen();if(UI.view==="map")return this.refresh();const br=el.closest(".br");if(br)br.classList.toggle("open",UI.open.has(k))}
+ toggle(k,el){if(UI.open.has(k))UI.open.delete(k);else UI.open.add(k);saveOpen();if(UI.view==="map")return this.refresh();const br=el.closest(".br");if(br)br.classList.toggle("open",UI.open.has(k));const xa=$("#xAll");if(xa)xa.innerHTML=xAllHTML()}
 };
 
 /* ===== Tạo luồng văn bản mới ===== */
