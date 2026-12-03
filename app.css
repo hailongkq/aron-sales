@@ -1006,3 +1006,9 @@ a.btn{text-decoration:none}
 .cksi.done span{color:var(--mute);text-decoration:line-through}
 .ch .chs,.wev .chs{font-style:normal;font-size:10px;font-weight:700;opacity:.75;flex:none;margin-left:auto}
 .ch>.tx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* kéo thả đổi thứ tự mục con (form công việc) */
+#subs .ck-i{align-items:center}
+.sgrip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:30px;margin:0 -4px 0 -4px;padding:0;border:0;background:none;color:var(--faint);cursor:grab;touch-action:none;border-radius:6px}
+.sgrip:hover,.sgrip:focus-visible{color:var(--ink);background:var(--sunk);outline:none}
+.sgrip:active{cursor:grabbing}
+#subs .ck-i.sdrag{background:var(--surface);box-shadow:var(--shadow);border-radius:10px;position:relative;z-index:2}

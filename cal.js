@@ -3,6 +3,7 @@
 const CAL={view:lsGet("aron_calv")||"month",cur:TODAY,sys:lsGet("aron_calsys")!=="0",showDone:false,openSub:new Set()};
 const H0=7,H1=21,HH=44;
 const scopeTasks=()=>DB.tasks.filter(t=>UI.acc==="ALL"||t.accountId===UI.acc).filter(t=>qHit(t.title+" "+(t.location||"")+" "+(t.notes||"")+" "+(t.accountId||"")));
+const IC_GRIP=S('<circle cx="9" cy="6" r=".9"/><circle cx="15" cy="6" r=".9"/><circle cx="9" cy="12" r=".9"/><circle cx="15" cy="12" r=".9"/><circle cx="9" cy="18" r=".9"/><circle cx="15" cy="18" r=".9"/>',16);
 /* tiến độ theo mục con: có checklist con thì % = số mục xong / tổng số mục; tick đủ hết = hoàn thành */
 const subPct=t=>{const L=t.sub||[];return L.length?Math.round(L.filter(s=>s.done).length/L.length*100):null};
 const subTx=t=>{const L=t.sub||[];return L.length?`${L.filter(s=>s.done).length}/${L.length}`:""};
@@ -164,11 +165,20 @@ function taskDrawer(t0,preset){
  DN.addEventListener("change",()=>{const L=F.querySelectorAll("#subs [data-sd]");if(L.length){if(DN.checked)L.forEach(x=>x.checked=true);syncP(false)}else{if(DN.checked)PR.value=100;else if(+PR.value===100)PR.value=90;upd()}});
  const setType=k=>{t.type=k;$$("#tty button").forEach(b=>b.classList.toggle("on",b.dataset.t===k));F.querySelectorAll("[data-meet]").forEach(x=>x.hidden=k!=="meet")};setType(t.type);
  if(!ro)$$("#tty button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
+ /* thứ tự hiện tại trên màn hình, giữ cả dòng chưa gõ chữ (dùng khi kéo thả) */
+ const readRows=()=>[...F.querySelectorAll("#subs .ck-i")].map(r=>({t:r.querySelector("[data-st]").value,done:r.querySelector("[data-sd]").checked}));
  const readSub=()=>[...F.querySelectorAll("#subs .ck-i")].map(r=>({t:r.querySelector("[data-st]").value.trim(),done:r.querySelector("[data-sd]").checked})).filter(x=>x.t);
- const drawSub=()=>{setTimeout(()=>syncP(false),0);$("#subs").innerHTML=t.sub.map((s,i)=>`<div class="ck-i" style="padding:4px 0"><input type="checkbox" data-sd ${s.done?"checked":""} ${dis}><input data-st value="${esc(s.t)}" style="flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)" ${dis}>${ro?"":`<button class="btn ghost sm" data-srm="${i}" type="button">${IC.x}</button>`}</div>`).join("")||'<div class="rnone" style="padding-left:0">Chưa có mục nào.</div>'};drawSub();
+ const drawSub=()=>{setTimeout(()=>syncP(false),0);$("#subs").innerHTML=t.sub.map((s,i)=>`<div class="ck-i" style="padding:4px 0">${ro||t.sub.length<2?"":`<button type="button" class="sgrip" data-sg="${i}" aria-label="Kéo hoặc bấm phím mũi tên lên / xuống để đổi thứ tự" title="Kéo để đổi thứ tự">${IC_GRIP}</button>`}<input type="checkbox" data-sd ${s.done?"checked":""} ${dis}><input data-st value="${esc(s.t)}" style="flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)" ${dis}>${ro?"":`<button class="btn ghost sm" data-srm="${i}" type="button">${IC.x}</button>`}</div>`).join("")||'<div class="rnone" style="padding-left:0">Chưa có mục nào.</div>'};drawSub();
  const sa=$("#sadd");if(sa)sa.onclick=()=>{t.sub=readSub();t.sub.push({t:"",done:false});drawSub();const ins=F.querySelectorAll("#subs [data-st]");ins[ins.length-1].focus()};
  $("#subs").onclick=e=>{const b=e.target.closest("[data-srm]");if(b){t.sub=readSub();t.sub.splice(+b.dataset.srm,1);drawSub()}};
  $("#subs").addEventListener("change",e=>{if(e.target.matches("[data-sd]"))syncP(true)});
+ /* kéo thả đổi thứ tự mục con (chuột + cảm ứng); tay nắm đang chọn thì phím ↑ ↓ cũng đổi được */
+ $("#subs").addEventListener("pointerdown",e=>{const h=e.target.closest("[data-sg]");if(!h||ro||e.button>0)return;e.preventDefault();const box=$("#subs"),row=h.closest(".ck-i");
+  row.classList.add("sdrag");
+  const mv=ev=>{const y=ev.clientY,rest=[...box.querySelectorAll(".ck-i")].filter(r=>r!==row),bef=rest.find(r=>{const b=r.getBoundingClientRect();return y<b.top+b.height/2});if(bef){if(row.nextElementSibling!==bef)box.insertBefore(row,bef)}else if(box.lastElementChild!==row)box.appendChild(row)};
+  const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);row.classList.remove("sdrag");const L=readRows(),k=[...box.querySelectorAll(".ck-i")].indexOf(row);t.sub=L;drawSub();const g=box.querySelectorAll("[data-sg]")[k];if(g)g.focus({preventScroll:true})};
+  document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)});
+ $("#subs").addEventListener("keydown",e=>{const h=e.target.closest("[data-sg]");if(!h||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();const i=+h.dataset.sg,j=i+(e.key==="ArrowUp"?-1:1),L=readRows();if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];t.sub=L;drawSub();const g=$("#subs").querySelectorAll("[data-sg]")[j];if(g)g.focus()});
  $("#subs").addEventListener("input",e=>{if(e.target.matches("[data-st]"))syncP(false)});
  v("accountId").onchange=e=>{v("docId").innerHTML='<option value="">(không)</option>'+docsOf(e.target.value).map(d=>`<option value="${d.id}">${esc(d.code||d.name)}</option>`).join("")};
  const read=()=>({type:t.type,title:v("title").value.trim(),date:v("date").value,time:v("time").value,dur:+v("dur").value||30,location:v("location").value.trim(),attendees:v("attendees").value.trim(),accountId:v("accountId").value,docId:v("docId").value,prio:v("prio").value,...(()=>{const L=readSub(),dn=v("done").checked||(!L.length&&+v("pct").value===100);return{done:dn,pct:dn?100:L.length?subPct({sub:L}):+v("pct").value,sub:L}})(),notes:v("notes").value.trim()});
