@@ -6,7 +6,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Tên app: "∆R🅞N [CRM] Tool" (02/12/2026, thay "[Sales x Account] Management"; bản 1.0.41–1.0.42 là "∆R🅞N [CRM]"). Tab trình duyệt, tên khi cài app (manifest), tên trên màn hình iPhone: "∆R🅞N [CRM] Tool" (giữ ký tự đặc biệt). Dưới logo ARON (menu trái, màn đăng nhập) ghi "[CRM] Tool". PDF / Word / email / file lịch dùng "ARON [CRM] Tool" (font có thể không có ký tự 🅞). Icon app: logo ARON trên nền navy. Màu nhận diện ARON: navy `#221E5F`, cam `#F4811F`.
 - "Made by Khổng Long" chỉ hiện trong Dữ liệu & Cài đặt. Không hiện ở màn đăng nhập và các màn hình khác trong app.
 - Menu trái: dưới logo ARON là tên app "[CRM] Tool": chữ đậm (19px, 700), màu cam, glow nhẹ (nhịp chậm), giãn chữ cho bề ngang bằng đúng logo ARON. Không dùng chữ mảnh (anh thấy kỳ). Màn đăng nhập cùng màu / glow, cỡ 28px.
-- Số phiên bản (vd v1.0.51) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
+- Số phiên bản (vd v1.0.52) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
 - Menu trái desktop:
   - Giao diện: switch Desktop/Mobile (xám = Desktop, cam = Mobile), icon đầu dòng đổi theo lựa chọn. Mặc định Tự động.
   - Hiển thị: switch có icon. Sáng = mặt trời cam, tối = trăng khuyết xám nhạt.
@@ -22,6 +22,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Menu "Lịch công việc" đổi tên thành "Lịch & Ghi chú" (tab mobile giữ chữ "Lịch").
 - Ghi chú nhanh: mở là nhập tiêu đề, Enter xuống nội dung, Ctrl+Enter lưu. Chỉ có tiêu đề + nội dung, không thêm trường khác. Hiện ở khung "Ghi chú" dưới Checklist, mới nhất lên đầu.
 - Checklist: các nhóm (Quá hạn / Hôm nay / 7 ngày tới / Sau đó / Chưa hẹn ngày / Đã xong) có tiêu đề là dải màu riêng + vạch màu bên trái + ô đếm, cách nhóm trên rõ: Quá hạn đỏ, Hôm nay navy, 7 ngày tới xanh dương, Sau đó / Chưa hẹn ngày xám, Đã xong xanh lá (không dùng cam vì cam = ưu tiên cao).
+- Checklist: mã khách hàng ở dòng phụ của việc (khi xem Tất cả Accounts) là nhãn nhỏ nền navy rất nhạt, chữ đậm vừa, để lướt là biết của công ty nào.
 - Checklist: mỗi việc chưa xong có thanh tiến độ kéo nhanh, nấc 10%. Kéo tới 100% = hoàn thành; tick hoàn thành = 100%, bỏ tick lúc 100% về 90%. Form công việc cũng có thanh "Tiến độ".
 - Việc có mục con (Checklist con):
   - Dòng việc ở Checklist ghi "1/3 mục con" (bấm để mở / ẩn danh sách mục con, tick ngay tại đó). Chip trên lịch tháng / tuần có số "1/3".

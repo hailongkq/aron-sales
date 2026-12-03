@@ -1021,3 +1021,7 @@ a.btn{text-decoration:none}
 .cl-list .rg.g-wk{background:var(--blues);color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
 .cl-list .rg.g-dn{background:var(--greens);color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
 .cl-list .rg .btn{margin-left:auto}
+/* mã khách hàng ở dòng phụ của việc: nhãn nhẹ để lướt là biết của công ty nào */
+.ck-i .t .cka{display:inline-block;padding:0 6px;border-radius:5px;background:var(--pris);color:var(--pri);font-size:11.5px;font-weight:600;line-height:1.6;letter-spacing:.02em;vertical-align:baseline}
+.ck-i.done .t .cka{opacity:.6}
+.ck-i .t .cksw{white-space:nowrap;margin-left:4px}
