@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 03/12/2026, bản 1.0.50. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 03/12/2026, bản 1.0.51. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -99,3 +99,4 @@ Cập nhật: 03/12/2026, bản 1.0.50. Sửa tính năng nào thì cập nhật
 - 1.0.48 (03/12): Công việc: lưu sang account khác account đang lọc thì chuyển xem Tất cả Accounts (trước đó việc "mất" khỏi lịch); Checklist hiện "x/y mục con", bấm mở / tick ngay; tiến độ tự tính theo mục con, tick đủ = hoàn thành; chip lịch có số mục con. Chữ gợi ý ô nhập đổi tên khách hàng thành ARON.
 - 1.0.49 (03/12): bỏ dòng chú thích nhỏ dưới ô thêm nhanh của Checklist (chuyển vào tooltip).
 - 1.0.50 (03/12): form công việc: kéo thả đổi thứ tự mục con (chuột + cảm ứng, phím ↑ ↓).
+- 1.0.51 (03/12): Checklist công việc: tiêu đề nhóm thành dải màu riêng (Quá hạn đỏ, Hôm nay navy, 7 ngày tới xanh dương, Sau đó xám, Đã xong xanh lá) để không lẫn thành 1 danh sách.
