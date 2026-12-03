@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 02/12/2026, bản 1.0.47. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 03/12/2026, bản 1.0.48. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -96,3 +96,4 @@ Cập nhật: 02/12/2026, bản 1.0.47. Sửa tính năng nào thì cập nhật
 - 1.0.45 (02/12): "[CRM] Tool" ở menu trái giữ cỡ chữ đậm như 1.0.44, giãn khoảng cách chữ cho bằng đúng bề ngang logo ARON.
 - 1.0.46 (02/12): Luồng hợp đồng (Danh sách): gộp "Mở hết" và "Thu gọn" thành 1 nút tự đổi theo trạng thái các nhánh.
 - 1.0.47 (02/12): Phụ lục "Điều chỉnh HĐ gốc": thay giá trị / lịch thu / ngày hết hạn của HĐ khi phụ lục đã ký, HĐ vẫn xem được bản gốc (nút "Xem bản gốc / so sánh", nhãn đợt "PL thêm / sửa"); bỏ áp dụng khi hủy / xóa phụ lục (có chặn nếu đã thu). Excel thêm cột Điều chỉnh, Nguồn, Trước điều chỉnh; sửa lệch định dạng số cột Giá trị (sheet Văn bản). Email: mẫu đã tính phụ lục điều chỉnh (chưa deploy `aron-mail`).
+- 1.0.48 (03/12): Công việc: lưu sang account khác account đang lọc thì chuyển xem Tất cả Accounts (trước đó việc "mất" khỏi lịch); Checklist hiện "x/y mục con", bấm mở / tick ngay; tiến độ tự tính theo mục con, tick đủ = hoàn thành; chip lịch có số mục con. Chữ gợi ý ô nhập đổi tên khách hàng thành ARON.

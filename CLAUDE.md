@@ -27,7 +27,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=48`, `aron-v48`, `1.0.47` (manifest.json trong index.html cũng mang `?v=`).
+- Hiện tại: `?v=49`, `aron-v49`, `1.0.48` (manifest.json trong index.html cũng mang `?v=`).
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -49,6 +49,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
 - Dữ liệu: một object `DB = {version:3, settings, accounts, docs, tasks, opps, logs, notes}`.
   - `settings.mail`: `{on, hour, days[], max, exp, miles, due, dueMiles, od, odDays[], task, fu, req, reqTo, from}` (xem đầu `email-template.js`). Người nhận nhắc hạn là `settings.notifyTo`. Thiếu khóa = mặc định.
   - `tasks[].pct`: tiến độ 0–100, nấc 10 (thanh kéo ở Checklist + form công việc). Kéo tới 100% = hoàn thành.
+  - `tasks[].sub[]`: mục con `{t, done}`. Có mục con thì tiến độ tự tính = số mục xong / tổng (`subPct`, thanh kéo khóa); tick đủ hết = hoàn thành (`subToggle`).
   - `settings.pms`: danh sách PM `[{name, title}]` cho ô "Người phụ trách (PM)" (`pmHTML` trong core.js). Văn bản vẫn lưu `owner` = tên PM. Dữ liệu cũ chưa có thì `normalize()` lấy từ các PM đã nhập ở văn bản.
   - `notes[]`: ghi chú nhanh `{id, title, body, at}` (`at` = ISO lúc lưu), hiện ở trang Lịch & Ghi chú.
   - Chế độ Supabase: lưu nguyên khối vào `aron_store` dòng `id='main'`.
@@ -96,6 +97,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   - Trạng thái hợp đồng dùng icon nhỏ `.sti` (`lifeOf`, `stDot`, `SLEG` trong core.js), không dùng chấm tròn. Thứ tự chú thích: Chưa ký = đồng hồ cát (xám) → Đã ký = bút + check (xanh lá) → Go-live = chữ LIVE đỏ nhấp nháy → Hoàn tất = vòng tròn check (xanh lá) → Đã dừng (Hủy / Tạm dừng) = X trong vòng tròn (cam). Văn bản Hủy vẫn mờ cả dòng.
   - Không dùng 2 icon cùng dáng cho 2 nghĩa khác nhau (đã rà ở 1.0.39): file đính kèm = kẹp giấy (khác icon loại văn bản), Nạp dữ liệu mẫu = bình thí nghiệm (khác Xuất lịch = mũi tên tải), Xuất báo cáo = biểu đồ cột (khác icon văn bản), trạng thái không dùng bút chì trơn (nút Sửa) hay X trơn (nút Đóng).
 - Chữ trên UI: tiếng Việt, ngắn. Không đưa gợi ý áp đặt (kiểu "4 kỳ theo quý"). Mô tả chỉ nói chức năng.
+- Chữ gợi ý / ví dụ trong ô nhập không dùng tên công ty khách hàng (BGPVN…); dùng "ARON".
 - Chi tiết các quyết định UI anh đã chốt: @docs/decisions.md
 
 ## Supabase và bảo mật

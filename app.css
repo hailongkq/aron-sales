@@ -994,3 +994,15 @@ a.btn{text-decoration:none}
 .cmpt tbody th{font-weight:600}
 .cmpt tr.cs th,.cmpt tr.cs td{background:color-mix(in srgb,var(--sunk) 55%,transparent)}
 .cmpt td.cc{background:var(--ambs)}.cmpt td.cn{background:var(--greens)}.cmpt td.cx{color:var(--faint)}
+/* mục con của công việc: số mục ở Checklist (bấm để xem / tick), chip lịch */
+.cks{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:0 3px;margin:0;font:inherit;font-size:12px;font-weight:600;color:var(--pri);cursor:pointer;border-radius:6px;vertical-align:baseline}
+.cks:hover,.cks:focus-visible{background:var(--sunk);outline:none}
+.cks svg{width:12px;height:12px;transition:transform .15s;flex:none}
+.cks.on svg{transform:rotate(90deg)}
+.cksl{display:flex;flex-direction:column;gap:3px;margin:7px 0 2px;padding:2px 0 2px 10px;border-left:2px solid var(--line)}
+.cksi{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.35;cursor:pointer;padding:2px 0}
+.cksi input{margin:2px 0 0;flex:none}
+.cksi span{min-width:0;overflow-wrap:anywhere}
+.cksi.done span{color:var(--mute);text-decoration:line-through}
+.ch .chs,.wev .chs{font-style:normal;font-size:10px;font-weight:700;opacity:.75;flex:none;margin-left:auto}
+.ch>.tx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}

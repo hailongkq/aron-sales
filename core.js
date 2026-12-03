@@ -810,7 +810,7 @@ function docDrawer(d0,preset){
    <div class="f"><label>Loại văn bản</label><select name="type" ${dis}>${opts(TYPES,d.type)}</select></div>
    <div class="f w" id="fparent" ${d.type==="Contract"?"hidden":""}><label>Thuộc hợp đồng gốc (luồng)</label><select name="parentId" ${dis}><option value="">(chưa gắn)</option>${parents().map(p=>`<option value="${p.id}" ${d.parentId===p.id?"selected":""}>${esc(p.code||p.name)}${p.draft?" (nháp)":""}</option>`).join("")}</select></div>
    <div class="f w" id="fmode" ${d.type==="Appendix"?"":"hidden"}><label>Phụ lục dùng để</label><select name="mode" ${dis}><option value="add" ${isAmend(d)?"":"selected"}>Bổ sung (tính riêng)</option><option value="amend" ${isAmend(d)?"selected":""}>Điều chỉnh HĐ gốc</option></select></div>
-   <div class="f"><label>Mã văn bản</label><input name="code" value="${esc(d.code)}" ${dis} placeholder="vd: aron-brp/261211"></div>
+   <div class="f"><label>Mã văn bản</label><input name="code" value="${esc(d.code)}" ${dis} placeholder="vd: aron-hd/261211"></div>
    <div class="f"><label>Trạng thái</label><select name="status" ${dis}>${stOpts(d,d.status)}</select></div>
    <div class="f w"><label>Tên văn bản</label><input name="name" value="${esc(d.name)}" ${dis}></div>
    <div class="f"><label>Nền tảng</label>${platSel("platform",d.platform,dis)}</div>
@@ -994,7 +994,7 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.47",date:"2026-12-02"};
+const APP={ver:"1.0.48",date:"2026-12-03"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
 const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});

@@ -67,7 +67,7 @@ function renderRequest(){
  <label for="rqn">Họ và tên</label><div class="lg-in">${I('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/>',16)}<input id="rqn" autocomplete="name" placeholder="Nguyễn Văn A"></div>
  <label for="rqe">Email</label><div class="lg-in">${I('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>',16)}<input id="rqe" type="email" autocomplete="email" placeholder="ten@congty.com"></div>
  <label for="rqp">Số điện thoại</label><div class="lg-in">${I('<path d="M5 3.5h3.2l1.6 4.2-2 1.3a10 10 0 0 0 5.2 5.2l1.3-2 4.2 1.6V17a2.5 2.5 0 0 1-2.7 2.5A15.5 15.5 0 0 1 2.5 6.2 2.5 2.5 0 0 1 5 3.5z"/>',16)}<input id="rqp" type="tel" autocomplete="tel" placeholder="09xx xxx xxx"></div>
- <label for="rqx">Ghi chú (không bắt buộc)</label><div class="lg-in">${I('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z"/>',16)}<input id="rqx" placeholder="vd: Phòng Kinh doanh, cần xem account BGPVN"></div>
+ <label for="rqx">Ghi chú (không bắt buộc)</label><div class="lg-in">${I('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z"/>',16)}<input id="rqx" placeholder="vd: Phòng Kinh doanh, cần xem account ARON"></div>
  <button class="lg-go" id="rqgo">Gửi yêu cầu</button>
  <div class="lg-note">${I('<path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',15)}<span>Thông tin chỉ dùng để quản trị viên xác thực và liên hệ cấp quyền.</span></div>`;
  r.querySelectorAll(".lg-mode button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;renderLogin()});

@@ -6,7 +6,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Tên app: "∆R🅞N [CRM] Tool" (02/12/2026, thay "[Sales x Account] Management"; bản 1.0.41–1.0.42 là "∆R🅞N [CRM]"). Tab trình duyệt, tên khi cài app (manifest), tên trên màn hình iPhone: "∆R🅞N [CRM] Tool" (giữ ký tự đặc biệt). Dưới logo ARON (menu trái, màn đăng nhập) ghi "[CRM] Tool". PDF / Word / email / file lịch dùng "ARON [CRM] Tool" (font có thể không có ký tự 🅞). Icon app: logo ARON trên nền navy. Màu nhận diện ARON: navy `#221E5F`, cam `#F4811F`.
 - "Made by Khổng Long" chỉ hiện trong Dữ liệu & Cài đặt. Không hiện ở màn đăng nhập và các màn hình khác trong app.
 - Menu trái: dưới logo ARON là tên app "[CRM] Tool": chữ đậm (19px, 700), màu cam, glow nhẹ (nhịp chậm), giãn chữ cho bề ngang bằng đúng logo ARON. Không dùng chữ mảnh (anh thấy kỳ). Màn đăng nhập cùng màu / glow, cỡ 28px.
-- Số phiên bản (vd v1.0.47) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
+- Số phiên bản (vd v1.0.48) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
 - Menu trái desktop:
   - Giao diện: switch Desktop/Mobile (xám = Desktop, cam = Mobile), icon đầu dòng đổi theo lựa chọn. Mặc định Tự động.
   - Hiển thị: switch có icon. Sáng = mặt trời cam, tối = trăng khuyết xám nhạt.
@@ -22,9 +22,15 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Menu "Lịch công việc" đổi tên thành "Lịch & Ghi chú" (tab mobile giữ chữ "Lịch").
 - Ghi chú nhanh: mở là nhập tiêu đề, Enter xuống nội dung, Ctrl+Enter lưu. Chỉ có tiêu đề + nội dung, không thêm trường khác. Hiện ở khung "Ghi chú" dưới Checklist, mới nhất lên đầu.
 - Checklist: mỗi việc chưa xong có thanh tiến độ kéo nhanh, nấc 10%. Kéo tới 100% = hoàn thành; tick hoàn thành = 100%, bỏ tick lúc 100% về 90%. Form công việc cũng có thanh "Tiến độ".
+- Việc có mục con (Checklist con):
+  - Dòng việc ở Checklist ghi "1/3 mục con" (bấm để mở / ẩn danh sách mục con, tick ngay tại đó). Chip trên lịch tháng / tuần có số "1/3".
+  - Tiến độ tự tính theo mục con (2 mục, tick 1 = 50%); thanh kéo khóa, ghi "theo mục con 1/2". Tick đủ hết mục con = việc hoàn thành; bỏ tick 1 mục của việc đã xong = mở lại.
+  - Tick hoàn thành việc chính = tick hết mục con. Bỏ tick việc chính không đổi mục con.
+- Lưu / thêm việc vào account khác account đang lọc (form, ô thêm nhanh, thêm từ ô lịch, Dời sang mai): app chuyển sang xem Tất cả Accounts và báo "gắn account X, đang hiện Tất cả Accounts", không để việc biến mất khỏi lịch.
 - Mức ưu tiên việc (nhẹ nhàng, không gây áp lực): Cao = vạch cam mảnh bên trái + cờ nhỏ màu cam trước tên + chữ "Ưu tiên" màu cam ở dòng phụ + tên đậm vừa, xếp lên đầu mỗi nhóm; không nền đỏ, không nhãn khung. Thấp = chữ và thanh % mờ, ghi "Ưu tiên thấp". Chip lịch tháng/tuần: cao = vạch cam mảnh + chữ đậm vừa, thấp = mờ; trong ô ngày xếp việc cao lên trước. Không dùng dấu "!".
 - Lịch: không có nút .ics trong form công việc. Nút "Xuất lịch" trên thanh lịch xuất 1 file .ics: chọn Từ hôm nay / Toàn bộ, Công việc & lịch họp, Hạn HĐ & kỳ thu tiền, Follow-up Sales, Gồm việc đã hoàn thành; theo account đang chọn. UID cố định (`task-/doc-/ins-/opp-<id>@aron-sales`).
 - Nút + của Checklist công việc: mở form việc mới như Tạo mới → Lịch làm việc; nếu ô nhập đã có chữ thì điền sẵn theo câu đó. Enter trong ô vẫn là thêm nhanh.
+- Chữ gợi ý / ví dụ trong ô nhập không dùng tên công ty khách hàng (BGPVN…); dùng "ARON" (vd: Họp ARON thứ 6 9h30).
 - Icon mọi nút cùng một kiểu nét (stroke, góc bo). Không dùng ký hiệu đơn lẻ như dấu ✓ trơn.
 - Không để 2 icon na ná nhau cho 2 nghĩa khác nhau. Thêm icon mới thì so với bảng icon hiện có.
 - Sơ đồ: khung account nền xám nhạt; key account = nền cam rất nhạt + viền cam mảnh + sao cam (không dùng nền navy đậm).
