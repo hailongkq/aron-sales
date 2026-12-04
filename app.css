@@ -1093,3 +1093,10 @@ a.btn{text-decoration:none}
 .vsl>.btn{align-self:flex-start}
 .side #nView b{font-weight:600}
 @media (max-width:720px){.vbar{margin:10px 12px 0}}
+.calside>.ph{gap:8px}
+/* nút Mở hết / Thu gọn ở từng nhóm Checklist và Ghi chú */
+.rgx{display:inline-flex;align-items:center;gap:3px;margin-left:auto;padding:2px 7px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;font-size:11.5px;font-weight:600;opacity:.8;cursor:pointer;white-space:nowrap}
+.rgx:hover,.rgx:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent);outline:none}
+.rgx svg{flex:none}
+.cl-list .rg .rgx+.rgn,.cl-list .rg .rgx+.btn{margin-left:0}
+.nt-h .rgx{color:var(--mute)}

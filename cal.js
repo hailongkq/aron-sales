@@ -1,6 +1,6 @@
 "use strict";
 /* ===== Lịch & công việc ===== */
-const CAL={view:lsGet("aron_calv")||"month",cur:TODAY,sys:lsGet("aron_calsys")!=="0",showDone:false,openSub:new Set()};
+const CAL={view:lsGet("aron_calv")||"month",cur:TODAY,sys:lsGet("aron_calsys")!=="0",showDone:false,openSub:new Set(),openGrp:new Set(),grpIds:{}};
 const H0=7,H1=21,HH=44;
 const scopeTasks=()=>DB.tasks.filter(t=>UI.acc==="ALL"||t.accountId===UI.acc).filter(t=>qHit(t.title+" "+(t.location||"")+" "+(t.notes||"")+" "+(t.accountId||"")));
 const IC_MUP=S('<path d="M12 19V5"/><path d="m6.5 10.5 5.5-5.5 5.5 5.5"/>',14),IC_MDN=S('<path d="M12 5v14"/><path d="m6.5 13.5 5.5 5.5 5.5-5.5"/>',14);
@@ -11,6 +11,9 @@ const subTx=t=>{const L=t.sub||[];return L.length?`${L.filter(s=>s.done).length}
 const taskPct=t=>t.done?100:subPct(t)??Math.max(0,Math.min(100,Math.round((+t.pct||0)/10)*10));
 function subToggle(t,i,on){t.sub[i].done=on;const p=subPct(t);t.pct=p;if(p===100&&!t.done){t.done=true;return"Đã hoàn thành: "+t.title}if(p<100&&t.done){t.done=false;return"Mở lại: "+t.title}return""}
 /* việc lưu vào account khác account đang lọc: chuyển sang xem Tất cả Accounts để việc không "mất" khỏi lịch */
+/* nút Mở hết / Thu gọn ở từng nhóm: Mở hết = hiện đủ việc của nhóm (bỏ giới hạn 3) + mở mục con; Thu gọn = về 3 việc, đóng mục con */
+const IC_XOPEN=S('<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>',13),IC_XCLOSE=S('<path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/>',13);
+const grpBtn=(g,L)=>L.length>3||L.some(t=>(t.sub||[]).length)?`<button type="button" class="rgx" data-gx="${g}" aria-expanded="${CAL.openGrp.has(g)}">${CAL.openGrp.has(g)?IC_XCLOSE+"Thu gọn":IC_XOPEN+"Mở hết"}</button>`:"";
 function keepVisible(t){if(UI.acc!=="ALL"&&(t.accountId||"")!==UI.acc){UI.acc="ALL";lsSet("aron_acc","ALL");return true}return false}
 const movedTx=t=>` · ${t.accountId?"gắn account "+t.accountId:"không gắn account"}, đang hiện Tất cả Accounts`;
 function mondayOf(s){const d=new Date(toUTC(s)),w=(d.getUTCDay()+6)%7;return addDays(s,-w)}
@@ -46,9 +49,9 @@ function checklistHTML(){
  const subs=t=>{const L=t.sub||[];if(!L.length)return"";const op=CAL.openSub.has(t.id);return` <span class="cksw"><button type="button" class="cks ${op?"on":""}" data-sx="${t.id}" aria-expanded="${op}" title="${op?"Ẩn":"Xem"} các mục con">${IC.chev}<span>${subTx(t)} mục con</span></button></span>`};
  const subList=t=>CAL.openSub.has(t.id)&&(t.sub||[]).length?`<div class="cksl">${t.sub.map((s,i)=>`<label class="cksi ${s.done?"done":""}"><input type="checkbox" data-sub="${t.id}:${i}" ${s.done?"checked":""} ${ed?"":"disabled"} aria-label="${esc(s.t)}"><span>${esc(s.t)}</span></label>`).join("")}</div>`:"";
  const item=t=>`<div class="ck-i ${t.done?"done":""} ${prioCls(t)}"><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""} aria-label="Hoàn thành"><div class="ckb"><div class="t" data-task="${t.id}"><b>${t.prio==="high"&&!t.done?`<span class="pri-flag" title="Ưu tiên cao">${IC_FLAG}</span>`:""}${t.type==="meet"?"Họp: ":""}${esc(t.title)}</b><span>${t.date?(t.date===TODAY?"Hôm nay":dmy(t.date)):"Chưa hẹn"}${t.time?" · "+t.time:""}${t.prio==="high"&&!t.done?' · <em class="pri-tx">Ưu tiên</em>':t.prio==="low"&&!t.done?" · Ưu tiên thấp":""}${UI.acc==="ALL"&&t.accountId?` · <span class="cka" title="Account ${esc(t.accountId)}">${esc(t.accountId)}</span>`:""}${subs(t)}</span></div>${!t.done&&ed&&!(t.sub||[]).length?`<div class="ckp" style="--p:${pc(t)}%"><input type="range" min="0" max="100" step="10" value="${pc(t)}" data-pct="${t.id}" aria-label="Tiến độ ${esc(t.title)}"><output>${pc(t)}%</output></div>`:!t.done&&(pc(t)||(t.sub||[]).length)?`<div class="ckp ro" style="--p:${pc(t)}%" ${(t.sub||[]).length?'title="Tự tính theo mục con"':""}><i></i><output>${pc(t)}%</output></div>`:""}${subList(t)}</div></div>`;
- let h=G.map(([l,f,g])=>{const L=T.filter(f).sort((a,b)=>(PRANK[a.prio]??1)-(PRANK[b.prio]??1)||(a.date||"").localeCompare(b.date||"")||byTime(a,b));return L.length?`<div class="rg g-${g}"><span>${l}</span><span class="rgn">${L.length}</span></div><div class="rgl">${L.map(item).join("")}</div>`:""}).join("");
+ let h=G.map(([l,f,g])=>{const L=T.filter(f).sort((a,b)=>(PRANK[a.prio]??1)-(PRANK[b.prio]??1)||(a.date||"").localeCompare(b.date||"")||byTime(a,b));CAL.grpIds[g]=L.map(t=>t.id);return L.length?`<div class="rg g-${g}"><span>${l}</span>${grpBtn(g,L)}<span class="rgn">${L.length}</span></div><div class="rgl" ${CAL.openGrp.has(g)?'data-open="1"':""}>${L.map(item).join("")}</div>`:""}).join("");
  const done=T.filter(t=>t.done).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
- if(done.length)h+=`<div class="rg g-dn"><span>Đã xong</span><button class="btn ghost sm" id="tgDone">${CAL.showDone?"Ẩn":"Hiện "+done.length}</button></div>${CAL.showDone?`<div class="rgl">${done.slice(0,30).map(item).join("")}</div>`:""}`;
+ CAL.grpIds.dn=done.slice(0,30).map(t=>t.id);if(done.length)h+=`<div class="rg g-dn"><span>Đã xong</span>${CAL.showDone?grpBtn("dn",done.slice(0,30)):""}<button class="btn ghost sm" id="tgDone">${CAL.showDone?"Ẩn":"Hiện "+done.length}</button></div>${CAL.showDone?`<div class="rgl" ${CAL.openGrp.has("dn")?'data-open="1"':""}>${done.slice(0,30).map(item).join("")}</div>`:""}`;
  return h||'<div class="empty" style="padding:24px 10px"><b>Chưa có việc nào</b>Bấm + để thêm việc.</div>';
 }
 function calTitle(){const[y,m]=CAL.cur.split("-");if(CAL.view==="month")return`Tháng ${+m}, ${y}`;const s=mondayOf(CAL.cur),e=addDays(s,6);return`${dm(s)} – ${dmy(e)}`}
@@ -58,7 +61,7 @@ PAGES.cal={
   $("#page").innerHTML=topHTML("Lịch & Ghi chú")+`<div class="kpis k4 num" style="margin-bottom:16px">${[["o",IC.check,"Việc hôm nay",td,"chưa hoàn thành"],["r",IC.alert,"Việc quá hạn",od,od?"cần xử lý ngay":"không có",od?"r":""],["n",IC.people,"Lịch họp 7 ngày tới",mt,"cuộc họp"],["g",IC.check,"Đã hoàn thành",T.filter(t=>t.done).length,"tổng số việc đã xong"]].map(([c,i,l,v,s,st])=>`<div class="kpi ${st||""}" style="border:1px solid var(--line2)"><div class="ic ${c}">${i}</div><div class="kt"><span>${l}</span><b>${v}</b><small>${s}</small></div></div>`).join("")}</div>
   <div class="calw"><section class="panel" style="overflow:hidden"><div class="calh"><button class="btn icon" id="cprev" aria-label="Trước">${IC.left}</button><button class="btn sm" id="ctoday">Hôm nay</button><button class="btn icon" id="cnext" aria-label="Sau">${IC.right}</button><h2>${calTitle()}</h2><div class="sp"></div><label class="ck" style="font-size:12.5px"><input type="checkbox" id="csys" ${CAL.sys?"checked":""}>Hiện hạn HĐ & thu tiền</label><div class="seg" id="cseg"><button data-v="month">Tháng</button><button data-v="week">Tuần</button></div><button class="btn sm" id="cexp" title="Xuất lịch ra file .ics để nhập vào Outlook, Google Calendar, Apple Calendar">${IC_DL}<span class="lbl">Xuất lịch</span></button></div>
   <div id="cbody">${CAL.view==="week"?weekHTML():monthHTML()}</div><div class="legend" style="padding:10px 16px"><span><i class="ch task" style="display:inline-block;width:12px;height:10px;padding:0"></i>Công việc</span><span><i class="ch meet" style="display:inline-block;width:12px;height:10px;padding:0"></i>Lịch họp</span><span><i class="ch sys" style="display:inline-block;width:12px;height:10px;padding:0"></i>Hạn hợp đồng / thu tiền</span><span class="hide-m">Kéo thả để dời lịch. Bấm vào ngày trống để thêm nhanh.</span></div></section>
-  <aside class="panel calside"><div class="ph"><h2>Checklist công việc</h2><div class="sp"></div>${canEdit()?`<button class="btn org icon" id="qgo" aria-label="Thêm việc" title="Thêm việc">${IC.plus}</button>`:""}</div><div class="cl-list" id="clist">${checklistHTML()}</div><div class="ph nt-h"><h2>Ghi chú</h2><span class="muted">${DB.notes.length||""}</span><div class="sp"></div>${canEdit()?`<button class="btn org icon" id="ntAdd" aria-label="Ghi chú mới">${IC.plus}</button>`:""}</div><div class="nt-list">${notesHTML()}</div></aside></div>`;
+  <aside class="panel calside"><div class="ph"><h2>Checklist công việc</h2><div class="sp"></div>${canEdit()?`<button class="btn org icon" id="qgo" aria-label="Thêm việc" title="Thêm việc">${IC.plus}</button>`:""}</div><div class="cl-list" id="clist">${checklistHTML()}</div><div class="ph nt-h"><h2>Ghi chú</h2><span class="muted">${DB.notes.length||""}</span><div class="sp"></div>${DB.notes.length>3?`<button type="button" class="rgx" data-gx="nt" aria-expanded="${CAL.openGrp.has("nt")}">${CAL.openGrp.has("nt")?IC_XCLOSE+"Thu gọn":IC_XOPEN+"Mở hết"}</button>`:""}${canEdit()?`<button class="btn org icon" id="ntAdd" aria-label="Ghi chú mới">${IC.plus}</button>`:""}</div><div class="nt-list" ${CAL.openGrp.has("nt")?'data-open="1"':""}>${notesHTML()}</div></aside></div>`;
   bindTop();this.bind();
  },
  refresh(){this.render()},
@@ -77,6 +80,8 @@ PAGES.cal={
    if(t.closest("#ntAdd"))return noteModal(null);
    const nt=t.closest("[data-note]");if(nt)return noteModal(DB.notes.find(x=>x.id===nt.dataset.note));
    if(t.id==="tgDone"){CAL.showDone=!CAL.showDone;return this.render()}
+   const gx=t.closest("[data-gx]");if(gx){const g=gx.dataset.gx,op=!CAL.openGrp.has(g);if(g==="nt"){CAL.openNotes=op;if(op)CAL.openGrp.add(g);else CAL.openGrp.delete(g);return this.refresh()}
+    const ids=CAL.grpIds[g]||[];if(op)CAL.openGrp.add(g);else CAL.openGrp.delete(g);DB.tasks.filter(x=>ids.includes(x.id)&&(x.sub||[]).length).forEach(x=>{if(op)CAL.openSub.add(x.id);else CAL.openSub.delete(x.id)});return this.refresh()}
    const sx=t.closest("[data-sx]");if(sx){const id=sx.dataset.sx;if(CAL.openSub.has(id))CAL.openSub.delete(id);else CAL.openSub.add(id);return this.refresh()}
    const sb=t.closest("[data-sub]");if(sb){const[id,i]=sb.dataset.sub.split(":"),k=DB.tasks.find(x=>x.id===id);if(!k||!k.sub[+i])return;const m=subToggle(k,+i,sb.checked);commit();if(m)toast(m);return}
    const dn=t.closest("[data-done]");if(dn){const k=DB.tasks.find(x=>x.id===dn.dataset.done);k.done=dn.checked;if((k.sub||[]).length){if(k.done)k.sub.forEach(s=>s.done=true);k.pct=k.done?100:subPct(k)}else if(k.done)k.pct=100;else if(+k.pct===100)k.pct=90;commit();return toast(k.done?"Đã hoàn thành: "+k.title:"Mở lại: "+k.title)}
@@ -89,7 +94,7 @@ PAGES.cal={
 };
 /* Checklist & Ghi chú: mỗi nhóm hiện tối đa 3 mục, dư thì cuộn trong nhóm; desktop: khung bên phải cao bằng bảng lịch */
 function capList(l){const it=[...l.children].filter(x=>x.matches(".ck-i,.nt-i"));l.classList.remove("capped","atend");l.style.maxHeight="";l.onscroll=null;
- if(it.length<=3)return;const h=it[2].offsetTop+it[2].offsetHeight;l.style.maxHeight=(h+1)+"px";l.classList.add("capped");
+ if(it.length<=3||l.dataset.open==="1")return;const h=it[2].offsetTop+it[2].offsetHeight;l.style.maxHeight=(h+1)+"px";l.classList.add("capped");
  const end=()=>l.classList.toggle("atend",l.scrollTop+l.clientHeight>=l.scrollHeight-2);l.onscroll=end;end()}
 function calSide(){$$("#clist .rgl, .calside .nt-list").forEach(capList)}
 function calSideFit(){const as=$(".calw>aside"),sec=$(".calw>section");if(!as||!sec)return;const side=as.offsetTop<sec.offsetTop+20;as.classList.toggle("fit",side);as.style.height=side?sec.offsetHeight+"px":""}

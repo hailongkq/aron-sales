@@ -6,7 +6,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Tên app: "∆R🅞N [CRM] Tool" (02/12/2026, thay "[Sales x Account] Management"; bản 1.0.41–1.0.42 là "∆R🅞N [CRM]"). Tab trình duyệt, tên khi cài app (manifest), tên trên màn hình iPhone: "∆R🅞N [CRM] Tool" (giữ ký tự đặc biệt). Dưới logo ARON (menu trái, màn đăng nhập) ghi "[CRM] Tool". PDF / Word / email / file lịch dùng "ARON [CRM] Tool" (font có thể không có ký tự 🅞). Icon app: logo ARON trên nền navy. Màu nhận diện ARON: navy `#221E5F`, cam `#F4811F`.
 - "Made by Khổng Long" chỉ hiện trong Dữ liệu & Cài đặt. Không hiện ở màn đăng nhập và các màn hình khác trong app.
 - Menu trái: dưới logo ARON là tên app "[CRM] Tool": chữ đậm (19px, 700), màu cam, glow nhẹ (nhịp chậm), giãn chữ cho bề ngang bằng đúng logo ARON. Không dùng chữ mảnh (anh thấy kỳ). Màn đăng nhập cùng màu / glow, cỡ 28px.
-- Số phiên bản (vd v1.0.56) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
+- Số phiên bản (vd v1.0.57) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
 - Menu trái desktop:
   - Giao diện: switch Desktop/Mobile (xám = Desktop, cam = Mobile), icon đầu dòng đổi theo lựa chọn. Mặc định Tự động.
   - Hiển thị: switch có icon. Sáng = mặt trời cam, tối = trăng khuyết xám nhạt.
@@ -27,6 +27,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Checklist: mỗi việc chưa xong có thanh tiến độ kéo nhanh, nấc 10%. Kéo tới 100% = hoàn thành; tick hoàn thành = 100%, bỏ tick lúc 100% về 90%. Form công việc cũng có thanh "Tiến độ".
 - Việc có mục con (Checklist con):
   - Dòng việc ở Checklist ghi "1/3 mục con" (bấm để mở / ẩn danh sách mục con, tick ngay tại đó). Chip trên lịch tháng / tuần có số "1/3".
+  - Mỗi dải nhóm (Quá hạn, Hôm nay, 7 ngày tới, Sau đó, Chưa hẹn ngày, Đã xong) và khung Ghi chú có nút riêng tự đổi "Mở hết" / "Thu gọn": Mở hết = hiện đủ mọi việc của nhóm (bỏ giới hạn 3) + mở mục con các việc trong nhóm; Thu gọn = về 3 việc, đóng mục con. Không dùng 1 nút chung cho cả Checklist. Nút chỉ hiện khi nhóm có hơn 3 việc hoặc có việc có mục con.
   - Tiến độ tự tính theo mục con (2 mục, tick 1 = 50%); thanh kéo khóa, ghi "theo mục con 1/2". Tick đủ hết mục con = việc hoàn thành; bỏ tick 1 mục của việc đã xong = mở lại.
   - Tick hoàn thành việc chính = tick hết mục con. Bỏ tick việc chính không đổi mục con.
   - Form công việc: đổi thứ tự mục con bằng nút ↑ ↓ trên mỗi dòng (bấm liên tiếp được), hoặc kéo tay nắm 6 chấm ở đầu dòng (dòng đi theo tay, chuột và cảm ứng; tay nắm đang chọn thì phím ↑ ↓ cũng đổi được). Chỉ hiện nút / tay nắm khi có từ 2 mục.
