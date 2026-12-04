@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 03/12/2026, bản 1.0.52. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 04/12/2026, bản 1.0.53. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -101,3 +101,4 @@ Cập nhật: 03/12/2026, bản 1.0.52. Sửa tính năng nào thì cập nhật
 - 1.0.50 (03/12): form công việc: kéo thả đổi thứ tự mục con (chuột + cảm ứng, phím ↑ ↓).
 - 1.0.51 (03/12): Checklist công việc: tiêu đề nhóm thành dải màu riêng (Quá hạn đỏ, Hôm nay navy, 7 ngày tới xanh dương, Sau đó xám, Đã xong xanh lá) để không lẫn thành 1 danh sách.
 - 1.0.52 (03/12): Checklist: mã khách hàng ở dòng phụ thành nhãn nhẹ (nền navy nhạt, chữ đậm vừa).
+- 1.0.53 (04/12): mục con: nút dời lên / xuống, kéo thả mượt (dòng đi theo tay), Enter thêm mục mới ngay dưới, Backspace ở dòng trống xóa dòng; ô mục con tự giãn khi chữ dài. Checklist gọn hơn: đường kẻ mảnh giữa các việc, thanh tiến độ mảnh.

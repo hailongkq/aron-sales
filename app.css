@@ -1025,3 +1025,32 @@ a.btn{text-decoration:none}
 .ck-i .t .cka{display:inline-block;padding:0 6px;border-radius:5px;background:var(--pris);color:var(--pri);font-size:11.5px;font-weight:600;line-height:1.6;letter-spacing:.02em;vertical-align:baseline}
 .ck-i.done .t .cka{opacity:.6}
 .ck-i .t .cksw{white-space:nowrap;margin-left:4px}
+/* nút dời lên / xuống mục con; dòng đang kéo đi theo tay */
+.smv{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:28px;padding:0;margin:0 -3px;border:0;background:none;color:var(--mute);border-radius:6px;cursor:pointer}
+.smv:hover,.smv:focus-visible{background:var(--sunk);color:var(--ink);outline:none}
+.smv:disabled{opacity:.28;cursor:default;background:none}
+#subs .ck-i.sdrag{transition:none;will-change:transform;cursor:grabbing}
+#subs .ck-i.sdrag *{cursor:grabbing}
+/* ô mục con: chữ dài tự xuống dòng, ô tự giãn cao */
+#subs .stx{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;line-height:1.4;resize:none;overflow:hidden;min-height:34px;display:block}
+#subs .stx:focus{outline:none;border-color:var(--org)}
+/* Checklist công việc gọn (danh sách có thể rất dài): đường kẻ mảnh giữa các việc, đệm nhỏ, thanh tiến độ mảnh */
+.cl-list .ck-i{padding:6px 8px;gap:9px;border-radius:0}
+.cl-list .ck-i+.ck-i{border-top:1px solid var(--line2)}
+.cl-list .ck-i.p-hi{border-radius:0}
+.cl-list .ck-i input[type=checkbox]{margin-top:2px;width:16px;height:16px}
+.cl-list .ck-i .t b{font-size:13.5px;line-height:1.32}
+.cl-list .ck-i .t>span{display:block;margin-top:1px;font-size:11.5px;line-height:1.4}
+.cl-list .ck-i .t .cka{font-size:11px;line-height:1.45;padding:0 5px}
+.cl-list .cks{font-size:11.5px}
+.cl-list .ckp{margin-top:3px;gap:6px}
+.cl-list .ckp input[type=range]{height:14px}
+.cl-list .ckp input[type=range]::-webkit-slider-runnable-track{height:4px}
+.cl-list .ckp input[type=range]::-moz-range-track{height:4px}
+.cl-list .ckp input[type=range]::-webkit-slider-thumb{width:13px;height:13px;margin-top:-4.5px;border-width:2px}
+.cl-list .ckp input[type=range]::-moz-range-thumb{width:10px;height:10px}
+.cl-list .ckp.ro i{height:4px}
+.cl-list .ckp output{font-size:11px;min-width:30px}
+.cl-list .cksl{margin:4px 0 1px}
+.cl-list .cksi{font-size:12.5px;padding:1px 0}
+@media (pointer:coarse){.cl-list .ckp input[type=range]{height:22px}.cl-list .ckp input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px}}

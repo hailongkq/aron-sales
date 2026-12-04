@@ -3,6 +3,7 @@
 const CAL={view:lsGet("aron_calv")||"month",cur:TODAY,sys:lsGet("aron_calsys")!=="0",showDone:false,openSub:new Set()};
 const H0=7,H1=21,HH=44;
 const scopeTasks=()=>DB.tasks.filter(t=>UI.acc==="ALL"||t.accountId===UI.acc).filter(t=>qHit(t.title+" "+(t.location||"")+" "+(t.notes||"")+" "+(t.accountId||"")));
+const IC_MUP=S('<path d="M12 19V5"/><path d="m6.5 10.5 5.5-5.5 5.5 5.5"/>',14),IC_MDN=S('<path d="M12 5v14"/><path d="m6.5 13.5 5.5 5.5 5.5-5.5"/>',14);
 const IC_GRIP=S('<circle cx="9" cy="6" r=".9"/><circle cx="15" cy="6" r=".9"/><circle cx="9" cy="12" r=".9"/><circle cx="15" cy="12" r=".9"/><circle cx="9" cy="18" r=".9"/><circle cx="15" cy="18" r=".9"/>',16);
 /* tiến độ theo mục con: có checklist con thì % = số mục xong / tổng số mục; tick đủ hết = hoàn thành */
 const subPct=t=>{const L=t.sub||[];return L.length?Math.round(L.filter(s=>s.done).length/L.length*100):null};
@@ -168,18 +169,26 @@ function taskDrawer(t0,preset){
  /* thứ tự hiện tại trên màn hình, giữ cả dòng chưa gõ chữ (dùng khi kéo thả) */
  const readRows=()=>[...F.querySelectorAll("#subs .ck-i")].map(r=>({t:r.querySelector("[data-st]").value,done:r.querySelector("[data-sd]").checked}));
  const readSub=()=>[...F.querySelectorAll("#subs .ck-i")].map(r=>({t:r.querySelector("[data-st]").value.trim(),done:r.querySelector("[data-sd]").checked})).filter(x=>x.t);
- const drawSub=()=>{setTimeout(()=>syncP(false),0);$("#subs").innerHTML=t.sub.map((s,i)=>`<div class="ck-i" style="padding:4px 0">${ro||t.sub.length<2?"":`<button type="button" class="sgrip" data-sg="${i}" aria-label="Kéo hoặc bấm phím mũi tên lên / xuống để đổi thứ tự" title="Kéo để đổi thứ tự">${IC_GRIP}</button>`}<input type="checkbox" data-sd ${s.done?"checked":""} ${dis}><input data-st value="${esc(s.t)}" style="flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)" ${dis}>${ro?"":`<button class="btn ghost sm" data-srm="${i}" type="button">${IC.x}</button>`}</div>`).join("")||'<div class="rnone" style="padding-left:0">Chưa có mục nào.</div>'};drawSub();
+ const fitSt=el=>{el.style.height="auto";el.style.height=(el.scrollHeight+2)+"px"};
+ const drawSub=()=>{setTimeout(()=>{syncP(false);$$("#subs [data-st]").forEach(fitSt)},0);$("#subs").innerHTML=t.sub.map((s,i)=>`<div class="ck-i" style="padding:4px 0">${ro||t.sub.length<2?"":`<button type="button" class="sgrip" data-sg="${i}" aria-label="Kéo hoặc bấm phím mũi tên lên / xuống để đổi thứ tự" title="Kéo để đổi thứ tự">${IC_GRIP}</button>`}<input type="checkbox" data-sd ${s.done?"checked":""} ${dis}><textarea data-st rows="1" enterkeyhint="next" class="stx" aria-label="Mục con ${i+1}" ${dis}>${esc(s.t)}</textarea>${ro||t.sub.length<2?"":`<button type="button" class="smv" data-mv="${i}:-1" ${i?"":"disabled"} aria-label="Dời lên" title="Dời lên">${IC_MUP}</button><button type="button" class="smv" data-mv="${i}:1" ${i<t.sub.length-1?"":"disabled"} aria-label="Dời xuống" title="Dời xuống">${IC_MDN}</button>`}${ro?"":`<button class="btn ghost sm" data-srm="${i}" type="button" aria-label="Xóa mục">${IC.x}</button>`}</div>`).join("")||'<div class="rnone" style="padding-left:0">Chưa có mục nào.</div>'};drawSub();
  const sa=$("#sadd");if(sa)sa.onclick=()=>{t.sub=readSub();t.sub.push({t:"",done:false});drawSub();const ins=F.querySelectorAll("#subs [data-st]");ins[ins.length-1].focus()};
- $("#subs").onclick=e=>{const b=e.target.closest("[data-srm]");if(b){t.sub=readSub();t.sub.splice(+b.dataset.srm,1);drawSub()}};
+ $("#subs").onclick=e=>{const b=e.target.closest("[data-srm]");if(b){t.sub=readSub();t.sub.splice(+b.dataset.srm,1);drawSub();return}
+  const m=e.target.closest("[data-mv]");if(m&&!ro){const[i,dir]=m.dataset.mv.split(":").map(Number),j=i+dir,L=readRows();if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];t.sub=L;drawSub();const box=$("#subs"),nb=box.querySelector(`[data-mv="${j}:${dir}"]`);(nb&&!nb.disabled?nb:box.querySelector(`[data-mv="${j}:${-dir}"]`)||box).focus({preventScroll:true})}};
  $("#subs").addEventListener("change",e=>{if(e.target.matches("[data-sd]"))syncP(true)});
  /* kéo thả đổi thứ tự mục con (chuột + cảm ứng); tay nắm đang chọn thì phím ↑ ↓ cũng đổi được */
  $("#subs").addEventListener("pointerdown",e=>{const h=e.target.closest("[data-sg]");if(!h||ro||e.button>0)return;e.preventDefault();const box=$("#subs"),row=h.closest(".ck-i");
-  row.classList.add("sdrag");
-  const mv=ev=>{const y=ev.clientY,rest=[...box.querySelectorAll(".ck-i")].filter(r=>r!==row),bef=rest.find(r=>{const b=r.getBoundingClientRect();return y<b.top+b.height/2});if(bef){if(row.nextElementSibling!==bef)box.insertBefore(row,bef)}else if(box.lastElementChild!==row)box.appendChild(row)};
-  const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);row.classList.remove("sdrag");const L=readRows(),k=[...box.querySelectorAll(".ck-i")].indexOf(row);t.sub=L;drawSub();const g=box.querySelectorAll("[data-sg]")[k];if(g)g.focus({preventScroll:true})};
+  row.classList.add("sdrag");let y0=e.clientY,y=y0,raf=0;
+  const step=()=>{raf=0;for(let g=0;g<50;g++){const dy=y-y0,pv=row.previousElementSibling,nx=row.nextElementSibling,t0=row.offsetTop;
+    if(dy<0&&pv&&-dy>pv.offsetHeight/2){box.insertBefore(row,pv);y0-=t0-row.offsetTop}else if(dy>0&&nx&&dy>nx.offsetHeight/2){box.insertBefore(nx,row);y0+=row.offsetTop-t0}else break}
+   row.style.transform=`translateY(${y-y0}px)`};
+  const mv=ev=>{y=ev.clientY;if(!raf)raf=requestAnimationFrame(step)};
+  const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);if(raf)cancelAnimationFrame(raf);row.style.transform="";row.classList.remove("sdrag");const L=readRows(),k=[...box.querySelectorAll(".ck-i")].indexOf(row);t.sub=L;drawSub();const g=box.querySelectorAll("[data-sg]")[k];if(g)g.focus({preventScroll:true})};
   document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)});
  $("#subs").addEventListener("keydown",e=>{const h=e.target.closest("[data-sg]");if(!h||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();const i=+h.dataset.sg,j=i+(e.key==="ArrowUp"?-1:1),L=readRows();if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];t.sub=L;drawSub();const g=$("#subs").querySelectorAll("[data-sg]")[j];if(g)g.focus()});
- $("#subs").addEventListener("input",e=>{if(e.target.matches("[data-st]"))syncP(false)});
+ $("#subs").addEventListener("input",e=>{if(e.target.matches("[data-st]")){fitSt(e.target);syncP(false)}});
+ $("#subs").addEventListener("keydown",e=>{const st=e.target.closest("[data-st]");if(!st||ro||e.isComposing)return;const rows=[...$("#subs").querySelectorAll(".ck-i")],i=rows.indexOf(st.closest(".ck-i"));
+  if(e.key==="Enter"){e.preventDefault();if(!st.value.trim())return;const L=readRows();L.splice(i+1,0,{t:"",done:false});t.sub=L;drawSub();const ins=$("#subs").querySelectorAll("[data-st]");if(ins[i+1])ins[i+1].focus()}
+  else if(e.key==="Backspace"&&!st.value&&rows.length>1&&!rows[i].querySelector("[data-sd]").checked){e.preventDefault();const L=readRows();L.splice(i,1);t.sub=L;drawSub();const p=$("#subs").querySelectorAll("[data-st]")[Math.max(0,i-1)];if(p){p.focus();const n=p.value.length;p.setSelectionRange(n,n)}}});
  v("accountId").onchange=e=>{v("docId").innerHTML='<option value="">(không)</option>'+docsOf(e.target.value).map(d=>`<option value="${d.id}">${esc(d.code||d.name)}</option>`).join("")};
  const read=()=>({type:t.type,title:v("title").value.trim(),date:v("date").value,time:v("time").value,dur:+v("dur").value||30,location:v("location").value.trim(),attendees:v("attendees").value.trim(),accountId:v("accountId").value,docId:v("docId").value,prio:v("prio").value,...(()=>{const L=readSub(),dn=v("done").checked||(!L.length&&+v("pct").value===100);return{done:dn,pct:dn?100:L.length?subPct({sub:L}):+v("pct").value,sub:L}})(),notes:v("notes").value.trim()});
  $("#dx").onclick=closeDrawer;
