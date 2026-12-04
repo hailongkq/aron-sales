@@ -1013,13 +1013,13 @@ a.btn{text-decoration:none}
 .sgrip:active{cursor:grabbing}
 #subs .ck-i.sdrag{background:var(--surface);box-shadow:var(--shadow);border-radius:10px;position:relative;z-index:2}
 /* Checklist công việc: mỗi nhóm (Quá hạn / Hôm nay / 7 ngày tới…) là 1 dải màu riêng, cách nhóm trên rõ ràng */
-.cl-list .rg{align-items:center;gap:8px;margin:16px 0 6px;padding:7px 8px 7px 12px;border-radius:9px;font-size:12.5px;font-weight:700;letter-spacing:.01em;background:var(--sunk);color:var(--mute);box-shadow:inset 3px 0 0 var(--faint)}
+.cl-list .rg{align-items:center;gap:8px;margin:16px 0 6px;padding:7px 8px 7px 12px;border-radius:9px;font-size:12.5px;font-weight:700;letter-spacing:.01em;background:var(--sunk);color:var(--mute)}
 .cl-list>.rg:first-child{margin-top:6px}
 .cl-list .rg .rgn{min-width:22px;padding:1px 8px;border-radius:99px;background:var(--surface);color:inherit;font-size:11.5px;text-align:center}
-.cl-list .rg.g-od{background:var(--reds);color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
-.cl-list .rg.g-td{background:var(--pris);color:var(--pri);box-shadow:inset 3px 0 0 var(--pri)}
-.cl-list .rg.g-wk{background:var(--blues);color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
-.cl-list .rg.g-dn{background:var(--greens);color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
+.cl-list .rg.g-od{background:var(--reds);color:var(--red)}
+.cl-list .rg.g-td{background:var(--pris);color:var(--pri)}
+.cl-list .rg.g-wk{background:var(--blues);color:var(--blue)}
+.cl-list .rg.g-dn{background:var(--greens);color:var(--green)}
 .cl-list .rg .btn{margin-left:auto}
 /* mã khách hàng ở dòng phụ của việc: nhãn nhẹ để lướt là biết của công ty nào */
 .ck-i .t .cka{display:inline-block;padding:0 6px;border-radius:5px;background:var(--pris);color:var(--pri);font-size:11.5px;font-weight:600;line-height:1.6;letter-spacing:.02em;vertical-align:baseline}
@@ -1071,3 +1071,7 @@ a.btn{text-decoration:none}
 .calside .nt-i{padding:7px 8px}
 .calside .nt-i b{font-size:13px}
 .calside .nt-i p{font-size:12px;-webkit-line-clamp:2}
+/* không vẽ vạch màu bên trái trên khung bo góc (bị cong thành hình "("): vạch nhấn luôn thẳng, cạnh trái vuông */
+.row.hl{border-top-left-radius:0;border-bottom-left-radius:0}
+.ch.p-hi{border-top-left-radius:0;border-bottom-left-radius:0}
+.ck-i.p-hi{border-top-left-radius:0;border-bottom-left-radius:0}

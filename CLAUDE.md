@@ -27,7 +27,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=55`, `aron-v55`, `1.0.54` (manifest.json trong index.html cũng mang `?v=`).
+- Hiện tại: `?v=56`, `aron-v56`, `1.0.55` (manifest.json trong index.html cũng mang `?v=`).
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -98,6 +98,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   - Không dùng 2 icon cùng dáng cho 2 nghĩa khác nhau (đã rà ở 1.0.39): file đính kèm = kẹp giấy (khác icon loại văn bản), Nạp dữ liệu mẫu = bình thí nghiệm (khác Xuất lịch = mũi tên tải), Xuất báo cáo = biểu đồ cột (khác icon văn bản), trạng thái không dùng bút chì trơn (nút Sửa) hay X trơn (nút Đóng).
 - Chữ trên UI: tiếng Việt, ngắn. Không đưa gợi ý áp đặt (kiểu "4 kỳ theo quý"). Mô tả chỉ nói chức năng.
 - Chữ gợi ý / ví dụ trong ô nhập không dùng tên công ty khách hàng (BGPVN…); dùng "ARON".
+- Không vẽ vạch màu bên trái trên khung bo góc (bị cong thành hình "(", anh thấy xấu). Muốn nhấn: dùng nền màu, hoặc vạch thẳng với cạnh trái vuông.
 - Chi tiết các quyết định UI anh đã chốt: @docs/decisions.md
 
 ## Supabase và bảo mật
