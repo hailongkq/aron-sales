@@ -1054,3 +1054,20 @@ a.btn{text-decoration:none}
 .cl-list .cksl{margin:4px 0 1px}
 .cl-list .cksi{font-size:12.5px;padding:1px 0}
 @media (pointer:coarse){.cl-list .ckp input[type=range]{height:22px}.cl-list .ckp input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px}}
+/* khung Checklist & Ghi chú: nhóm tối đa 3 mục rồi cuộn trong nhóm; desktop cao bằng bảng lịch */
+.cl-list .rgl,.calside .nt-list{position:relative}
+.cl-list .rgl.capped,.calside .nt-list.capped{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
+.cl-list .rgl.capped.atend,.calside .nt-list.capped.atend{-webkit-mask-image:none;mask-image:none}
+.calside .nt-list{padding:2px 8px 8px}
+.calside.fit{display:flex;flex-direction:column;align-items:stretch}
+.calside.fit>.ph{flex:none}
+.calside.fit>.cl-list{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.calside.fit>.nt-list{flex:none}
+.calside>.ph{padding-top:12px;padding-bottom:12px}
+.calside .ph h2{font-size:15px}
+.cl-list .ck-i .t b{font-size:13px}
+.cl-list .ck-i .t>span{font-size:11px}
+.cl-list .rg{font-size:12px;padding:6px 8px 6px 11px;margin:12px 0 4px}
+.calside .nt-i{padding:7px 8px}
+.calside .nt-i b{font-size:13px}
+.calside .nt-i p{font-size:12px;-webkit-line-clamp:2}
