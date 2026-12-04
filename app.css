@@ -1077,6 +1077,7 @@ a.btn{text-decoration:none}
 .ck-i.p-hi{border-top-left-radius:0;border-bottom-left-radius:0}
 /* kho dữ liệu riêng: admin chọn kho đang xem; dải báo khi đang xem kho người khác */
 .vbar{position:relative;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 24px 0;padding:9px 12px 9px 14px;border-radius:10px;background:var(--ambs);color:var(--amber);font-size:13px;line-height:1.4}
+.vbar[hidden]{display:none}
 .vbar b{color:inherit;font-weight:700}
 .vbar .btn{margin-left:auto}
 .vsm{min-width:250px;max-width:340px}

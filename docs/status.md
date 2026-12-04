@@ -1,6 +1,6 @@
 # Trạng thái chức năng hiện tại
 
-Cập nhật: 04/12/2026, bản 1.0.57. Sửa tính năng nào thì cập nhật mục đó.
+Cập nhật: 04/12/2026, bản 1.0.58. Sửa tính năng nào thì cập nhật mục đó.
 
 ## Khung chung
 - Menu trái desktop: Quản lý Accounts · Quản lý Sales · Danh bạ · Lịch & Ghi chú (badge việc quá hạn) · Log tác vụ. Dưới: Dữ liệu & Cài đặt, switch Giao diện, switch Sáng/Tối, trạng thái lưu.
@@ -106,3 +106,4 @@ Cập nhật: 04/12/2026, bản 1.0.57. Sửa tính năng nào thì cập nhật
 - 1.0.55 (04/12): bỏ vạch trái cong hình "(" ở dải tiêu đề nhóm Checklist; chip ưu tiên cao, dòng đang làm nổi: vạch thẳng, cạnh trái vuông.
 - 1.0.56 (04/12): dữ liệu riêng từng thành viên (RLS theo kho `aron_store`, file theo thư mục `u/<uid>/`); admin chọn xem từng kho hoặc Tất cả (chỉ xem); bỏ quyền Chỉ xem. Migration `20261204100000_aron_store_per_user.sql`, backup trước khi đổi: `aron_store_history` số 18.
 - 1.0.57 (04/12): Checklist công việc & Ghi chú: mỗi nhóm có nút Mở hết / Thu gọn riêng (hiện đủ việc + mở mục con / về 3 việc).
+- 1.0.58 (04/12): sửa dải báo "đang xem dữ liệu người khác" hiện trống (màu vàng) khi đang xem dữ liệu của mình.
