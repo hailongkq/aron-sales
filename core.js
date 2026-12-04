@@ -238,11 +238,11 @@ function normalize(db){
 
 /* ===== storage: local / file (OneDrive folder) / supabase ===== */
 const LKEY="aron_sales_v2",CFG=window.ARON_CONFIG||{},SUPA=!!(CFG.supabaseUrl&&CFG.supabaseKey);
-const Store={mode:SUPA?"supabase":"local",status:"",msg:"Chỉ lưu trong trình duyệt",fileHandle:null,remoteAt:null,sb:null,user:null,role:"edit",timer:null};
+const Store={mode:SUPA?"supabase":"local",status:"",msg:"Chỉ lưu trong trình duyệt",fileHandle:null,remoteAt:null,sb:null,user:null,role:"edit",timer:null,sid:null,own:null,sOwner:null,viewAll:false,rows:[],mem:[],about:null};
 function setSync(s,msg){Store.status=s;if(msg!=null)Store.msg=msg;$$(".syncdot").forEach(el=>{el.className="dot syncdot "+(s||"")});$$(".synctx").forEach(el=>{el.textContent=Store.msg;el.title=Store.msg})}
 const saveLocal=()=>lsSet(LKEY,JSON.stringify(DB));
 function commit(){saveLocal();render();schedulePush()}
-function schedulePush(){clearTimeout(Store.timer);if(Store.mode==="supabase"||Store.fileHandle){setSync("busy","Đang lưu…");Store.timer=setTimeout(pushNow,700)}}
+function schedulePush(){if(Store.viewAll)return;clearTimeout(Store.timer);if(Store.mode==="supabase"||Store.fileHandle){setSync("busy","Đang lưu…");Store.timer=setTimeout(pushNow,700)}}
 async function pushNow(){try{if(Store.mode==="supabase")await supaPush();else if(Store.fileHandle)await filePush();setSync("ok","Đã lưu "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}));return true}catch(e){console.error(e);if(/ARON_CONFIRM_REQUIRED/.test(e.message||"")){toast("Xóa account cần xác nhận qua email đăng nhập. Đã tải lại dữ liệu trên server.",5000);try{await supaPull();render()}catch(_){}return false}setSync("err","Lỗi lưu: "+(e.message||e));toast("Chưa lưu được: "+(e.message||e),4000);return false}}
 const fsOK="showOpenFilePicker" in window;
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("aron",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -262,10 +262,50 @@ async function supaInit(){
  const{data:m}=await Store.sb.from("aron_members").select("role,is_admin,name,locked_at").eq("email",(session.user.email||"").toLowerCase()).maybeSingle();
  if(m&&m.locked_at){renderLogin("Tài khoản "+session.user.email+" đang bị khóa do nhập sai mã xác nhận quá 3 lần. Liên hệ quản trị viên để mở lại.");return false}
  if(!m){renderLogin("Email "+session.user.email+" chưa được cấp quyền. Nhờ chủ tài khoản thêm email này vào danh sách thành viên.");return false}
- Store.role=m.role==="view"?"view":"edit";Store.isAdmin=!!m.is_admin;Store.name=m.name||"";await supaPull();return true;
+ Store.role=m.role==="view"?"view":"edit";Store.isAdmin=!!m.is_admin;Store.name=m.name||"";
+ Store.own=(session.user.email||"").toLowerCase()===MASTER?"main":"u:"+session.user.id;Store.sid=Store.own;Store.sOwner=session.user.id;
+ Store.sb.rpc("aron_about").then(({data})=>{if(data)Store.about=data}).catch(()=>{});
+ await supaPull();return true;
 }
-async function supaPull(){setSync("busy","Đang tải…");const{data,error}=await Store.sb.from("aron_store").select("data,updated_at").eq("id","main").maybeSingle();if(error)throw error;if(data){DB=normalize(data.data);Store.remoteAt=data.updated_at}else{DB=normalize({});Store.remoteAt=null;if(Store.role==="edit")await supaPush()}saveLocal();setSync("ok","Đã đồng bộ")}
-async function supaPush(){if(Store.role!=="edit")throw new Error("tài khoản chỉ có quyền xem");const now=new Date().toISOString();if(!Store.remoteAt){const{error}=await Store.sb.from("aron_store").insert({id:"main",data:DB,updated_at:now});if(error)throw error;Store.remoteAt=now;return}const{data,error}=await Store.sb.from("aron_store").update({data:DB,updated_at:now}).eq("id","main").eq("updated_at",Store.remoteAt).select("updated_at");if(error)throw error;if(!data||!data.length){toast("Có người vừa cập nhật dữ liệu. Đã tải bản mới nhất, anh kiểm tra lại thay đổi vừa rồi.",5000);await supaPull();render();return}Store.remoteAt=data[0].updated_at}
+async function supaPull(){setSync("busy","Đang tải…");const{data,error}=await Store.sb.from("aron_store").select("data,updated_at").eq("id",Store.sid).maybeSingle();if(error)throw error;if(data){DB=normalize(data.data);Store.remoteAt=data.updated_at}else{DB=normalize({});Store.remoteAt=null;if(Store.role==="edit"&&Store.sid===Store.own)await supaPush()}saveLocal();setSync("ok","Đã đồng bộ")}
+async function supaPush(){if(Store.role!=="edit")throw new Error("tài khoản chỉ có quyền xem");if(Store.viewAll)throw new Error("đang xem tất cả thành viên, chỉ xem");const now=new Date().toISOString();
+ if(!Store.remoteAt){if(Store.sid!==Store.own)throw new Error("kho này chưa có dữ liệu");const row={id:Store.sid,data:DB,updated_at:now};if(Store.sid!=="main"){row.owner=Store.user.id;row.owner_email=(Store.user.email||"").toLowerCase()}const{error}=await Store.sb.from("aron_store").insert(row);if(error)throw error;Store.remoteAt=now;return}
+ const{data,error}=await Store.sb.from("aron_store").update({data:DB,updated_at:now}).eq("id",Store.sid).eq("updated_at",Store.remoteAt).select("updated_at");if(error)throw error;if(!data||!data.length){toast("Có người vừa cập nhật dữ liệu. Đã tải bản mới nhất, anh kiểm tra lại thay đổi vừa rồi.",5000);await supaPull();render();return}Store.remoteAt=data[0].updated_at}
+/* ===== kho dữ liệu riêng từng thành viên (từ 1.0.56) =====
+   'main' = kho của master; thành viên khác: 'u:<uid>'. Thành viên chỉ thấy kho của mình (chặn ở server).
+   Admin: chọn xem / sửa kho của từng người, hoặc "Tất cả thành viên" (gộp, chỉ xem). */
+const IC_WHO=S('<circle cx="9.5" cy="8" r="3.3"/><path d="M3.5 19.5c.7-3.4 3-5.3 6-5.3s5.3 1.9 6 5.3"/><path d="m16.5 9 2.5 2.5 2.5-2.5"/>',16);
+const memShort=e=>{e=(e||"").toLowerCase();const m=(Store.mem||[]).find(x=>x.email===e);return(((m&&m.name)||e.split("@")[0]||"").split(" - ")[0]).trim()};
+const storeName=id=>{if(id==="ALL")return"Tất cả thành viên";if(id===Store.own)return"Của tôi";const r=(Store.rows||[]).find(x=>x.id===id);return r?memShort(r.owner_email):String(id||"")};
+const filePre=()=>Store.sid&&Store.sid!=="main"?`u/${Store.sOwner||Store.user.id}/`:"";
+async function loadStores(){const[a,b]=await Promise.all([Store.sb.from("aron_store").select("id,owner,owner_email,updated_at").not("owner","is",null),Store.sb.from("aron_members").select("email,name,is_admin,locked_at").order("created_at")]);if(a.error)throw a.error;Store.rows=a.data||[];Store.mem=b.data||[]}
+async function loadAllStores(){const{data,error}=await Store.sb.from("aron_store").select("id,owner,owner_email,data").not("owner","is",null);if(error)throw error;
+ const rows=(data||[]).sort((x,y)=>x.id===Store.own?-1:y.id===Store.own?1:String(x.owner_email).localeCompare(String(y.owner_email))),multi=rows.length>1,out=normalize({}),used=new Set();
+ const mine=rows.find(r=>r.id===Store.own);if(mine)out.settings=normalize(mine.data).settings;
+ rows.forEach(r=>{const d=normalize(r.data),me=r.id===Store.own,lb=memShort(r.owner_email),tg=s=>multi&&!me?`[${lb}] ${s||""}`:(s||""),map={};
+  d.accounts.forEach(a=>{let id=a.id,n=2;while(used.has(fold(id)))id=a.id+"-"+(n++);used.add(fold(id));map[a.id]=id;a.id=id;if(multi&&!me)a.name=(a.name||"")+" · "+lb;out.accounts.push(a)});
+  const fx=x=>{if(x.accountId&&map[x.accountId])x.accountId=map[x.accountId];return x};
+  d.docs.forEach(x=>out.docs.push(fx(x)));
+  d.tasks.forEach(x=>{fx(x);x.title=tg(x.title);out.tasks.push(x)});
+  d.opps.forEach(x=>{fx(x);x.title=tg(x.title);out.opps.push(x)});
+  d.logs.forEach(x=>{fx(x);x.desc=tg(x.desc);out.logs.push(x)});
+  d.notes.forEach(x=>{x.title=tg(x.title);out.notes.push(x)})});
+ DB=out;Store.remoteAt=null}
+async function viewStore(t){hidePop();if(Store.status==="busy"&&!Store.viewAll){clearTimeout(Store.timer);if(!(await pushNow()))return}
+ closeDrawer();closeModal();setSync("busy","Đang tải…");
+ try{if(t==="ALL"){Store.viewAll=true;Store.sid=null;await loadAllStores();setSync("ok","Đang xem tất cả, chỉ xem")}
+  else{Store.viewAll=false;Store.sid=t;const r=(Store.rows||[]).find(x=>x.id===t);Store.sOwner=r?r.owner:Store.user.id;await supaPull()}}
+ catch(e){toast("Không tải được: "+(e.message||e),5000);Store.viewAll=false;Store.sid=Store.own;Store.sOwner=Store.user.id;await supaPull()}
+ UI.acc="ALL";UI.q="";$("#app").innerHTML="";render();toast(Store.viewAll?"Đang xem tất cả thành viên (chỉ xem)":Store.sid===Store.own?"Đang xem dữ liệu của bạn":"Đang xem dữ liệu của "+storeName(Store.sid),3000)}
+const storeItems=cur=>{const me=(Store.user.email||"").toLowerCase(),others=(Store.rows||[]).filter(r=>r.id!==Store.own),noRow=(Store.mem||[]).filter(m=>m.email!==me&&!(Store.rows||[]).some(r=>r.owner_email===m.email));
+ const it=(id,t,s,dis)=>`<button type="button" class="mi ${cur===id?"on":""}" role="menuitem" ${dis?"disabled":`data-vs="${esc(id)}"`}><span><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</span>${cur===id?S('<path d="m5 12.5 4.5 4.5L19 7.5"/>',15):""}</button>`;
+ return it(Store.own,"Của tôi",me)+others.map(r=>it(r.id,memShort(r.owner_email),`${r.owner_email} · cập nhật ${dmy(String(r.updated_at||"").slice(0,10))}`)).join("")+noRow.map(m=>it("",memShort(m.email),m.email+" · chưa có dữ liệu",true)).join("")+it("ALL","Tất cả thành viên","Gộp mọi người, chỉ xem")};
+async function storeMenu(anchor){try{await loadStores()}catch(e){return toast("Không tải được danh sách: "+(e.message||e),4000)}
+ showPop(anchor,`<div role="menu" class="vsm"><div class="vsh">Xem dữ liệu của</div>${storeItems(Store.viewAll?"ALL":Store.sid)}</div>`);
+ $$("#pop [data-vs]").forEach(b=>b.onclick=()=>viewStore(b.dataset.vs))}
+function vbarSet(){const v=$("#vbar");if(!v)return;const other=Store.mode==="supabase"&&(Store.viewAll||(!!Store.sid&&Store.sid!==Store.own));v.hidden=!other;if(!other){v.innerHTML="";return}
+ v.innerHTML=`<span>${Store.viewAll?"Đang xem <b>tất cả thành viên</b> (gộp, chỉ xem).":`Đang xem dữ liệu của <b>${esc(storeName(Store.sid))}</b>. Sửa ở đây là sửa vào kho của người này.`}</span><button type="button" class="btn sm" id="vback">Về dữ liệu của tôi</button>`;
+ $("#vback").onclick=()=>viewStore(Store.own)}
 function renderLogin(msg){
  $("#app").innerHTML=`<div class="login"><img src="logo.png" alt="ARON" style="width:120px;display:block;margin-bottom:12px"><h2 style="margin:0 0 4px">∆R🅞N [CRM] Tool</h2><p class="muted" style="margin:0 0 14px">Đăng nhập bằng email được cấp quyền.</p>${msg?`<p class="err">${esc(msg)}</p>`:""}
  <div class="f"><label for="lem">Email</label><input id="lem" type="email" autocomplete="email" placeholder="ten@aron.com.vn"></div>
@@ -282,8 +322,8 @@ function renderLogin(msg){
 /* ===== UI state & helpers ===== */
 const UI={page:lsGet("aron_page")||"flows",acc:lsGet("aron_acc")||"ALL",view:lsGet("aron_view")||"tree",year:"all",month:"all",filter:"all",q:"",open:new Set(JSON.parse(lsGet("aron_open")||"[]")),sel:null};
 const saveOpen=()=>lsSet("aron_open",JSON.stringify([...UI.open]));
-const canEdit=()=>Store.role!=="view";
-const canMail=()=>Store.mode==="supabase"?!!Store.isAdmin:canEdit();
+const canEdit=()=>Store.role!=="view"&&!Store.viewAll;
+const canMail=()=>Store.mode==="supabase"?!!Store.isAdmin&&Store.sid==="main"&&!Store.viewAll:canEdit();
 const accById=id=>DB.accounts.find(a=>a.id===id);
 /* So khớp không phân biệt dấu / hoa thường (tìm kiếm, kiểm tra trùng ID) */
 const fold=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").toLowerCase();
@@ -367,9 +407,9 @@ function shellHTML(){
  return`<div class="shell"><nav class="side" aria-label="Menu chính">${CIRC}
   <div class="logo"><img src="logo-white.png" alt="ARON"><div class="bname">[CRM] Tool</div></div>
   <div class="nav">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${l}</span>${k==="cal"?'<span class="cnt" id="navcnt" hidden></span>':""}</button>`).join("")}</div>
-  <div class="foot"><div class="nav">${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}${canMail()?`<button data-go="mail">${IC.mail}<span>Email thông báo</span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & Cài đặt</span></button><button id="nLay" role="switch" aria-checked="${effLay()==="mobile"}" aria-label="Giao diện Mobile" title="${layTitle()}">${layTrig()}</button><button id="nTheme" role="switch" aria-checked="${isDark()}" aria-label="Hiển thị tối">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span><button type="button" class="bver" data-about title="Phiên bản & tác giả">v${APP.ver}</button></div></div>
+  <div class="foot"><div class="nav">${Store.isAdmin&&Store.sb?`<button id="nView" aria-haspopup="menu" title="Chọn kho dữ liệu đang xem">${IC_WHO}<span>Xem dữ liệu: <b>${esc(storeName(Store.viewAll?"ALL":Store.sid))}</b></span></button>`:""}${Store.isAdmin?`<button data-go="admin">${IC.shield}<span>Quản trị truy cập</span><span class="cnt" id="admcnt" hidden></span></button>`:""}${canMail()?`<button data-go="mail">${IC.mail}<span>Email thông báo</span></button>`:""}<button id="nData">${IC.db}<span>Dữ liệu & Cài đặt</span></button><button id="nLay" role="switch" aria-checked="${effLay()==="mobile"}" aria-label="Giao diện Mobile" title="${layTitle()}">${layTrig()}</button><button id="nTheme" role="switch" aria-checked="${isDark()}" aria-label="Hiển thị tối">${themeBtn()}</button></div><div class="sync"><span class="dot syncdot"></span><span class="synctx"></span><button type="button" class="bver" data-about title="Phiên bản & tác giả">v${APP.ver}</button></div></div>
  </nav>
- <div class="main"><img class="wm" src="logo.png" alt="" aria-hidden="true"><div class="page" id="page"></div></div></div>
+ <div class="main"><img class="wm" src="logo.png" alt="" aria-hidden="true"><div class="vbar" id="vbar" hidden></div><div class="page" id="page"></div></div></div>
  <nav class="tabbar" aria-label="Menu">${NAV.map(([k,l,i])=>`<button data-go="${k}">${i}<span>${{flows:"Accounts",sales:"Sales",info:"Danh bạ",cal:"Lịch",logs:"Log"}[k]}</span></button>`).join("")}<button id="tData">${IC.db}<span>Dữ liệu</span></button></nav>`;
 }
 function topHTML(title,{acc=true,search=true}={}){
@@ -405,12 +445,12 @@ function render(){
  if(!$(".shell")){$("#app").innerHTML=shellHTML();
   $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   const th=()=>{const r=document.documentElement,d=!isDark();r.dataset.theme=d?"dark":"light";lsSet("aron_theme",r.dataset.theme);const b=$("#nTheme");b.setAttribute("aria-checked",d);b.querySelector(".tsw2").classList.toggle("dk",d);b.querySelector("b").textContent=d?"Tối":"Sáng";if(PAGES[UI.page].refresh)PAGES[UI.page].render()};
-  $("#nTheme").onclick=th;$("#nData").onclick=dataModal;$("#nLay").onclick=()=>flipLayout(effLay()==="mobile"?"desktop":"mobile");$("#tData").onclick=dataModal;
+  $("#nTheme").onclick=th;$("#nData").onclick=dataModal;const nv=$("#nView");if(nv)nv.onclick=()=>storeMenu(nv);$("#nLay").onclick=()=>flipLayout(effLay()==="mobile"?"desktop":"mobile");$("#tData").onclick=dataModal;
  }
  if(!PAGES[UI.page])UI.page="flows";
  $$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===UI.page));
  const open=DB.tasks.filter(t=>!t.done&&t.date&&t.date<=TODAY).length,nc=$("#navcnt");if(nc){nc.hidden=!open;nc.textContent=open}
- PAGES[UI.page].render();setSync(Store.status,Store.msg);
+ PAGES[UI.page].render();setSync(Store.status,Store.msg);vbarSet();
 }
 /* số phiên bản (cuối menu trái): bấm để xem tác giả */
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-about]"))aboutModal()});
@@ -570,7 +610,7 @@ async function upDocFile(file){
  if(!Store.sb)throw new Error("Cần đăng nhập dữ liệu dùng chung để đính kèm file.");
  if(typeof shrink==="function")file=await shrink(file);
  if(file.size>25*1048576)throw new Error(`"${file.name}" lớn hơn 25 MB, chưa tải lên được.`);
- const path=`hd/${TODAY.slice(0,4)}/${TODAY.slice(5,7)}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}_${safeName(file.name)}`;
+ const path=`${filePre()}hd/${TODAY.slice(0,4)}/${TODAY.slice(5,7)}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}_${safeName(file.name)}`;
  const{error}=await Store.sb.storage.from("evidence").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
  if(error)throw new Error("Không tải lên được "+file.name+": "+error.message);
  return{name:file.name,type:file.type||"",size:file.size,store:"sb",path,at:TODAY};
@@ -925,13 +965,14 @@ function docDrawer(d0,preset){
 /* ===== data & notifications modal ===== */
 const pcondHTML=()=>{const L=DB.settings.payConds||[];return L.length?L.map((c,k)=>`<span class="pcond">${esc(c)}<button type="button" data-pcx="${k}" title="Xóa" aria-label="Xóa điều kiện ${esc(c)}">${IC.x}</button></span>`).join(""):'<span class="muted" style="font-size:12.5px">Chưa có điều kiện nào.</span>'};
 function dataModal(){
- const where=Store.mode==="supabase"?`Database dùng chung (Supabase). Đăng nhập: ${esc(Store.user?.email||"")}, quyền ${Store.role==="view"?"chỉ xem":"sửa"}.`:Store.fileHandle?`File <b>${esc(Store.fileHandle.name)}</b> trên máy tính.`:"Chỉ trong trình duyệt này. Nên liên kết file hoặc xuất sao lưu định kỳ.";
+ const where=Store.mode==="supabase"?`${Store.viewAll?"Gộp tất cả thành viên (chỉ xem)":Store.sid===Store.own?"Kho dữ liệu riêng của bạn":"Kho dữ liệu của "+esc(storeName(Store.sid))} (Supabase). Đăng nhập: ${esc(Store.user?.email||"")}.`:Store.fileHandle?`File <b>${esc(Store.fileHandle.name)}</b> trên máy tính.`:"Chỉ trong trình duyệt này. Nên liên kết file hoặc xuất sao lưu định kỳ.";
  openModal(`<h3>Dữ liệu & Cài đặt</h3><p>Đang lưu ở: ${where}</p>
+ ${Store.isAdmin&&Store.sb?`<div class="opt"><b>Xem dữ liệu của</b><span>Chỉ quản trị viên. Mỗi thành viên có kho riêng; chọn kho của từng người (xem và sửa được) hoặc gộp tất cả (chỉ xem).</span><div class="vsm vsl" id="dviews"><button type="button" class="btn sm" id="dview">${IC_WHO}${esc(storeName(Store.viewAll?"ALL":Store.sid))}</button></div></div>`:""}
  ${Store.mode!=="supabase"?`<div class="opt"><b>Lưu vào thư mục OneDrive trên máy tính</b><span>${fsOK?"Chọn file aron-data.json trong thư mục OneDrive. App tự ghi vào file, OneDrive tự đồng bộ. Dùng Chrome hoặc Edge trên máy tính.":"Trình duyệt này không ghi file trực tiếp được (Safari, iPhone). Dùng Xuất / Nhập file."}</span>${fsOK?'<div class="chips"><button class="btn sm" id="fnew">Tạo file mới</button><button class="btn sm" id="fopen">Mở file có sẵn</button><button class="btn sm ghost" id="frec">Mở lại file lần trước</button></div>':""}</div>`:""}
  <div class="opt"><b>Sao lưu thủ công</b><span>Tải toàn bộ dữ liệu về file JSON, hoặc nhập lại từ file.</span><div class="chips"><button class="btn sm" id="fexp">Xuất file JSON</button>${(typeof canWipe==="function"?canWipe():canEdit())?'<button class="btn sm" id="fimp">Nhập file JSON</button>':""}</div></div>
  <div class="opt"><b>Nhắc việc & email</b><span>Số ngày nhắc trước khi hết hạn. Bật/tắt từng loại email, người nhận, lịch sắp gửi và nhật ký gửi nằm ở mục Email thông báo.</span>
   <div class="fg"><div class="f"><label>Nhắc trước (ngày)</label><input id="rdays" type="number" min="1" max="365" value="${DB.settings.remindDays}" ${canEdit()?"":"disabled"}></div></div>
-  <div class="chips" style="margin-top:10px"><button class="btn sm" id="dmail">${IC.mail}Email thông báo</button><button class="btn sm ghost" id="eprev">Xem trước email</button></div></div>
+  <div class="chips" style="margin-top:10px">${canMail()?`<button class="btn sm" id="dmail">${IC.mail}Email thông báo</button>`:""}<button class="btn sm ghost" id="eprev">Xem trước email</button></div></div>
  <div class="opt"><b>Xuất & dọn dữ liệu</b><span>Xuất toàn bộ dữ liệu ra Excel, xuất báo cáo PDF / Word${typeof canWipe==="function"&&canWipe()?", nạp bộ dữ liệu mẫu để thử chức năng hoặc xóa toàn bộ dữ liệu":""}.</span><div class="chips"><button class="btn sm" id="dxls">${IC_XLS}Xuất Excel</button><button class="btn sm" id="drep">${IC_REP}Xuất báo cáo</button>${typeof canWipe==="function"&&canWipe()?`<button class="btn sm" id="ddemo">${IC_DEMO}Nạp dữ liệu mẫu</button><button class="btn sm dan" id="dwipe">${IC_DEL}Xóa toàn bộ dữ liệu</button>`:""}</div></div>
  ${canEdit()?`<div class="opt"><b>Điều kiện thu đã lưu</b><span>Các điều kiện tự gõ ở lịch thu được nhớ để chọn lại. Xóa bớt mục không dùng nữa (văn bản đã dùng không bị ảnh hưởng).</span><div class="chips" id="pconds">${pcondHTML()}</div></div>`:""}
  ${Store.isAdmin&&Store.sb?`<div class="opt"><b>Quản trị truy cập</b><span>Thêm / gỡ thành viên, duyệt yêu cầu truy cập, xem phiên đăng nhập gần nhất. Chỉ quản trị viên thấy mục này.</span><button class="btn sm" id="dadm">${IC.shield}Mở quản trị truy cập</button></div>`:""}
@@ -939,6 +980,7 @@ function dataModal(){
  <div class="mrow" style="justify-content:space-between;align-items:center"><button class="btn ghost sm" id="dabout" title="Thông tin tác giả & phiên bản">Made by ${esc(aboutData().nick)} · v${APP.ver}</button><button class="btn pri" id="mclose">Lưu & đóng</button></div>`);
  const on=(id,f)=>{const el=$("#"+id);if(el)el.onclick=f};
  on("fnew",()=>fileLink(true));on("fopen",()=>fileLink(false));on("frec",async()=>{if(await fileReconnect())closeModal();else toast("Chưa có file nào được liên kết trước đó")});
+ on("dview",async()=>{try{await loadStores()}catch(e){return toast("Không tải được danh sách: "+(e.message||e),4000)}const L=$("#dviews");L.innerHTML=storeItems(Store.viewAll?"ALL":Store.sid);L.querySelectorAll("[data-vs]").forEach(b=>b.onclick=()=>viewStore(b.dataset.vs))});
  on("fexp",exportJSON);on("fimp",importJSON);on("lout2",async()=>{await Store.sb.auth.signOut();location.reload()});
  on("dadm",()=>{closeModal();go("admin")});on("dmail",()=>{closeModal();go("mail")});on("eprev",emailPreview);on("dabout",()=>aboutModal());on("dxls",exportExcel);on("drep",reportModal);on("ddemo",loadDemo);on("dwipe",wipeModal);
  const pc=$("#pconds");if(pc)pc.onclick=e=>{const x=e.target.closest("[data-pcx]");if(!x)return;DB.settings.payConds=(DB.settings.payConds||[]).filter((_,k)=>k!==+x.dataset.pcx);commit();pc.innerHTML=pcondHTML()};
@@ -994,11 +1036,11 @@ const laySwitch=()=>`<button type="button" class="lsw" id="btnLay" role="switch"
 applyLayout();
 
 /* ===== about / tác giả (thông tin lưu trong database, chỉ master admin sửa) ===== */
-const APP={ver:"1.0.55",date:"2026-12-04"};
+const APP={ver:"1.0.56",date:"2026-12-04"};
 const MASTER="hailongkq@live.com";
 const ABOUT0={name:"Khổng Long",nick:"Khổng Long 🦖",year:"",role:"Ý tưởng và điều phối",by:"Claude Pro with Opus 5.5",phone:"",phoneNote:"Call / Zalo / Telegram...",emails:"",avatar:""};
-const aboutData=()=>Object.assign({},ABOUT0,(DB&&DB.settings&&DB.settings.about)||{});
-const canEditAbout=()=>Store.mode==="supabase"?!!(Store.isAdmin&&(Store.user?.email||"").toLowerCase()===MASTER):canEdit();
+const aboutData=()=>Object.assign({},ABOUT0,Store.about||{},(Store.sid==="main"||Store.mode!=="supabase")&&DB&&DB.settings&&DB.settings.about||{});
+const canEditAbout=()=>Store.mode==="supabase"?!!(Store.isAdmin&&(Store.user?.email||"").toLowerCase()===MASTER&&Store.sid==="main"&&!Store.viewAll):canEdit();
 const AB_TECH=`<svg class="ab-tech" viewBox="0 0 440 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke-width="1.1"><path d="M-10 26h96l18 18h70l14-14h96" stroke="rgba(255,255,255,.10)"/><path d="M180 142V96l22-22h88l20 20h140" stroke="rgba(255,255,255,.08)"/><path d="M300 -10v30l18 18h132" stroke="rgba(244,129,31,.38)"/><path d="M-10 108h52l16-16h44" stroke="rgba(255,255,255,.07)"/></g><g fill="rgba(255,255,255,.22)"><circle cx="86" cy="26" r="2.2"/><circle cx="290" cy="74" r="2.2"/><circle cx="102" cy="92" r="2"/></g><circle cx="318" cy="38" r="2.6" fill="#f4811f"/></svg>`;
 const abAv=a=>a.avatar?`<img class="ab-av" src="${esc(a.avatar)}" alt="${esc(a.name)}" width="72" height="72">`:`<span class="ab-av ab-ini">${esc(initials(a.name||"KL"))}</span>`;
 const abMails=a=>String(a.emails||"").split(/[,;\s]+/).map(x=>x.trim()).filter(x=>/@/.test(x));
@@ -1038,7 +1080,7 @@ function aboutModal(edit){
  $("#abrm").onclick=()=>{cur.avatar="";draw()};
  $("#abs").onclick=()=>{if(!canEditAbout())return toast("Chỉ master admin mới sửa được");const v=id=>$("#"+id).value.trim();
   DB.settings.about={name:v("ab_name")||ABOUT0.name,nick:v("ab_nick")||ABOUT0.nick,year:v("ab_year"),role:v("ab_role"),by:v("ab_by"),phone:v("ab_phone"),phoneNote:v("ab_pnote"),emails:abMails({emails:v("ab_mail")}).join(", "),avatar:cur.avatar||""};
-  const nm=$("#nMade");if(nm)nm.textContent="Made by "+DB.settings.about.nick;commit();aboutModal();toast("Đã lưu thông tin tác giả")};
+  Store.about=DB.settings.about;const nm=$("#nMade");if(nm)nm.textContent="Made by "+DB.settings.about.nick;commit();aboutModal();toast("Đã lưu thông tin tác giả")};
 }
 
 /* ===== boot ===== */
@@ -1047,7 +1089,7 @@ async function boot(){
  $("#scrim").onclick=closeDrawer;$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
  if(SUPA){try{if(!(await supaInit()))return}catch(e){console.error(e);$("#app").innerHTML=`<div class="login"><h2>∆R🅞N [CRM] Tool</h2><p class="err">Không kết nối được database: ${esc(e.message||e)}</p><button class="btn" onclick="location.reload()">Thử lại</button></div>`;return}
   Store.sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")location.reload()});
-  addEventListener("focus",async()=>{if($(".drawer.on")||$("#modal.on"))return;try{const{data}=await Store.sb.from("aron_store").select("updated_at").eq("id","main").maybeSingle();if(data&&data.updated_at!==Store.remoteAt){await supaPull();render();toast("Đã cập nhật dữ liệu mới nhất")}}catch(e){}});
+  addEventListener("focus",async()=>{if($(".drawer.on")||$("#modal.on")||Store.viewAll||!Store.sid)return;try{const{data}=await Store.sb.from("aron_store").select("updated_at").eq("id",Store.sid).maybeSingle();if(data&&data.updated_at!==Store.remoteAt){await supaPull();render();toast("Đã cập nhật dữ liệu mới nhất")}}catch(e){}});
  }else{const raw=lsGet(LKEY);let parsed=null;try{parsed=raw?JSON.parse(raw):null}catch(e){}DB=normalize(parsed||(window.DEMO_DATA?JSON.parse(JSON.stringify(window.DEMO_DATA)):demoDB()));saveLocal();setSync("","Chỉ lưu trong trình duyệt")}
  if(UI.acc!=="ALL"&&!accById(UI.acc))UI.acc="ALL";
  addEventListener("resize",()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{if(["flows","sales","logs"].includes(UI.page)&&!$(".drawer.on"))PAGES[UI.page].render()},300)});

@@ -27,7 +27,7 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   1. `index.html`: `?v=N` trên mọi `<link>`/`<script>`
   2. `sw.js`: `const C="aron-vN"`
   3. `core.js`: `const APP={ver:"1.0.x",date:"YYYY-MM-DD"}`
-- Hiện tại: `?v=56`, `aron-v56`, `1.0.55` (manifest.json trong index.html cũng mang `?v=`).
+- Hiện tại: `?v=57`, `aron-v57`, `1.0.56` (manifest.json trong index.html cũng mang `?v=`).
 - Cách cũ (trước Claude Code): anh tự kéo file lên GitHub. Nếu anh vẫn muốn làm vậy thì báo danh sách file đã đổi.
 
 ## Kiến trúc
@@ -52,7 +52,12 @@ sửa code --> tăng version (xem dưới) --> tự kiểm thử (dev/) --> comm
   - `tasks[].sub[]`: mục con `{t, done}`. Có mục con thì tiến độ tự tính = số mục xong / tổng (`subPct`, thanh kéo khóa); tick đủ hết = hoàn thành (`subToggle`).
   - `settings.pms`: danh sách PM `[{name, title}]` cho ô "Người phụ trách (PM)" (`pmHTML` trong core.js). Văn bản vẫn lưu `owner` = tên PM. Dữ liệu cũ chưa có thì `normalize()` lấy từ các PM đã nhập ở văn bản.
   - `notes[]`: ghi chú nhanh `{id, title, body, at}` (`at` = ISO lúc lưu), hiện ở trang Lịch & Ghi chú.
-  - Chế độ Supabase: lưu nguyên khối vào `aron_store` dòng `id='main'`.
+  - Chế độ Supabase (từ 1.0.56): mỗi thành viên 1 kho riêng trong `aron_store`. Kho của master là dòng `'main'` (dữ liệu có từ trước); thành viên khác `'u:<uid>'` (tự tạo trống lần đầu đăng nhập). Cột `owner`, `owner_email`.
+    - Thành viên chỉ đọc / ghi kho của mình (chặn ở server bằng RLS). Admin đọc / ghi mọi kho: menu trái "Xem dữ liệu: …" (hoặc Dữ liệu & Cài đặt) chọn Của tôi / từng thành viên (sửa được) / Tất cả thành viên (gộp, chỉ xem, `Store.viewAll`). Đang xem kho người khác thì có dải báo trên trang (`vbarSet`).
+    - `Store.own` = kho của mình, `Store.sid` = kho đang xem, `Store.sOwner` = uid chủ kho đang xem. `supaPull` / `supaPush` theo `Store.sid`.
+    - File đính kèm: kho `main` giữ đường dẫn cũ (`hd/...`, `yyyy/mm/...`); kho thành viên dùng `u/<uid>/...` (`filePre()`).
+    - Cài đặt email (`settings.mail`) và thông tin tác giả (`settings.about`) là cài đặt chung, nằm ở kho `main`; thành viên đọc thông tin tác giả qua RPC `aron_about`. Trang Email thông báo chỉ mở khi đang ở kho `main` (`canMail`).
+    - Không còn quyền "Chỉ xem": thành viên nào cũng sửa được kho của mình (`role` luôn `edit`).
   - `normalize()` chuyển dữ liệu cũ sang dạng mới. Mọi thay đổi model phải có nhánh chuyển đổi ở đây.
   - Lưu bằng `commit()`.
 
@@ -127,6 +132,7 @@ Quy tắc cứng:
   - xác nhận xóa qua email (mã OTP mẫu "Reauthentication" của Supabase Auth). Thành viên ngoài team Supabase có thể không nhận được mã.
   - upload chứng từ / file hợp đồng
   - đặt mật khẩu thành viên (Edge Function `aron-set-password`)
+- Email nhắc hạn tự động (`aron-mail`) chỉ đọc kho `main` (dữ liệu của anh); kho riêng của thành viên chưa có email nhắc.
 - Edge Function `aron-mail` đang chạy `tpl.js` bản trước 1.0.35 (chữ "Kỳ thu", tên "ARON Sales"); repo đã đổi sang "Đợt thu", "ARON [CRM] Tool" (1.0.43) và tính phụ lục điều chỉnh HĐ gốc (1.0.47). Khi bật gửi email phải deploy lại `aron-mail` (index.ts + tpl.js).
 - Tải file lên nhưng không bấm Lưu thì file bị bỏ lại trong Storage (chấp nhận được).
 - Lịch sử git (repo public) vẫn còn email cá nhân ở các commit cũ (`notifyTo` mặc định trước 1.0.37). Code hiện tại đã bỏ; muốn xóa hẳn phải viết lại lịch sử git (hỏi anh trước).

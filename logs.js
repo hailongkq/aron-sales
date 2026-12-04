@@ -22,7 +22,7 @@ async function saveEvidence(log,file,idx){
  file=await shrink(file);const y=(log.date||TODAY).slice(0,4),m=(log.date||TODAY).slice(5,7),name=`${log.date||TODAY}_${log.id.slice(-5)}_${idx}_${safeName(file.name)}`;
  const dir=await evDir(true);
  if(dir){const d=await subDir(dir,["Chung tu",y,m]);const fh=await d.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(file);await w.close();return{name:file.name,type:file.type,size:file.size,store:"od",path:`Chung tu/${y}/${m}/${name}`}}
- if(Store.sb){const path=`${y}/${m}/${name}`;const{error}=await Store.sb.storage.from("evidence").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;return{name:file.name,type:file.type,size:file.size,store:"sb",path}}
+ if(Store.sb){const path=`${filePre()}${y}/${m}/${name}`;const{error}=await Store.sb.storage.from("evidence").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;return{name:file.name,type:file.type,size:file.size,store:"sb",path}}
  throw new Error("Chưa liên kết thư mục OneDrive. Bấm \"Liên kết thư mục OneDrive\" trước.");
 }
 async function evidenceURL(f){

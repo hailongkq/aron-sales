@@ -6,7 +6,7 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
 - Tên app: "∆R🅞N [CRM] Tool" (02/12/2026, thay "[Sales x Account] Management"; bản 1.0.41–1.0.42 là "∆R🅞N [CRM]"). Tab trình duyệt, tên khi cài app (manifest), tên trên màn hình iPhone: "∆R🅞N [CRM] Tool" (giữ ký tự đặc biệt). Dưới logo ARON (menu trái, màn đăng nhập) ghi "[CRM] Tool". PDF / Word / email / file lịch dùng "ARON [CRM] Tool" (font có thể không có ký tự 🅞). Icon app: logo ARON trên nền navy. Màu nhận diện ARON: navy `#221E5F`, cam `#F4811F`.
 - "Made by Khổng Long" chỉ hiện trong Dữ liệu & Cài đặt. Không hiện ở màn đăng nhập và các màn hình khác trong app.
 - Menu trái: dưới logo ARON là tên app "[CRM] Tool": chữ đậm (19px, 700), màu cam, glow nhẹ (nhịp chậm), giãn chữ cho bề ngang bằng đúng logo ARON. Không dùng chữ mảnh (anh thấy kỳ). Màn đăng nhập cùng màu / glow, cỡ 28px.
-- Số phiên bản (vd v1.0.55) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
+- Số phiên bản (vd v1.0.56) nằm cuối menu trái, cạnh trạng thái lưu. Bấm số phiên bản mở thông tin tác giả.
 - Menu trái desktop:
   - Giao diện: switch Desktop/Mobile (xám = Desktop, cam = Mobile), icon đầu dòng đổi theo lựa chọn. Mặc định Tự động.
   - Hiển thị: switch có icon. Sáng = mặt trời cam, tối = trăng khuyết xám nhạt.
@@ -47,7 +47,9 @@ Sắp theo nhóm. Khi sửa code, giữ đúng các điểm này. Muốn làm kh
   - 3 tab "Đăng nhập / Lần đầu sử dụng / Yêu cầu truy cập" phải nằm trên 1 dòng ở iPhone 15 Pro.
   - Chọn giao diện giữ 3 mục: Tự động / Desktop / Mobile.
 - Quản trị truy cập (chỉ admin):
-  - thêm/sửa thành viên (role `edit` / `view`, cờ `is_admin`)
+  - thêm/sửa thành viên (cờ `is_admin`). Đã bỏ quyền "Chỉ xem" (04/12/2026): mỗi thành viên có kho dữ liệu riêng và sửa được kho của mình. Duyệt yêu cầu truy cập: 1 nút "Duyệt".
+  - Dữ liệu riêng từng người (04/12/2026): thành viên chỉ thấy dữ liệu của mình, không chồng lấn công việc của nhau. Chỉ admin xem được hết: menu trái "Xem dữ liệu: …" (trên điện thoại ở Dữ liệu & Cài đặt) chọn Của tôi / từng thành viên (xem và sửa được) / Tất cả thành viên (gộp, chỉ xem). Thành viên chưa có dữ liệu hiện mờ. Đang xem kho người khác thì có dải màu vàng nhạt trên trang + nút "Về dữ liệu của tôi". Chế độ Tất cả: dữ liệu của người khác có nhãn tên ("[Mr. Tuấn] …", tên công ty "… · Mr. Tuấn"), mã account trùng tự thêm số (SGPWR-2). Bảng thành viên có nút "Xem dữ liệu" từng người.
+  - Dữ liệu có sẵn trước khi tách thuộc kho của anh (master).
   - duyệt yêu cầu truy cập
   - xem phiên đăng nhập gần nhất (RPC `aron_member_logins`)
   - "Đặt MK": admin đặt sẵn mật khẩu, không cần email kích hoạt (Edge Function `aron-set-password`). Chỉ master được đặt mật khẩu cho admin khác.

@@ -1075,3 +1075,21 @@ a.btn{text-decoration:none}
 .row.hl{border-top-left-radius:0;border-bottom-left-radius:0}
 .ch.p-hi{border-top-left-radius:0;border-bottom-left-radius:0}
 .ck-i.p-hi{border-top-left-radius:0;border-bottom-left-radius:0}
+/* kho dữ liệu riêng: admin chọn kho đang xem; dải báo khi đang xem kho người khác */
+.vbar{position:relative;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 24px 0;padding:9px 12px 9px 14px;border-radius:10px;background:var(--ambs);color:var(--amber);font-size:13px;line-height:1.4}
+.vbar b{color:inherit;font-weight:700}
+.vbar .btn{margin-left:auto}
+.vsm{min-width:250px;max-width:340px}
+.vsh{font-size:11.5px;font-weight:700;color:var(--mute);padding:6px 10px 4px}
+.vsm .mi span{display:flex;flex-direction:column;min-width:0;flex:1;text-align:left}
+.vsm .mi b{font-weight:600;font-size:13px}
+.vsm .mi small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsm .mi.on{background:var(--sunk)}
+.vsm .mi[disabled]{opacity:.5;cursor:default}
+.vsl{max-width:none;display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.vsl .mi{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.vsl .mi:hover{background:var(--sunk)}
+.vsl .mi small{display:block;color:var(--mute);font-size:11.5px}
+.vsl>.btn{align-self:flex-start}
+.side #nView b{font-weight:600}
+@media (max-width:720px){.vbar{margin:10px 12px 0}}

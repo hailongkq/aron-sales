@@ -1,7 +1,7 @@
 ### Supabase project `gsqkwspkumilzbvdxtnf`
 - URL `https://gsqkwspkumilzbvdxtnf.supabase.co`. Publishable key nằm trong `config.js`, được phép công khai.
 - Bảng (đều bật RLS):
-  - `aron_store`: `id` text pk (`'main'`), `data` jsonb (toàn bộ DB), `updated_at`.
+  - `aron_store`: `id` text pk, `data` jsonb (toàn bộ DB của 1 người), `updated_at`, `owner` uuid, `owner_email`. Mỗi thành viên 1 dòng (từ 04/12/2026): `'main'` = kho của master, `'u:<uid>'` = kho thành viên. Dòng không có `owner` (vd `backup-2026-11-28`) chỉ admin thấy.
   - `aron_members`: `email` pk, `role` (`edit` / `view`), `name`, `is_admin`, `created_at`, `locked_at`, `locked_note`. `locked_at` khác null = bị khóa: `aron_role()` / `aron_is_admin()` trả null/false nên mất mọi quyền.
   - `aron_requests`: yêu cầu truy cập từ màn đăng nhập, gửi qua RPC `submit_access_request` (anon được gọi, có giới hạn tần suất).
   - `aron_mail_log`: `id`, `at`, `kind` (`remind`/`test`/`request`), `status` (`sent`/`skip`/`paused`/`error`), `recipient`, `subject`, `items`, `note`. Edge Function `aron-mail` ghi bằng service_role, chỉ admin đọc (policy `admins read mail log`).
@@ -24,10 +24,11 @@
     - `aron_wipe_state/request/close()` (admin), `aron_wipe_pending()`, `aron_wipe_approve(id, code)`, `aron_wipe_reject(id)` (thành viên khác). `aron_member_unlock(email)` (admin).
     - "Thành viên đang sử dụng" (`aron_active_others_`): chưa khóa, có đăng nhập hoặc làm mới phiên trong 30 ngày, khác người gọi. Có người như vậy thì xóa toàn bộ cần 1 người đồng ý; không có thì admin tự xác nhận.
   - `aron_store_guard()`: người dùng đăng nhập làm giảm 1 account cần quyền `del`/`wipe`; giảm từ 2 account cần quyền `wipe` hoặc yêu cầu đã được đồng ý; thiếu → lỗi `ARON_CONFIRM_REQUIRED` (app tải lại bản trên server). SQL quản trị / service_role không bị chặn. Có xóa account/văn bản thì tự backup.
-- Policy:
-  - member `edit` / `view` đọc store, `edit` ghi
-  - admin đọc/ghi store, quản lý members và requests
-  - Storage bucket `evidence` (private, 25 MB/file): member đọc, `edit` hoặc admin upload/xóa
+- Policy (migration `20261204100000_aron_store_per_user`):
+  - `aron_store`: thành viên đọc / sửa dòng có `owner = auth.uid()`; chỉ tạo được dòng `'u:' || auth.uid()` của mình; admin đọc / sửa mọi dòng. Không còn quyền `view` (mọi thành viên `edit`).
+  - admin quản lý members và requests
+  - Storage bucket `evidence` (private, 25 MB/file): thành viên đọc / tải lên / xóa trong thư mục `u/<uid>/` của mình; admin tất cả (file cũ của kho `main` ở `hd/...`, `yyyy/mm/...`).
+  - RPC `aron_about()`: thành viên đọc thông tin tác giả (lưu ở kho `main`).
 - Edge Function `aron-mail` (`verify_jwt=false`, version 3; `pg_net` + `pg_cron` ở schema extensions): email tự động.
   - `tick`: pg_cron job `aron-mail-tick` gọi mỗi giờ (`0 * * * *`, qua `pg_net`). Tới giờ gửi trong app + đúng ngày gửi → tối đa 1 email tổng hợp/ngày; luôn kèm báo yêu cầu truy cập còn chờ.
   - `request`: trigger `aron_requests_notify` (after insert `aron_requests`) gọi ngay.
